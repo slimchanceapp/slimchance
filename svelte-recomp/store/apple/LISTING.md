@@ -23,23 +23,33 @@ notifications (`Moments.swift`). Before the first submission:
 Already met: account deletion inside the app (5.1.1(v)); no third-party login, so
 Sign in with Apple is not required (4.8); nothing sold, so no in-app purchase rules.
 
-## 2. Day one in App Store Connect (in this order)
+## 2. Day one (in this order; "you" = the steps only he can do)
 
-1. Agreements: the free-apps agreement only (nothing is sold).
-2. Trader status for the EU (DSA): **non-trader** (decided 11 Nov 2026, as on Play).
-3. Certificates, Identifiers & Profiles: App ID `com.toxicminds.recompos` with the
-   HealthKit and App Groups capabilities, the group `group.com.toxicminds.recompos`;
-   and a second App ID `com.toxicminds.recompos.CoinsWidget` (the home-screen widget)
-   with App Groups and the same group. Without the group the widget shows no coins.
-4. My Apps, New App: platform iOS, name **Slim Chance**, primary language English
-   (U.K.), bundle id above, SKU `slimchance-ios`. Creating the record reserves the name
-   (free on 12 Nov 2026; Apple's search API found no app with it).
-5. App Store Connect API key (Users and Access, Integrations, Team Keys, role App
-   Manager): save the `.p8` as `~/.config/recompos/appstore.p8` and its ids in
-   `~/.config/recompos/appstore.env` (never in the repo), then as repository secrets
-   for the TestFlight job.
-6. Info.plist: `ITSAppUsesNonExemptEncryption` = `NO` (HTTPS only), so no export
-   question on each build.
+1. **You:** a new Apple Account on `hello@slimchance.app` (account.apple.com): name,
+   birthday, a phone for codes, Apple's picture puzzle, the code sent to the address.
+2. **You:** developer.apple.com/programs/enroll → Individual → legal name and address
+   → the agreement → pay (about €99 a year) on Apple's own page. If Apple asks for an
+   ID check in its Apple Developer app, use a family iPhone or iPad, never the office
+   phone. Activation can take up to 48 hours.
+3. **You (clicks I point to):** Agreements: the free-apps agreement only (nothing is
+   sold). EU trader status: **non-trader** (decided 11 Nov 2026, as on Play).
+   Users and Access → Integrations → App Store Connect API: request access.
+4. **Me:** a Team Key, role App Manager; download the `.p8` (Apple allows it once) to
+   `~/.config/recompos/appstore.p8` (mode 600), and `APPSTORE_KEY_ID`,
+   `APPSTORE_ISSUER_ID`, `APPLE_TEAM_ID` (Membership details) into
+   `~/.config/recompos/appstore.env`. Never in the repo.
+5. **Me:** `node scripts/apple-setup.mjs`: checks the key, registers
+   `com.toxicminds.recompos` (HealthKit, App Groups) and
+   `com.toxicminds.recompos.CoinsWidget` (App Groups), and puts the four secrets in
+   the repository. The group `group.com.toxicminds.recompos` is made by Xcode's
+   signing at the first archive; if that run says it's missing, add it under
+   Identifiers → App Groups and tick it on both ids (without it the widget shows no coins).
+6. **Me:** My Apps → New App: iOS, name **Slim Chance**, primary language English
+   (U.K.), bundle id `com.toxicminds.recompos`, SKU `slimchance-ios`. Creating the
+   record reserves the name (free on 12 Nov 2026).
+7. **Me:** `gh workflow run testflight.yml`: the build reaches TestFlight in about
+   30 minutes. Then section 6: him as an internal tester at once, friends through a
+   public link after Beta App Review (about a day).
 
 ## 3. Listing text
 
@@ -132,3 +142,29 @@ No sign-in needed: tap "I agree", then "Start now"; a trial account starts at on
 `node scripts/store-shots.mjs <dir> apple` (a throwaway trial with four weeks of
 seeded mornings, deleted afterwards; `play` makes Play's size). Train is left out
 until it has a stronger picture than a new week at 0 of 3.
+
+## 6. TestFlight
+
+**Test information** (App Store Connect → TestFlight → Test Information):
+
+- Feedback email: `hello@slimchance.app`
+- Marketing URL: `https://slimchance.app/about/`
+- Privacy policy URL: `https://slimchance.app/privacy.html`
+- Sign-in required: no (the trial starts with "Start now").
+- Beta App Review contact: his own name, phone and email (only Apple sees them).
+
+**Beta app description:**
+
+```
+Slim Chance turns your morning weigh-ins into an honest trend and the odds that your weight is really coming off, explains a jump on the scale from your own log, and learns a weekly calorie budget from how you actually log. Free, no ads.
+```
+
+**What to test** (each build):
+
+```
+Weigh in a few mornings, log some food roughly, and try the home-screen widget. Tell us one thing that confused you or broke: tap Send Beta Feedback, or write to hello@slimchance.app.
+```
+
+**Groups:** internal "Team" (him, at once, no review); external "Friends" with a public
+link (needs Beta App Review the first time). Testers keep a build for 90 days.
+

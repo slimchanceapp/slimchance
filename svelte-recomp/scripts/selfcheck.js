@@ -6844,6 +6844,28 @@ check('the iPhone goes to TestFlight from CI with one click: signed in Apple’s
   assert.match(readFileSync('ios/App/App/Info.plist', 'utf8'), /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/, 'HTTPS only: no export question on each build');
 });
 
+check('Apple day one: a token Apple accepts (ES256, under 20 minutes), both bundle ids with their entitlements, keys only from ~/.config', async () => {
+  // Pact m8 (1 Dec): everything after the membership that needs no person.
+  const { generateKeyPairSync, verify } = await import('node:crypto');
+  const { readFileSync } = await import('node:fs');
+  const { ascToken, BUNDLES } = await import('./apple-setup.mjs');
+  const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const t = ascToken({ keyId: 'ABC123', issuerId: 'iss-1', p8: privateKey.export({ type: 'pkcs8', format: 'pem' }), now: 1_700_000_000_000 });
+  const [h, p, s] = t.split('.');
+  const dec = (x) => JSON.parse(Buffer.from(x, 'base64url').toString());
+  assert.deepEqual(dec(h), { alg: 'ES256', kid: 'ABC123', typ: 'JWT' });
+  assert.deepEqual(dec(p), { iss: 'iss-1', iat: 1_700_000_000, exp: 1_700_001_140, aud: 'appstoreconnect-v1' });
+  assert.ok(verify('sha256', Buffer.from(`${h}.${p}`), { key: publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(s, 'base64url')), 'the signature checks out');
+  const ent = (f) => readFileSync(f, 'utf8');
+  const app = BUNDLES.find((b) => b.identifier === 'com.toxicminds.recompos');
+  assert.ok(app.capabilities.includes('HEALTHKIT') && /com\.apple\.developer\.healthkit/.test(ent('ios/App/App/App.entitlements')));
+  for (const b of BUNDLES) assert.ok(b.capabilities.includes('APP_GROUPS'), `${b.identifier}: the widget's coins come through the group`);
+  assert.match(readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8'), /PRODUCT_BUNDLE_IDENTIFIER = com\.toxicminds\.recompos\.CoinsWidget;/);
+  const src = readFileSync('scripts/apple-setup.mjs', 'utf8');
+  assert.match(src, /\$\{process\.env\.HOME\}\/\.config\/recompos/, 'keys from the private folder');
+  assert.match(src, /spawnSync\('gh', \['secret', 'set', name, '--repo', 'slimchanceapp\/slimchance'\], \{ input: value/, 'secrets through stdin, never a command line');
+});
+
 check('the App Store screenshots are 6.9-inch JPEGs (1290x2796, no transparency), the ones the listing names', async () => {
   // Pact m37 (1 Dec): made by scripts/store-shots.mjs from a throwaway trial.
   const { readFileSync } = await import('node:fs');

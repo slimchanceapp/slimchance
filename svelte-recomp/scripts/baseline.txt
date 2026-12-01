@@ -1,6 +1,7 @@
 "I was starving" means opposite things at different rates of loss
 "brutal" on short sleep is called a recovery problem, not weakness
 "easy" earns more work, and knows if you barely trained
+Apple day one: a token Apple accepts (ES256, under 20 minutes), both bundle ids with their entitlements, keys only from ~/.config
 BMR falls with age and rises with mass
 CI fails loudly rather than shipping an unsignable APK
 Epley e1RM levels different rep ranges
