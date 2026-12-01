@@ -156,3 +156,52 @@ Background reading: **No**. Each permission and what it is for:
 5. Review the release, then **Start rollout to Closed testing**. Google reviews it; with a
    new account that can take a few days, alongside the identity check.
 6. The 14 days start when 12 testers have opted in through the test link.
+
+## 5. Production access (Dashboard → Apply for production, after 14 days with 12 testers)
+
+Google asks these once the closed test has had 12 opted-in testers for 14 days in a row.
+Answer from what happened, never from hope: fill the `[on the day]` parts from the Numbers
+page (Play test: opened, set up, weighed in, came back) and from the feedback that arrived.
+Most testers are friends without a weight goal, so they test setup, logging, the widget and
+the notes, not a whole cut: say so rather than dress it up.
+
+**How easy was it to recruit testers?** Difficult. (True: public tester threads hid our posts,
+and strangers rarely install a test build.)
+
+**Describe the engagement you received from testers during your closed test.**
+
+```
+[on the day: N] testers opted in through our Google Group; [on the day: X] opened the app, [Y] finished setup and weighed in, and [Z] came back on another day. Most testers had no weight goal of their own, so they used it to try setup, the morning weigh-in, food logging, the home-screen widget and the two daily notes on their own phones (Pixel, Samsung, OnePlus and others). The developer used it every morning through the whole test, with a scale and a watch, as a real user.
+```
+
+**Summary of the feedback, and how you collected it.**
+
+```
+Feedback came by email (hello@slimchance.app, shown in the test listing), by direct messages, and from in-app counts of which screens and buttons were used (no third-party trackers). Main points: moving between the four tabs felt slower than other apps (we added swiping); a workout sheet sometimes opened off screen; the coach's week plan ignored the days a tester plays sport; exercises in a plan could not be changed; a new tester saw "Item not found" for a few hours after opting in (Google catching up, not the app). [on the day: add what testers sent this week.]
+```
+
+**Who is the intended audience?**
+
+```
+Adults trying to lose weight on their own, without a coach or a group, who weigh themselves in the morning and want an honest read of whether it is working. It is not for children, and it is not a medical device.
+```
+
+**How does your app provide value to users?**
+
+```
+One morning on the scale says little: water and salt move it a kilo either way, and that noise makes people quit. Slim Chance turns a week of mornings into a trend and the odds that weight is really coming off, explains a jump from the person's own log, and sets a weekly calorie budget learned from how they actually log, so rough logging is enough. Two quiet notes a day, a widget and watch data keep it going without alarms.
+```
+
+**Expected installs in the first year:** the lowest range offered.
+
+**What changes did you make based on what you learned during the closed test?**
+
+```
+Seven releases during the test (builds 21 to 25 on Play, the rest delivered to the same app): a home-screen widget with the odds as coins; fixes for five places new people got stuck in the first hour; asking for watch data and for the morning note in plain sight; food search in the person's own language and shops; signing out on one device no longer signs out every device; swiping between tabs; workout sheets that always open on screen; a coach week plan that keeps a tester's sport on its day; and editing a plan's exercises, by hand or by asking the coach.
+```
+
+**How did you decide the app is ready for production?**
+
+```
+Every change runs a full check suite (over 450 checks) before it can ship, plus a type check and a build; each release is checked live after deploy and rolled back automatically if a page fails. The app has run daily for months for its developer, with no crash reports in Play's Android vitals during the test [on the day: confirm in Android vitals]. Data stays the user's: they can export or delete everything in the app.
+```
