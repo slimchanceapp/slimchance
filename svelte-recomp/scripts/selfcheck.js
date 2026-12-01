@@ -6827,6 +6827,23 @@ check('GitHub’s package warnings: SvelteKit’s cookie is the fixed one, and S
   assert.match(readFileSync('src/routes/+layout.ts', 'utf8'), /export const ssr = false/);
 });
 
+check('the iPhone goes to TestFlight from CI with one click: signed in Apple’s cloud by the API key, a new build each run, no key in the repo', async () => {
+  // Pact m36 (1 Dec): ready before the membership, so the day the key exists the
+  // app reaches TestFlight. Until then the job proves the real-iPhone build.
+  const { readFileSync } = await import('node:fs');
+  const wf = readFileSync('../.github/workflows/testflight.yml', 'utf8');
+  assert.match(wf, /on:\n\s+workflow_dispatch:/, 'run by hand: each run is a TestFlight build');
+  assert.match(wf, /BUILD_TARGET=capacitor npm run build\n\s+npx cap sync ios\n\s+node scripts\/ios-bundled\.mjs/, 'the bundled app, as in the proof (guideline 4.2)');
+  for (const s of ['APPSTORE_KEY_ID', 'APPSTORE_ISSUER_ID', 'APPSTORE_KEY_P8', 'APPLE_TEAM_ID']) assert.match(wf, new RegExp(`secrets\\.${s}`), `${s} from repository secrets`);
+  assert.match(wf, /-allowProvisioningUpdates -authenticationKeyPath "\$KEY" -authenticationKeyID "\$APPSTORE_KEY_ID" -authenticationKeyIssuerID "\$APPSTORE_ISSUER_ID"/, 'signing by the API key, no certificates on a laptop');
+  assert.match(wf, /CURRENT_PROJECT_VERSION="\$\{\{ github\.run_number \}\}"/, 'a new build number each run (app and widget alike)');
+  assert.match(wf, /<key>method<\/key><string>app-store-connect<\/string>/);
+  assert.match(wf, /<key>destination<\/key><string>upload<\/string>/, 'the export uploads to App Store Connect');
+  assert.match(wf, /if: env\.HAS_KEY != 'true'[\s\S]*CODE_SIGNING_ALLOWED=NO/, 'without a key: the unsigned real-iPhone build, green');
+  assert.doesNotMatch(wf, /BEGIN PRIVATE KEY/, 'no key in the repo');
+  assert.match(readFileSync('ios/App/App/Info.plist', 'utf8'), /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/, 'HTTPS only: no export question on each build');
+});
+
 check('the tools have plain verb names for the directories, and their first names still answer', async () => {
   // 18 Nov: ChatGPT's directory wants plain-language, verb-based tool names.
   // Assistants that saved slim_chance / body_signals keep working.

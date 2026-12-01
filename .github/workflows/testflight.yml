@@ -1,0 +1,93 @@
+name: TestFlight
+# The iPhone app to Apple's TestFlight, by hand: Actions → TestFlight → Run workflow
+# (or `gh workflow run testflight.yml`). Each run is a new build in App Store Connect.
+#
+# Signing happens in Apple's cloud with an App Store Connect API key (role App
+# Manager; svelte-recomp/store/apple/LISTING.md, day one, step 5), so no
+# certificate or profile lives on a laptop or in this repo. Repository secrets:
+#   APPSTORE_KEY_ID, APPSTORE_ISSUER_ID, APPSTORE_KEY_P8 (the .p8 file's text),
+#   APPLE_TEAM_ID.
+# Until they exist (the Apple Developer membership, Pact y4), the job builds the
+# Release app for a real iPhone unsigned, to prove it compiles, and stops green.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: svelte-recomp
+    env:
+      # Public, non-secret values, as in the Android build.
+      PUBLIC_SUPABASE_URL: https://jerbhsasccvjelkkphgu.supabase.co
+      PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_H8G1aDyFJFLmgxrTc8qKeA_kxyXRLyk
+      HAS_KEY: ${{ secrets.APPSTORE_KEY_P8 != '' && secrets.APPSTORE_KEY_ID != '' && secrets.APPSTORE_ISSUER_ID != '' && secrets.APPLE_TEAM_ID != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install, build the app into the iPhone project
+        run: |
+          npm ci
+          BUILD_TARGET=capacitor npm run build
+          npx cap sync ios
+          node scripts/ios-bundled.mjs
+
+      - name: "No Apple key yet: the Release build for a real iPhone, unsigned"
+        if: env.HAS_KEY != 'true'
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build-ios \
+            CODE_SIGNING_ALLOWED=NO build > xcodebuild.txt 2>&1 || { tail -40 xcodebuild.txt; exit 1; }
+          tail -3 xcodebuild.txt
+          echo "::notice::No App Store Connect key in the repository secrets yet: built for a real iPhone without signing, nothing uploaded."
+
+      - name: Archive, sign in Apple's cloud and upload to App Store Connect
+        if: env.HAS_KEY == 'true'
+        env:
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey_$APPSTORE_KEY_ID.p8"
+          printf '%s\n' "$APPSTORE_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$APPSTORE_KEY_ID" -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID")
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            "${AUTH[@]}" archive > archive.txt 2>&1 || { tail -60 archive.txt; exit 1; }
+          tail -3 archive.txt
+          cat > "$RUNNER_TEMP/export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" \
+            "${AUTH[@]}" > export.txt 2>&1 || { tail -60 export.txt; exit 1; }
+          tail -5 export.txt
+          echo "::notice::Build ${{ github.run_number }} uploaded. App Store Connect processes it for TestFlight in about 10 to 30 minutes."
+          rm -f "$KEY"
