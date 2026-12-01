@@ -6799,6 +6799,29 @@ check('ship stops on any high advisory nobody has read, and an accepted one hold
   assert.equal(gate(audit('high', 'https://github.com/advisories/GHSA-aaaa-bbbb-cccc'), ok, '2026-12-22').length, 1, 'past its date it stops ship again');
 });
 
+check('GitHub’s package warnings: SvelteKit’s cookie is the fixed one, and SvelteKit’s own stay out of reach until the upgrade', async () => {
+  // 1 Dec (Pact m42): five open Dependabot alerts. cookie <0.7 (GHSA-pxg6-pf52-xh8x)
+  // came in under SvelteKit 2 and is fixed by an override. The four SvelteKit
+  // ones are fixed only in SvelteKit 3 (Pact m47, 15 Dec), and each needs a
+  // feature this app doesn't use; they were dismissed on GitHub for that
+  // reason, which holds only while these do.
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+  assert.match(pkg.overrides?.cookie ?? '', /^\^?0\.7\.\d+$/, 'package.json overrides cookie to 0.7');
+  const [maj, min] = JSON.parse(readFileSync('node_modules/cookie/package.json', 'utf8')).version.split('.').map(Number);
+  assert.ok(maj > 0 || min >= 7, 'the installed cookie is 0.7 or newer');
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
+  const src = walk('src').filter((f) => /\.(svelte|ts|js)$/.test(f));
+  // GHSA-3r8g-jcqq-3p5j, GHSA-6cf5-gc4q-fm3x: remote functions (form, query.batch).
+  assert.doesNotMatch(readFileSync('svelte.config.js', 'utf8'), /remoteFunctions/);
+  assert.ok(!src.some((f) => /\.remote\.(ts|js)$/.test(f)), 'no remote function files');
+  // GHSA-pfhg-q3qv-9q6r: redirects from forms enhanced with use:enhance.
+  for (const f of src) assert.doesNotMatch(readFileSync(f, 'utf8'), /use:enhance|\$app\/forms/, `${f} enhances a form`);
+  // GHSA-27mw-82g8-phjj: a cache-control header from a load fetch written into a
+  // prerendered page. Load functions never run at prerender here: no server rendering.
+  assert.match(readFileSync('src/routes/+layout.ts', 'utf8'), /export const ssr = false/);
+});
+
 check('the tools have plain verb names for the directories, and their first names still answer', async () => {
   // 18 Nov: ChatGPT's directory wants plain-language, verb-based tool names.
   // Assistants that saved slim_chance / body_signals keep working.
