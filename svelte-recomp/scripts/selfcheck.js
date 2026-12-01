@@ -6844,6 +6844,22 @@ check('the iPhone goes to TestFlight from CI with one click: signed in Apple’s
   assert.match(readFileSync('ios/App/App/Info.plist', 'utf8'), /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/, 'HTTPS only: no export question on each build');
 });
 
+check('the App Store screenshots are 6.9-inch JPEGs (1290x2796, no transparency), the ones the listing names', async () => {
+  // Pact m37 (1 Dec): made by scripts/store-shots.mjs from a throwaway trial.
+  const { readFileSync } = await import('node:fs');
+  const listing = readFileSync('store/apple/LISTING.md', 'utf8');
+  const names = [...listing.matchAll(/`(screenshot-\d-[a-z-]+\.jpg)`/g)].map((m) => m[1]);
+  assert.ok(names.length >= 3, 'the listing names at least three');
+  for (const n of names) {
+    const b = readFileSync(`store/apple/${n}`);
+    assert.ok(b[0] === 0xff && b[1] === 0xd8, `${n} is a JPEG`);
+    let i = 2; // walk the markers to the frame header, which holds the size
+    while (i < b.length && !(b[i] === 0xff && (b[i + 1] === 0xc0 || b[i + 1] === 0xc2))) i += b[i] === 0xff ? 2 + b.readUInt16BE(i + 2) : 1;
+    assert.deepEqual([b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)], [1290, 2796], `${n} is 1290x2796`);
+  }
+  assert.match(readFileSync('scripts/store-shots.mjs', 'utf8'), /delete-account/, 'the trial behind them is deleted');
+});
+
 check('the tools have plain verb names for the directories, and their first names still answer', async () => {
   // 18 Nov: ChatGPT's directory wants plain-language, verb-based tool names.
   // Assistants that saved slim_chance / body_signals keep working.

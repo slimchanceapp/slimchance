@@ -126,6 +126,9 @@ wellness topic; nothing else applies). The app itself asks for 18+ at setup.
 No sign-in needed: tap "I agree", then "Start now"; a trial account starts at once. Apple Health is optional and only reads weigh-ins. The two daily notifications are silent. Everything is free; nothing is sold in the app.
 ```
 
-**Screenshots:** 6.9-inch iPhone, 1290 x 2796, made like Play's (a throwaway trial
-with seeded data, deleted afterwards): Today, the scale-up explanation, Progress,
-Food, the coins widget once it exists.
+**Screenshots:** 6.9-inch iPhone, 1290 x 2796, in this order:
+`screenshot-1-today.jpg` (the odds and the scale-up explanation),
+`screenshot-2-progress.jpg`, `screenshot-3-food.jpg`. Made 1 Dec 2026 by
+`node scripts/store-shots.mjs <dir> apple` (a throwaway trial with four weeks of
+seeded mornings, deleted afterwards; `play` makes Play's size). Train is left out
+until it has a stronger picture than a new week at 0 of 3.
