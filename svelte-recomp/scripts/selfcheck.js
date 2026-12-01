@@ -6810,6 +6810,11 @@ check('GitHub’s package warnings: SvelteKit’s cookie is the fixed one, and S
   assert.match(pkg.overrides?.cookie ?? '', /^\^?0\.7\.\d+$/, 'package.json overrides cookie to 0.7');
   const [maj, min] = JSON.parse(readFileSync('node_modules/cookie/package.json', 'utf8')).version.split('.').map(Number);
   assert.ok(maj > 0 || min >= 7, 'the installed cookie is 0.7 or newer');
+  // 1 Dec: npm's audit then stopped ship on cross-spawn <7.1 (GHSA-ghv9-86vm-4v8m,
+  // critical, Windows batch files), under Capacitor's CLI. Same fix: an override.
+  assert.match(pkg.overrides?.['cross-spawn'] ?? '', /^\^?7\.(1|[2-9])\.\d+$/, 'package.json overrides cross-spawn to 7.1+');
+  const cs = JSON.parse(readFileSync('node_modules/cross-spawn/package.json', 'utf8')).version.split('.').map(Number);
+  assert.ok(cs[0] > 7 || (cs[0] === 7 && cs[1] >= 1), `the installed cross-spawn is 7.1 or newer (${cs.join('.')})`);
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
   const src = walk('src').filter((f) => /\.(svelte|ts|js)$/.test(f));
   // GHSA-3r8g-jcqq-3p5j, GHSA-6cf5-gc4q-fm3x: remote functions (form, query.batch).
