@@ -9,5 +9,85 @@
     "package": "picomatch",
     "reason": "ReDoS on crafted glob patterns. No patched version exists. It is used only by build tools (vite, svelte-check, tinyglobby) on our own patterns at build time; nothing in the live app or the server routes passes a visitor's input to a glob.",
     "until": "2026-12-21"
+  },
+  "GHSA-mhqm-9wj8-w7r4": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-jmj2-9c5q-vw73": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-hqgx-p3r3-2cfg": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-gvrf-jx37-rjv5": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-4pf9-5fpx-xmr6": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-3wwj-8j6r-q339": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-wpwg-r92p-fjjh": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-rgjp-p5j7-w36x": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-qv2w-fc3h-pm27": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-p96f-8xj2-g85p": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-mpg7-vg3p-wc3m": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-ffhw-4r4q-5cwv": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-7c32-79xj-j3jp": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-ph3c-p786-j4rp": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-xm6h-2993-3ch9": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
+  },
+  "GHSA-9hmx-4f52-v64x": {
+    "package": "tar",
+    "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",
+    "until": "2026-12-21"
   }
 }

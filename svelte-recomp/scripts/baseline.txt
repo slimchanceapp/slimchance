@@ -319,6 +319,7 @@ stale weigh-ins outside the window do not prop up a verdict
 stepping back on the scale after a gap is welcomed, not scored
 t-critical is the real t value, not the normal approximation
 talk to your coach: it proposes changes to your own week, the app checks each one, and nothing saves until you accept it
+tar runs only inside Capacitor’s build tool, never in the app: why its warnings are accepted until 21 Dec
 the 4-day split alternates lower and upper
 the Android app asks for watch and phone data in plain sight, takes no for an answer, and names where the data comes from
 the App Store screenshots are 6.9-inch JPEGs (1290x2796, no transparency), the ones the listing names

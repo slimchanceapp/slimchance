@@ -6882,6 +6882,22 @@ check('ship stops on any high advisory nobody has read, and an accepted one hold
   assert.equal(gate(audit('high', 'https://github.com/advisories/GHSA-aaaa-bbbb-cccc'), ok, '2026-12-22').length, 1, 'past its date it stops ship again');
 });
 
+check('tar runs only inside Capacitor’s build tool, never in the app: why its warnings are accepted until 21 Dec', async () => {
+  // 3 Dec 2026: 16 tar advisories (crafted archives escaping on extraction). The
+  // only fixes are a tar 8 major days old; scripts/audit-accepted.json accepts
+  // them because of what this holds: one package uses tar, at build time, and
+  // nothing of ours imports it.
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+  const users = Object.entries(lock.packages).filter(([, v]) => v.dependencies?.tar || v.optionalDependencies?.tar).map(([k]) => k);
+  assert.deepEqual(users, ['node_modules/@capacitor/cli'], 'tar gained a user: read the tar advisories in scripts/audit-accepted.json again');
+  assert.ok(!lock.packages[''].dependencies?.tar && !lock.packages[''].devDependencies?.tar);
+  const ours = [...readdirSync('src', { recursive: true }).map((f) => `src/${f}`), ...readdirSync('scripts').map((f) => `scripts/${f}`)].filter((f) => /\.(ts|js|mjs|svelte)$/.test(f));
+  for (const f of ours) assert.ok(!/from ['"]tar['"]|require\(['"]tar['"]\)|import\(['"]tar['"]\)/.test(readFileSync(f, 'utf8')), `${f} imports tar`);
+  const accepted = JSON.parse(readFileSync('scripts/audit-accepted.json', 'utf8'));
+  assert.ok(Object.values(accepted).filter((a) => a.package === 'tar').every((a) => a.until <= '2026-12-21'), 'tar is accepted for weeks, not for good');
+});
+
 check('GitHub’s package warnings: SvelteKit’s cookie is the fixed one, and SvelteKit’s own stay out of reach until the upgrade', async () => {
   // 1 Dec (Pact m42): five open Dependabot alerts. cookie <0.7 (GHSA-pxg6-pf52-xh8x)
   // came in under SvelteKit 2 and is fixed by an override. The four SvelteKit
