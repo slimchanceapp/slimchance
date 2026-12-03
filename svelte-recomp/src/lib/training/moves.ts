@@ -6,7 +6,7 @@
 // let the feet reach the floor, so the feet stay planted while the body moves.
 // `npm run figures` draws every move to one sheet for checking by eye; the
 // self-checks hold each one inside its frame and resting on the floor.
-import { FLOOR, dot, go, line, mid, type El, type Kit, type Move, type Pose, type Pt } from '../figure.ts';
+import { FLOOR, balance, dot, go, line, mid, type El, type Kit, type Move, type Pose, type Pt } from '../figure.ts';
 
 const pad = (a: Pt, b: Pt) => line(a, b, 9, 'ktd');
 const post = (a: Pt, b: Pt) => line(a, b, 4, 'ktd');
@@ -31,51 +31,62 @@ const stand: Pose = { torso: 89, neck: 90, uN: -88, fN: -88, uF: -92, fF: -92, a
 const at = (x: number, y: number): Pose['anchor'] => ['hip', x, y];
 const front: Pose = { torso: 90, neck: 90, front: true, tN: -88, sN: -90, tF: -92, sF: -90, uN: -84, fN: -86, uF: -96, fF: -94, anchor: ['hip', 100, 94.6] };
 const goblet = (torso: number) => ({ uN: torso - 165, fN: torso - 30, uF: torso - 160, fF: torso - 26 });
+// Real physics (3 Dec 2026): a standing body balances over the middle of its
+// feet, the load in its hands counted (kg), so the hips find their own place;
+// a hanging weight hangs straight down; a bar travels a straight line (the
+// hands reach for it and the arms bend to stay on it); and the tempo is a
+// lifter's: lowered slowly, lifted faster, a short pause between.
+const balanced = (kg = 0) => (p: Pose) => balance(p, kg);
+const BAR_X = 105; // over the middle of the feet when standing
 
 export const MOVES: Record<string, Move> = {
   'goblet-squat': {
-    kit: GOBLET,
+    kit: GOBLET, derive: balanced(16),
     keys: [
-      { pose: { ...stand, ...goblet(88), torso: 88, neck: 90, anchor: at(101, 94.6), footN: [102, FOOT] }, hold: 0.5, move: 1.4 },
-      { pose: { ...stand, ...goblet(60), torso: 60, neck: 66, anchor: at(83, 138), footN: [102, FOOT] }, hold: 0.3, move: 1.2 },
+      { pose: { ...stand, ...goblet(88), torso: 88, neck: 90, anchor: at(101, 94.6), footN: [102, FOOT] }, hold: 0.5, move: 2.0 },
+      { pose: { ...stand, ...goblet(60), torso: 60, neck: 66, anchor: at(83, 138), footN: [102, FOOT] }, hold: 0.35, move: 1.2 },
     ],
   },
   squat: {
+    derive: balanced(),
     keys: [
-      { pose: { ...stand, torso: 88, uN: -40, fN: -30, uF: -42, fF: -32, anchor: at(101, 94.6), footN: [102, FOOT] }, hold: 0.5, move: 1.4 },
-      { pose: { ...stand, torso: 60, neck: 66, uN: 0, fN: 0, uF: -2, fF: -2, anchor: at(83, 138), footN: [102, FOOT] }, hold: 0.3, move: 1.2 },
+      { pose: { ...stand, torso: 88, uN: -40, fN: -30, uF: -42, fF: -32, anchor: at(101, 94.6), footN: [102, FOOT] }, hold: 0.5, move: 2.0 },
+      { pose: { ...stand, torso: 60, neck: 66, uN: 0, fN: 0, uF: -2, fF: -2, anchor: at(83, 138), footN: [102, FOOT] }, hold: 0.35, move: 1.2 },
     ],
   },
+  // Dumbbells hang straight down from the shoulders; the hips go back as far as
+  // the weight in front needs.
   rdl: {
-    kit: DB,
+    kit: DB, derive: balanced(24),
     keys: [
-      { pose: { ...stand, uN: -90, fN: -90, uF: -92, fF: -92, anchor: at(104, 94.6), footN: [106, FOOT] }, hold: 0.5, move: 1.6 },
-      { pose: { ...stand, torso: 28, neck: 32, uN: -90, fN: -90, uF: -92, fF: -92, anchor: at(86, 101), footN: [106, FOOT] }, hold: 0.3, move: 1.2 },
+      { pose: { ...stand, uN: -90, fN: -90, uF: -90, fF: -90, anchor: at(104, 94.6), footN: [106, FOOT] }, hold: 0.5, move: 2.2 },
+      { pose: { ...stand, torso: 28, neck: 32, uN: -90, fN: -90, uF: -90, fF: -90, anchor: at(86, 101), footN: [106, FOOT] }, hold: 0.3, move: 1.4 },
     ],
   },
   'bent-row': {
-    kit: PLATE,
+    kit: PLATE, derive: balanced(40),
     keys: [
-      { pose: { ...stand, torso: 40, neck: 44, uN: -90, fN: -90, uF: -92, fF: -92, anchor: at(88, 100), footN: [106, FOOT] }, hold: 0.3, move: 0.9 },
-      { pose: { ...stand, torso: 40, neck: 44, uN: -150, fN: -95, uF: -152, fF: -97, anchor: at(88, 100), footN: [106, FOOT] }, hold: 0.4, move: 1.2 },
+      { pose: { ...stand, torso: 40, neck: 44, uN: -90, fN: -90, uF: -90, fF: -90, anchor: at(88, 100), footN: [106, FOOT] }, hold: 0.3, move: 1.0 },
+      { pose: { ...stand, torso: 40, neck: 44, uN: -150, fN: -95, uF: -152, fF: -97, anchor: at(88, 100), footN: [106, FOOT] }, hold: 0.45, move: 1.7 },
     ],
   },
   lunge: {
+    derive: balanced(),
     keys: [
-      { pose: { ...stand, torso: 88, anchor: at(99, 102), footN: [128, FOOT], footF: [60, 168], ftF: -45 }, hold: 0.4, move: 1.3 },
+      { pose: { ...stand, torso: 88, anchor: at(99, 102), footN: [128, FOOT], footF: [60, 168], ftF: -45 }, hold: 0.4, move: 1.9 },
       { pose: { ...stand, torso: 88, anchor: at(99, 129), footN: [128, FOOT], footF: [60, 168], ftF: -45 }, hold: 0.3, move: 1.2 },
     ],
   },
   'calf-raise': {
     keys: [
       { pose: { ...stand, tN: -90, sN: -90, tF: -91, sF: -91, footN: undefined, footF: undefined, anchor: ['toeN', 117, 178] }, hold: 0.4, move: 0.8 },
-      { pose: { ...stand, tN: -90, sN: -90, tF: -91, sF: -91, footN: undefined, footF: undefined, ftN: -32, ftF: -32, anchor: ['toeN', 117, 178] }, hold: 0.5, move: 1.0 },
+      { pose: { ...stand, tN: -90, sN: -90, tF: -91, sF: -91, footN: undefined, footF: undefined, ftN: -32, ftF: -32, anchor: ['toeN', 117, 178] }, hold: 0.6, move: 1.4 },
     ],
   },
   bridge: {
     keys: [
       { pose: { torso: 180, neck: 180, uN: -6, fN: -6, uF: -7, fF: -7, anchor: ['sh', 52, 171], footN: [150, FOOT] }, hold: 0.4, move: 1.0 },
-      { pose: { torso: 202, neck: 182, uN: -5, fN: -3, uF: -6, fF: -4, anchor: ['sh', 52, 171], footN: [150, FOOT] }, hold: 0.8, move: 1.2 },
+      { pose: { torso: 202, neck: 182, uN: -5, fN: -3, uF: -6, fF: -4, anchor: ['sh', 52, 171], footN: [150, FOOT] }, hold: 1.0, move: 1.5 },
     ],
   },
   'leg-press': {
@@ -85,84 +96,92 @@ export const MOVES: Record<string, Move> = {
     }),
     keys: [
       { pose: { torso: 128, neck: 120, uN: -60, fN: -20, uF: -62, fF: -22, ftN: 40, anchor: at(74, 148), footN: [116, 116], knee: 1 }, hold: 0.3, move: 1.2 },
-      { pose: { torso: 128, neck: 120, uN: -60, fN: -20, uF: -62, fF: -22, ftN: 40, anchor: at(74, 148), footN: [137, 99], knee: 1 }, hold: 0.4, move: 1.4 },
+      { pose: { torso: 128, neck: 120, uN: -60, fN: -20, uF: -62, fF: -22, ftN: 40, anchor: at(74, 148), footN: [137, 99], knee: 1 }, hold: 0.4, move: 1.9 },
     ],
   },
   'leg-extension': {
     kit: (j) => ({ back: [pad([74, 142], [128, 142]), pad([72, 142], [64, 84]), post([98, 146], [98, FLOOR])], front: [dot(j.aN, 6, 'kt')] }),
     keys: [
       { pose: { torso: 96, neck: 92, uN: -85, fN: -60, uF: -87, fF: -62, tN: 0, sN: -90, tF: 0, sF: -92, ftN: 0, ftF: 0, anchor: at(86, 130) }, hold: 0.3, move: 1.0 },
-      { pose: { torso: 96, neck: 92, uN: -85, fN: -60, uF: -87, fF: -62, tN: 0, sN: -4, tF: 0, sF: -6, ftN: 86, ftF: 84, anchor: at(86, 130) }, hold: 0.5, move: 1.3 },
+      { pose: { torso: 96, neck: 92, uN: -85, fN: -60, uF: -87, fF: -62, tN: 0, sN: -4, tF: 0, sF: -6, ftN: 86, ftF: 84, anchor: at(86, 130) }, hold: 0.6, move: 1.9 },
     ],
   },
   'incline-press': {
     kit: both(still([pad([62, 152], [98, 152]), pad([62, 150], [24, 108]), post([80, 156], [80, FLOOR])]), DB),
+    // The dumbbells go straight up from the upper chest to over the shoulders.
     keys: [
-      { pose: { torso: 135, neck: 130, uN: -112, fN: 90, uF: -114, fF: 92, anchor: at(78, 140), footN: [136, FOOT] }, hold: 0.3, move: 1.0 },
-      { pose: { torso: 135, neck: 130, uN: 78, fN: 82, uF: 76, fF: 80, anchor: at(78, 140), footN: [136, FOOT] }, hold: 0.4, move: 1.4 },
+      { pose: { torso: 135, neck: 130, handN: [55, 106], elbowSide: 'down', anchor: at(78, 140), footN: [136, FOOT] }, hold: 0.3, move: 1.1 },
+      { pose: { torso: 135, neck: 130, handN: [45, 55], elbowSide: 'down', anchor: at(78, 140), footN: [136, FOOT] }, hold: 0.4, move: 1.9 },
     ],
   },
   'bench-press': {
     kit: both(still([pad([30, 150], [124, 150]), post([46, 154], [46, FLOOR]), post([108, 154], [108, FLOOR])]), PLATE),
+    // The bar's path: from the lower chest, up and a little back to over the
+    // shoulders, in a straight line (and the same way down, slower).
     keys: [
-      { pose: { torso: 180, neck: 180, uN: -82, fN: 96, uF: -84, fF: 98, anchor: at(104, 133), footN: [150, FOOT] }, hold: 0.3, move: 1.0 },
-      { pose: { torso: 180, neck: 180, uN: 88, fN: 90, uF: 86, fF: 88, anchor: at(104, 133), footN: [150, FOOT] }, hold: 0.4, move: 1.4 },
+      { pose: { torso: 180, neck: 180, handN: [68, 117], elbowSide: 'down', anchor: at(104, 133), footN: [150, FOOT] }, hold: 0.35, move: 1.1 },
+      { pose: { torso: 180, neck: 180, handN: [56, 82], elbowSide: 'down', anchor: at(104, 133), footN: [150, FOOT] }, hold: 0.4, move: 1.9 },
     ],
   },
+  // The bar goes straight up over the middle of the feet, the head easing back
+  // to let it past, and the body balancing the weight overhead.
   'overhead-press': {
-    kit: PLATE, top: 22,
+    kit: PLATE, top: 22, derive: balanced(40),
     keys: [
-      { pose: { ...stand, uN: -70, fN: 100, uF: -72, fF: 102 }, hold: 0.3, move: 1.0 },
-      { pose: { ...stand, uN: 94, fN: 92, uF: 92, fF: 90 }, hold: 0.4, move: 1.4 },
+      { pose: { ...stand, neck: 101, handN: [BAR_X, 47], elbowSide: 'front' }, hold: 0.35, move: 1.1 },
+      { pose: { ...stand, neck: 91, handN: [BAR_X - 1, -4], elbowSide: 'front' }, hold: 0.4, move: 1.8 },
     ],
   },
   'db-press': {
-    kit: DB, top: 18,
+    kit: DB, top: 18, derive: balanced(28),
     keys: [
-      { pose: { ...stand, uN: -40, fN: 92, uF: -42, fF: 94 }, hold: 0.3, move: 1.0 },
-      { pose: { ...stand, uN: 92, fN: 90, uF: 90, fF: 88 }, hold: 0.4, move: 1.4 },
+      { pose: { ...stand, neck: 96, handN: [BAR_X - 2, 47], elbowSide: 'front' }, hold: 0.35, move: 1.1 },
+      { pose: { ...stand, neck: 90, handN: [BAR_X - 3, -4], elbowSide: 'front' }, hold: 0.4, move: 1.8 },
     ],
   },
   pulldown: {
     kit: (j) => ({ back: [pad([86, 142], [114, 142]), post([100, 146], [100, FLOOR]), pad([128, 116], [146, 116])], front: [cable(j.wN, [j.wN[0], 0]), dot(j.wN, 4, 'ktd')] }),
     keys: [
-      { pose: { torso: 98, neck: 98, uN: 92, fN: 92, uF: 90, fF: 90, tN: 0, sN: -90, tF: 0, sF: -92, anchor: at(100, 135) }, hold: 0.3, move: 1.0 },
-      { pose: { torso: 104, neck: 100, uN: -108, fN: 84, uF: -110, fF: 86, tN: 0, sN: -90, tF: 0, sF: -92, anchor: at(100, 135) }, hold: 0.4, move: 1.4 },
+      // The bar comes straight down the cable's line to the upper chest.
+      { pose: { torso: 98, neck: 98, handN: [92, 36], elbowSide: 'down', tN: 0, sN: -90, tF: 0, sF: -92, anchor: at(100, 135) }, hold: 0.3, move: 1.1 },
+      { pose: { torso: 104, neck: 100, handN: [96, 80], elbowSide: 'down', tN: 0, sN: -90, tF: 0, sF: -92, anchor: at(100, 135) }, hold: 0.45, move: 1.8 },
     ],
   },
   'seated-row': {
     kit: (j) => ({ back: [pad([62, 150], [100, 150]), post([80, 154], [80, FLOOR]), pad([160, 112], [160, 150])], front: [cable(j.wN, [164, 120]), line([j.wN[0], j.wN[1] - 6], [j.wN[0], j.wN[1] + 6], 4, 'ktd')] }),
     keys: [
-      { pose: { torso: 90, neck: 88, uN: -4, fN: -3, uF: -6, fF: -5, anchor: at(82, 140), footN: [150, 138] }, hold: 0.3, move: 1.0 },
-      { pose: { torso: 98, neck: 94, uN: -148, fN: -4, uF: -150, fF: -6, anchor: at(82, 140), footN: [150, 138] }, hold: 0.4, move: 1.3 },
+      // The handle comes straight back along the cable to the belly.
+      { pose: { torso: 90, neck: 88, handN: [133, 98], elbowSide: 'down', anchor: at(82, 140), footN: [150, 138] }, hold: 0.3, move: 1.0 },
+      { pose: { torso: 97, neck: 94, handN: [100, 103], elbowSide: 'down', anchor: at(82, 140), footN: [150, 138] }, hold: 0.45, move: 1.7 },
     ],
   },
   curl: {
-    kit: DB,
+    kit: DB, derive: balanced(20),
     keys: [
-      { pose: { ...stand, uN: -93, fN: -88, uF: -95, fF: -90 }, hold: 0.3, move: 1.1 },
-      { pose: { ...stand, uN: -96, fN: 78, uF: -98, fF: 76 }, hold: 0.4, move: 1.3 },
+      { pose: { ...stand, uN: -92, fN: -90, uF: -92, fF: -90 }, hold: 0.3, move: 1.0 },
+      { pose: { ...stand, uN: -96, fN: 78, uF: -98, fF: 76 }, hold: 0.45, move: 1.9 },
     ],
   },
   pushdown: {
+    derive: balanced(),
     kit: (j) => ({ back: [cable(j.wN, [124, 0])], front: [line([j.wN[0] - 2, j.wN[1] - 2], [j.wN[0] + 2, j.wN[1] + 8], 4, 'ktd')] }),
     keys: [
       { pose: { ...stand, torso: 82, neck: 80, uN: -100, fN: 52, uF: -102, fF: 50 }, hold: 0.3, move: 1.0 },
-      { pose: { ...stand, torso: 82, neck: 80, uN: -100, fN: -86, uF: -102, fF: -88 }, hold: 0.5, move: 1.2 },
+      { pose: { ...stand, torso: 82, neck: 80, uN: -100, fN: -86, uF: -102, fF: -88 }, hold: 0.5, move: 1.7 },
     ],
   },
   fly: {
     kit: (j) => ({ back: [cable(j.wN, [196, 6]), cable(j.wF, [4, 6])] }),
     keys: [
       { pose: { ...front, handN: [162, 40], handF: [38, 40], elbow: 1 }, hold: 0.3, move: 1.2 },
-      { pose: { ...front, handN: [107, 64], handF: [93, 64], armReach: 0.4, elbow: 1 }, hold: 0.5, move: 1.4 },
+      { pose: { ...front, handN: [107, 64], handF: [93, 64], armReach: 0.4, elbow: 1 }, hold: 0.5, move: 1.8 },
     ],
   },
   'lateral-raise': {
     kit: DB,
     keys: [
       { pose: { ...front, uN: -80, fN: -82, uF: -100, fF: -98 }, hold: 0.3, move: 1.1 },
-      { pose: { ...front, uN: -2, fN: -6, uF: -178, fF: -174 }, hold: 0.4, move: 1.3 },
+      { pose: { ...front, uN: -2, fN: -6, uF: -178, fF: -174 }, hold: 0.4, move: 1.8 },
     ],
   },
   'pull-apart': {
@@ -194,7 +213,7 @@ export const MOVES: Record<string, Move> = {
   },
   'push-up': {
     keys: [
-      { pose: { torso: 17.5, neck: 14, tN: 197.5, sN: 197.5, ftN: -95, anchor: ['toeN', 22, 181], handN: [150, 178] }, hold: 0.3, move: 1.1 },
+      { pose: { torso: 17.5, neck: 14, tN: 197.5, sN: 197.5, ftN: -95, anchor: ['toeN', 22, 181], handN: [150, 178] }, hold: 0.3, move: 1.8 },
       { pose: { torso: 9, neck: 6, tN: 189, sN: 189, ftN: -95, anchor: ['toeN', 22, 181], handN: [150, 178] }, hold: 0.3, move: 1.1 },
     ],
   },

@@ -1729,7 +1729,8 @@ check('the figure stays in its frame, never sinks into the floor, and reaches wh
   const { joints, samples, FLOOR } = await import('../src/lib/figure.ts');
   const { MOVES } = await import('../src/lib/training/moves.ts');
   for (const [id, m] of Object.entries(MOVES)) {
-    for (const { pose } of samples(m.keys)) {
+    for (const { pose: raw } of samples(m.keys, m.steps)) {
+      const pose = m.derive ? m.derive(raw) : raw;
       const j = joints(pose);
       for (const [k, [x, y]] of Object.entries(j)) {
         assert.ok(x >= 0 && x <= 200 && y >= -(m.top ?? 0) && y <= FLOOR - 2, `${id}: ${k} at ${x.toFixed(1)},${y.toFixed(1)} leaves the frame or sinks into the floor`);
@@ -1739,6 +1740,46 @@ check('the figure stays in its frame, never sinks into the floor, and reaches wh
       }
     }
   }
+});
+
+check('the figure moves by real physics: balanced over its feet, weights hanging straight, bars on straight lines, lowered slower than lifted', async () => {
+  // 3 Dec 2026, the owner: "let's get real physics in" the workout drawings.
+  // Measured before: the deadlift's bottom and the row's start were 7 units
+  // past the feet (they would have tipped over), the press and curl leaned back.
+  const { joints, samples, balance, centreOfMass, baseOfSupport } = await import('../src/lib/figure.ts');
+  const { MOVES } = await import('../src/lib/training/moves.ts');
+  const LOAD = { 'goblet-squat': 16, squat: 0, rdl: 24, 'bent-row': 40, lunge: 0, 'overhead-press': 40, 'db-press': 28, curl: 20, pushdown: 0 };
+  for (const [id, kg] of Object.entries(LOAD)) {
+    const m = MOVES[id];
+    assert.ok(m.derive, `${id} balances`);
+    for (const { pose } of samples(m.keys, m.steps)) {
+      const j = joints(m.derive(pose));
+      assert.ok(Math.abs(centreOfMass(j, kg) - baseOfSupport(j)) < 0.5, `${id}: its weight sits over its feet (${kg} kg in hand)`);
+    }
+  }
+  // Balance moves the hips back for a weight in front: more weight, further back.
+  const stand = MOVES.rdl.keys[1].pose;
+  assert.ok(balance(stand, 40).anchor[1] < balance(stand, 0).anchor[1], 'a heavier weight in front sends the hips further back');
+  // A hanging weight hangs straight down.
+  for (const id of ['rdl', 'bent-row']) {
+    const p = MOVES[id].keys[0].pose;
+    assert.ok(p.uN === -90 && p.fN === -90, `${id}: the arms hang plumb`);
+  }
+  // A bar travels a straight line: its hands follow targets, and those move in a line.
+  for (const id of ['overhead-press', 'db-press', 'bench-press', 'incline-press', 'pulldown', 'seated-row']) {
+    const [a, b] = MOVES[id].keys.map((k) => k.pose);
+    assert.ok(a.handN && b.handN && a.elbowSide === b.elbowSide, `${id}: hands on a path, the elbow on one side`);
+    for (const { pose } of samples(MOVES[id].keys)) {
+      const q = MOVES[id].derive ? MOVES[id].derive(pose) : pose, w = joints(q).wN;
+      const cross = (b.handN[0] - a.handN[0]) * (w[1] - a.handN[1]) - (b.handN[1] - a.handN[1]) * (w[0] - a.handN[0]);
+      assert.ok(Math.abs(cross) / Math.hypot(b.handN[0] - a.handN[0], b.handN[1] - a.handN[1]) < 1.5, `${id}: the bar stays on its line`);
+    }
+  }
+  // A lifter's tempo: lowered slower than lifted.
+  const lowerThenLift = ['goblet-squat', 'squat', 'rdl', 'lunge', 'push-up'];
+  const liftThenLower = ['overhead-press', 'db-press', 'bench-press', 'incline-press', 'pulldown', 'seated-row', 'curl', 'bent-row', 'pushdown', 'lateral-raise', 'fly', 'leg-press', 'leg-extension'];
+  for (const id of lowerThenLift) assert.ok(MOVES[id].keys[0].move > MOVES[id].keys[1].move, `${id}: lowered slower than lifted`);
+  for (const id of liftThenLower) assert.ok(MOVES[id].keys[1].move > MOVES[id].keys[0].move, `${id}: lowered slower than lifted`);
 });
 
 check('the figure loops with no script and holds still when motion is off; a coach’s video plays only after a tap, in a window floating over the app', async () => {

@@ -25,6 +25,9 @@ export interface Pose {
   handN?: Pt; handF?: Pt; footN?: Pt; footF?: Pt;
   /** Which way elbows and knees bend: 1 turns the joint anticlockwise. */
   elbow?: number; knee?: number;
+  /** Where the elbow belongs whatever the hand does (overrides elbow): in front
+   *  of the shoulder–hand line, or below it, as a lifter keeps it. */
+  elbowSide?: 'front' | 'down';
   front?: boolean;
   /** An arm or leg pointing at you looks shorter: 1 is full length. */
   armReach?: number; legReach?: number;
@@ -88,11 +91,65 @@ export function joints(p: Pose): Joints {
   for (const k in j) { const v = j[k as keyof Joints]; j[k as keyof Joints] = [v[0] + dx, v[1] + dy]; }
   const elbow = p.elbow ?? -1, knee = p.knee ?? 1;
   const handF = p.handF ?? (p.handN && [p.handN[0] - 3, p.handN[1]]), footF = p.footF ?? (p.footN && [p.footN[0] - 3, p.footN[1]]);
-  if (p.handN) arm('N', ...reach(j.shN, p.handN, ua, fa, elbow));
-  if (handF) arm('F', ...reach(j.shF, handF as Pt, ua, fa, s ? -elbow : elbow));
+  // A side for the elbow: of the two ways an arm can reach a point, the one
+  // that keeps the elbow there.
+  const sided = (root: Pt, tgt: Pt, fallback: number): [number, number] => {
+    if (!p.elbowSide) return reach(root, tgt, ua, fa, fallback);
+    const [a1, b1] = reach(root, tgt, ua, fa, 1), [a2, b2] = reach(root, tgt, ua, fa, -1);
+    const e1 = go(root, a1, ua), e2 = go(root, a2, ua);
+    const better = p.elbowSide === 'front' ? e1[0] >= e2[0] : e1[1] >= e2[1];
+    return better ? [a1, b1] : [a2, b2];
+  };
+  if (p.handN) arm('N', ...sided(j.shN, p.handN, elbow));
+  if (handF) arm('F', ...sided(j.shF, handF as Pt, s ? -elbow : elbow));
   if (p.footN) leg('N', ...reach(j.hipN, p.footN, th, sh, knee), a.ftN);
   if (footF) leg('F', ...reach(j.hipF, footF as Pt, th, sh, s ? -knee : knee), a.ftF);
   return j;
+}
+
+// Real physics (the owner, 3 Dec 2026: "let's get real physics in"). A body's
+// weight is spread over its parts in fixed shares (Dempster's segment masses,
+// as used in biomechanics), each part's weight sitting a set way along it.
+// Standing still, the whole has to stay over the middle of the feet, or the
+// person would fall; so a squat's hips go back, more so with a weight in front.
+const BODY_KG = 80;
+const SHARE = { head: 0.081, trunk: 0.497, upper: 0.028, fore: 0.016, hand: 0.006, thigh: 0.1, shank: 0.0465, foot: 0.0145 };
+
+/** Where the body's weight (and a load held in the hands, kg) is centred, across. */
+export function centreOfMass(j: Joints, loadKg = 0): number {
+  const at = (a: Pt, b: Pt, f: number) => a[0] + (b[0] - a[0]) * f;
+  let m = 0, x = 0;
+  const add = (share: number, px: number) => { m += share; x += share * px; };
+  add(SHARE.head, j.head[0]);
+  add(SHARE.trunk, at(j.hip, j.sh, 0.5));
+  for (const s of ['N', 'F'] as const) {
+    add(SHARE.upper, at(j[`sh${s}`], j[`e${s}`], 0.436));
+    add(SHARE.fore, at(j[`e${s}`], j[`w${s}`], 0.43));
+    add(SHARE.hand + loadKg / BODY_KG / 2, j[`w${s}`][0]);
+    add(SHARE.thigh, at(j[`hip${s}`], j[`k${s}`], 0.433));
+    add(SHARE.shank, at(j[`k${s}`], j[`a${s}`], 0.433));
+    add(SHARE.foot, at(j[`a${s}`], j[`toe${s}`], 0.5));
+  }
+  return x / m;
+}
+
+/** The middle of what the feet stand on: between both feet, a third of the
+ *  way from ankle to toe (heel to toe, the middle). */
+export function baseOfSupport(j: Joints): number {
+  const mid = (a: Pt, t: Pt) => a[0] + (t[0] - a[0]) * 0.35;
+  return (mid(j.aN, j.toeN) + mid(j.aF, j.toeF)) / 2;
+}
+
+/** A standing pose, its hips moved across until it balances over its feet
+ *  (the feet stay where they are; arms reaching for a bar keep reaching). */
+export function balance(p: Pose, loadKg = 0): Pose {
+  let q = p;
+  for (let i = 0; i < 6; i++) {
+    const j = joints(q), dx = baseOfSupport(j) - centreOfMass(j, loadKg);
+    if (Math.abs(dx) < 0.05) break;
+    q = { ...q, anchor: [q.anchor[0], q.anchor[1] + dx, q.anchor[2]] };
+  }
+  return q;
 }
 
 /** The drawing of one pose, back to front. */
