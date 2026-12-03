@@ -6,6 +6,7 @@
   import { buildSchedule } from '$lib/training';
   import Modal from '$lib/components/Modal.svelte';
   import ExerciseMotion from '$lib/components/ExerciseMotion.svelte';
+  import { coachVideo } from '$lib/stores/coachVideo';
   import { userId } from '$lib/stores/user';
   import { upsertRecord, syncStatus } from '$lib/stores/sync';
   import { liveSchedule, liveWorkoutSessions, liveWorkoutLogs, liveSessionCompletions, liveGoalReason, liveActivitySessions, liveProfile } from '$lib/stores/live';
@@ -897,9 +898,9 @@
   {/if}
 {/snippet}
 
-{#snippet coachLink(vid: string | undefined)}
-  <!-- A coach talking it through, on YouTube itself: no player inside the app. -->
-  {#if vid}<a class="coach-link" href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener noreferrer">Watch a coach do it ↗</a>{/if}
+{#snippet coachLink(vid: string | undefined, name: string)}
+  <!-- A coach talking it through, in a window that floats over the app (CoachVideo). -->
+  {#if vid}<button class="coach-link" data-tap="coach-video" onclick={() => coachVideo.set({ vid, name })}>Watch a coach do it ▸</button>{/if}
 {/snippet}
 
 
@@ -1026,7 +1027,7 @@
           {#if ex.tip}
             <div class="ex-tip">{ex.tip}</div>
           {/if}
-          {@render coachLink(ex.vid)}
+          {@render coachLink(ex.vid, ex.name)}
           {@render exerciseLog(asPlan(ex), 'custom')}
         </div>
       {/each}
@@ -1165,7 +1166,7 @@
           {:else}
             <div class="ex-tip">{ex.tip}</div>
           {/if}
-          {@render coachLink(ex.vid)}
+          {@render coachLink(ex.vid, ex.name)}
 
           {#if !editingSession}
             {@render exerciseLog(ex, sessionKey)}
@@ -1460,5 +1461,5 @@
   .ins-item{font-size:0.7188rem;color:var(--text);line-height:1.45;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:8px 10px}
   .ins-item.good{border-color:rgba(46,204,113,.3);background:rgba(46,204,113,.08)}
   .ins-item.warn{border-color:rgba(255,209,102,.3);background:rgba(255,209,102,.08)}
-  .coach-link{display:inline-block;margin-top:8px;font-size:0.75rem;font-weight:600;color:var(--amber);text-decoration:none}
+  .coach-link{display:inline-block;margin-top:8px;padding:0;border:none;background:none;font:inherit;font-size:0.75rem;font-weight:600;color:var(--amber);cursor:pointer}
 </style>

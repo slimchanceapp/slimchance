@@ -368,7 +368,7 @@ the declared brand wins over the heuristic
 the evening hold on a weekday: a Stoic line first, then the evening plan and what’s left
 the export covers EVERY table the app syncs
 the figure has its colours in both themes
-the figure loops with no script, holds still when motion is off, and no outside player is inside the app
+the figure loops with no script and holds still when motion is off; a coach’s video plays only after a tap, in a window floating over the app
 the figure stays in its frame, never sinks into the floor, and reaches where its hands and feet are put
 the first week shows one next step at a time, only before a trend
 the first-week checklist tracks what the user has actually done

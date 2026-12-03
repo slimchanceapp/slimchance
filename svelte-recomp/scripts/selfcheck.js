@@ -1741,7 +1741,7 @@ check('the figure stays in its frame, never sinks into the floor, and reaches wh
   }
 });
 
-check('the figure loops with no script, holds still when motion is off, and no outside player is inside the app', async () => {
+check('the figure loops with no script and holds still when motion is off; a coach’s video plays only after a tap, in a window floating over the app', async () => {
   const { readFileSync, existsSync } = await import('node:fs');
   const { figureSvg } = await import('../src/lib/figure.ts');
   const { MOVES } = await import('../src/lib/training/moves.ts');
@@ -1758,10 +1758,20 @@ check('the figure loops with no script, holds still when motion is off, and no o
   assert.match(comp, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
   assert.match(comp, /figureSvg\(move, still\)/, 'the drawing comes from the move alone: no typed name goes into the HTML');
   const { readdirSync } = await import('node:fs');
-  for (const f of readdirSync('src', { recursive: true }).map((f) => `src/${f}`).filter((f) => /\.(ts|svelte|html)$/.test(f))) {
-    assert.ok(!/youtube(-nocookie)?\.com\/embed|<iframe/i.test(readFileSync(f, 'utf8')), `${f}: no outside player inside the app`);
+  // 3 Dec, later, the owner: watch the coach "without leaving the app", like
+  // YouTube's picture-in-picture. One player, in its own window, made only by a
+  // tap: YouTube's privacy-enhanced embed, never on the first screen.
+  for (const f of readdirSync('src', { recursive: true }).map((f) => `src/${f}`).filter((f) => /\.(ts|svelte|html)$/.test(f) && !f.endsWith('CoachVideo.svelte'))) {
+    assert.ok(!/youtube(-nocookie)?\.com\/embed|<iframe/i.test(readFileSync(f, 'utf8')), `${f}: the coach's video plays only in CoachVideo`);
   }
-  assert.match(readFileSync('src/routes/workouts/+page.svelte', 'utf8'), /href="https:\/\/www\.youtube\.com\/watch\?v=\{vid\}" target="_blank" rel="noopener noreferrer"/);
+  const cv = readFileSync('src/lib/components/CoachVideo.svelte', 'utf8');
+  assert.match(cv, /\{#if \$coachVideo\}[\s\S]*<iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/\{\$coachVideo\.vid\}\?autoplay=1&playsinline=1/, 'privacy-enhanced, inline, only while one is open');
+  assert.match(cv, /\.cv\{position:fixed;[^}]*z-index:110/, 'floating over the app');
+  assert.match(cv, /onpointermove=\{move\}/, 'and dragged anywhere');
+  assert.match(cv, /href="https:\/\/www\.youtube\.com\/watch\?v=\{\$coachVideo\.vid\}" target="_blank" rel="noopener noreferrer"/, 'YouTube itself, when the embed won\'t play');
+  assert.match(cv, /navigator\.onLine[\s\S]*The drawing on the card works offline/, 'offline, it says so');
+  assert.match(readFileSync('src/routes/workouts/+page.svelte', 'utf8'), /onclick=\{\(\) => coachVideo\.set\(\{ vid, name \}\)\}>Watch a coach do it/, 'opened only by a tap');
+  assert.match(readFileSync('src/routes/+layout.svelte', 'utf8'), /\{#if \$coachVideo\}\{#await import\('\$lib\/components\/CoachVideo\.svelte'\)/, 'loaded with the first video, not the first screen');
   assert.ok(!existsSync('static/exercises'), 'the borrowed photos are gone (536 KB less to download for offline)');
 });
 
