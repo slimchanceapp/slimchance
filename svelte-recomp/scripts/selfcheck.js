@@ -1589,6 +1589,32 @@ check('a photo races the Gemini models, so one stuck model costs a stagger, not 
   }
 });
 
+check('a slow Gemma answer is hedged: a second request goes out, the first answer wins, the other is cancelled', async () => {
+  // 3 Dec 2026, 08:05 CET: the owner's coach chat said "Busy right now". Its only
+  // engine is Gemma on Cloudflare (health data never goes to the keyless
+  // fallbacks), and one Gemma call sat in a queue past its 25 s limit; a timeout
+  // was never retried. Measured the same morning: 0.8 s, then 4.4 s for eight words.
+  const { readFileSync } = await import('node:fs');
+  let calls = 0, aborted = 0;
+  const net = async (_url, init) => {
+    calls++;
+    if (calls === 1) return new Promise((_, no) => init.signal.addEventListener('abort', () => { aborted++; no(new Error('aborted')); }));
+    return new Response(JSON.stringify({ result: { data: [[0.1, 0.2]] } }));
+  };
+  const { workersAi } = await import('../../supabase/functions/_shared/llm.ts?hedge');
+  // Without the hedge the stuck request holds until the cap and fails.
+  const o = await workersAi('run/m', { text: ['x'] }, 50, 2000, net);
+  assert.deepEqual(o.result.data, [[0.1, 0.2]], 'the hedge answered');
+  assert.equal(calls, 2); assert.equal(aborted, 1, 'the stuck request is cancelled');
+  // A fast refusal is an answer: no second request, no waiting for one.
+  let refused = 0;
+  await assert.rejects(workersAi('run/m', {}, 500, 2000, async () => { refused++; return new Response('{}', { status: 400 }); }), /workers ai 400/);
+  assert.equal(refused, 1);
+  const src = readFileSync('../supabase/functions/_shared/llm.ts', 'utf8');
+  assert.match(src, /export async function gemmaTurn[\s\S]*?await workersAi\('v1\/chat\/completions'/, 'the coach chat goes through the hedge');
+  assert.match(src, /export async function embed[\s\S]*?await workersAi\(`run\/\$\{model\}`/, 'so does finding the passages');
+});
+
 check('a trial gets a smaller AI allowance, keeps no photos, and is deleted after 30 idle days', async () => {
   const { readFileSync } = await import('node:fs');
   const sql = readFileSync('../supabase/migrations/20261019100000_trial_accounts.sql', 'utf8');

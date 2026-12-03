@@ -251,18 +251,40 @@ const gemma: Provider | null = CF_TOKEN && CF_ACCOUNT
   : null;
 export const GEMMA_ON: boolean = !!gemma;
 
-/** Cloudflare Workers AI, once: 429s and 5xxs are retried twice, then thrown. */
-async function workersAi(path: string, body: unknown): Promise<any> {
-  for (let attempt = 0; ; attempt++) {
-    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/${path}`, {
-      method: 'POST', signal: AbortSignal.timeout(25_000),
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${CF_TOKEN}` },
-      body: JSON.stringify(body),
-    });
-    if (r.ok) return r.json();
-    if (attempt >= 2 || (r.status !== 429 && r.status < 500)) throw new Error(`workers ai ${r.status}`);
-    await new Promise((s) => setTimeout(s, 1500 * (attempt + 1)));
-  }
+/** Cloudflare Workers AI, hedged like the providers above: if the first request
+ *  hasn't answered in `hedgeMs`, an identical second one goes out; the first
+ *  answer wins and the other is cancelled. Gemma sometimes sits in a queue for
+ *  25 s+ (3 Dec 2026: the coach chat's only call timed out; the same morning
+ *  eight words took 0.8 s, then 4.4 s), and for health data it has no fallback.
+ *  429s and 5xxs are retried twice; a fast refusal fails at once. The free plan
+ *  can't bill, so a second request costs nothing but neurons. `net` is fetch;
+ *  selfcheck passes its own so it never swaps the global one under other checks. */
+export function workersAi(path: string, body: unknown, hedgeMs = 6_000, capMs = 22_000, net: typeof fetch = fetch): Promise<any> {
+  const ctrl = new AbortController();
+  const signal = AbortSignal.any([ctrl.signal, AbortSignal.timeout(capMs)]);
+  const once = async () => {
+    for (let attempt = 0; ; attempt++) {
+      const r = await net(`https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/${path}`, {
+        method: 'POST', signal,
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${CF_TOKEN}` },
+        body: JSON.stringify(body),
+      });
+      if (r.ok) return r.json();
+      if (attempt >= 2 || (r.status !== 429 && r.status < 500)) throw new Error(`workers ai ${r.status}`);
+      await new Promise((s) => setTimeout(s, 1500 * (attempt + 1)));
+    }
+  };
+  return new Promise((resolve, reject) => {
+    let running = 0, settled = false, timer: ReturnType<typeof setTimeout> | undefined;
+    const finish = (ok: boolean, v: unknown) => {
+      if (settled) return;
+      settled = true; clearTimeout(timer); ctrl.abort();
+      if (ok) resolve(v); else reject(v);
+    };
+    const go = () => { running++; once().then((v) => finish(true, v), (e) => { if (--running === 0) finish(false, e); }); };
+    go();
+    timer = setTimeout(go, hedgeMs);
+  });
 }
 
 /** One turn of a conversation that may call tools (the agent in ask/), on
