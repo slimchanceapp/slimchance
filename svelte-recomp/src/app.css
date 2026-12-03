@@ -82,6 +82,7 @@
 .fig .hr{fill:var(--fig-hair);stroke:var(--fig-hair)}
 .fig .kt{fill:var(--fig-kit);stroke:var(--fig-kit)}.fig .ktd{fill:var(--fig-kit2);stroke:var(--fig-kit2)}
 .fig .kc{stroke:var(--fig-kit2)}.fig .kb{stroke:var(--fig-band)}.fig .fl{stroke:var(--fig-floor)}
+.fig .cn{fill:#FCC419;stroke:#C27C0E;stroke-width:1.2}.fig .cnt{fill:#9C5C08}
 
 /* TEXT SIZE.
    Every font-size in this app is expressed in `rem`, so all of them are a

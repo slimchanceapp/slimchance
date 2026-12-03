@@ -84,6 +84,7 @@ p{margin:0 0 14px;max-width:62ch}
 
 /* Hero */
 .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding-block:36px 28px}
+.flip img{display:block;margin:0 0 10px}
 .eyebrow{font-size:.8125rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);margin:0 0 16px}
 .hero h1{font-size:clamp(3rem,7.4vw,5.6rem)}
 .hero h1 em{font-style:normal;color:var(--brass)}
@@ -212,6 +213,7 @@ document.addEventListener('DOMContentLoaded', openAsked); addEventListener('hash
 <main>
 <section class="wrap hero">
   <div>
+    <picture class="flip"><source media="(prefers-reduced-motion: reduce)" srcset="/figures/coin-flip-still.svg"><img src="/figures/coin-flip.svg" alt="" width="68" height="120"></picture>
     <p class="eyebrow">Free to use · Open source · No ads</p>
     <h1>Better odds than <em>the name suggests.</em></h1>
     <p class="lede">A calm weight-loss app for people doing it on their own. Every morning it tells you the odds you're really losing, and it learns from your own scale and food log, so a rough log is good enough.</p>

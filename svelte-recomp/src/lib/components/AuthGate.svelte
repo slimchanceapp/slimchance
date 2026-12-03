@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CoinFlip from './CoinFlip.svelte';
   // The front door: what someone sees before they have an account.
   //
   // It used to be a login box, so a stranger met a demand for an email before
@@ -59,10 +60,8 @@
 <div id="auth-gate">
   <div class="ag">
     <header class="ag-head">
-      <!-- The mark: a coin standing on its edge, the textbook slim chance. -->
-      <svg class="ag-mark" viewBox="0 0 108 108" aria-hidden="true">
-        <g opacity=".6"><ellipse cx="58" cy="51" rx="26" ry="29" fill="currentColor"/><rect x="49" y="22" width="9" height="58" fill="currentColor"/></g><path d="M61.82 25.4h8.4M66.22 28.7h8.4M69.24 32h8.4M71.46 35.3h8.4M73.1 38.6h8.4M74.29 41.9h8.4M75.07 45.2h8.4M75.5 48.5h8.4M75.59 51.8h8.4M75.34 55.1h8.4M74.74 58.4h8.4M73.77 61.7h8.4M72.37 65h8.4M70.47 68.3h8.4M67.9 71.6h8.4M64.33 74.9h8.4" stroke="#000" stroke-opacity=".32" stroke-width="1.35"/><ellipse cx="49" cy="51" rx="26" ry="29" fill="currentColor"/><ellipse cx="49" cy="51" rx="21.8" ry="24.8" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="2.1"/><path d="M36 83.4H71" stroke="currentColor" stroke-opacity=".45" stroke-width="3.2" stroke-linecap="round"/>
-      </svg>
+      <!-- The person flipping the coin: taking their chance (Pact m51). -->
+      <div class="ag-mark"><CoinFlip height={150} /></div>
       <h1 class="ag-name wordmark"><b>Slim</b> Chance</h1>
       <p class="ag-tag">Better odds than the name suggests.</p>
       <p class="ag-sub">A calm weight-loss app for people doing it on their own. Free to use, private, no ads.</p>
@@ -124,7 +123,7 @@
   #auth-gate{flex:1;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;display:flex;justify-content:center;align-items:flex-start;padding:calc(var(--st) + 32px) 20px calc(var(--sb) + 28px)}
   .ag{width:100%;max-width:400px;min-height:100%;display:flex;flex-direction:column}
   .ag-head{text-align:center;margin-bottom:22px}
-  .ag-mark{width:76px;height:76px;color:var(--amber);display:block;margin:0 auto 4px}
+  .ag-mark{display:flex;justify-content:center;margin:0 auto 6px}
   .ag-name{font-size:3.25rem;line-height:.95;margin:0;color:var(--text)}
   .ag-tag{font-family:var(--font-display);font-size:1.375rem;font-weight:650;line-height:1.2;margin:10px 0 6px;color:var(--amber);text-wrap:balance}
   .ag-sub{font-size:0.9375rem;color:var(--muted);line-height:1.5;margin:0;text-wrap:balance}

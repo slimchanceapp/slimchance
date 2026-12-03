@@ -3,7 +3,7 @@
   import BottomNav, { TABS } from '$lib/components/BottomNav.svelte';
   import { swipeTabs } from '$lib/actions/swipeTabs';
   import { coachVideo } from '$lib/stores/coachVideo';
-  import CoinSpin from '$lib/components/CoinSpin.svelte';
+  import CoinFlip from '$lib/components/CoinFlip.svelte';
   import { navigating, page } from '$app/state';
   import type { Component } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
@@ -184,8 +184,22 @@
     return stopClock;
   });
 
+  // A refresh is often done in under 100 ms, which flashed the person for a
+  // blink (3 Dec 2026). The pull area stays open for one whole throw; the new
+  // data is already on screen underneath, so nobody waits for it.
+  const ONE_THROW_MS = 1700;
+  let flipping = $state(false);
+  let flipUntil = 0;
+  $effect(() => {
+    if ($refreshing) { flipping = true; flipUntil = Date.now() + ONE_THROW_MS; return; }
+    if (!flipping) return;
+    const t = setTimeout(() => (flipping = false), Math.max(0, flipUntil - Date.now()));
+    return () => clearTimeout(t);
+  });
+
   function refreshLabel(): string {
     if ($refreshing) return 'Refreshing everything…';
+    if (flipping) return 'Up to date';
     if (pullPct >= 1) return 'Release to refresh';
     return 'Pull to refresh';
   }
@@ -803,9 +817,10 @@
     <button class="btn bg_ bfl cw-no" onclick={() => (deleteOpen = false)} disabled={deleteBusy}>Keep my account</button>
   </Modal>
 
-  <div id="ptr" style="height:{pull}px" class:active={$refreshing}>
-    <div class="ptr-inner" style="opacity:{Math.min(1, pull / 24)}">
-      <span class="ptr-spin" class:spinning={$refreshing} style="transform:rotate({pullPct * 270}deg)">↻</span>
+  <!-- Refreshing: the person flipping the coin, in room enough to see it (Pact m51). -->
+  <div id="ptr" style="height:{flipping ? Math.max(pull, 104) : pull}px" class:active={flipping}>
+    <div class="ptr-inner" style="opacity:{flipping ? 1 : Math.min(1, pull / 24)}">
+      {#if flipping}<CoinFlip height={92} />{:else}<span class="ptr-spin" style="transform:rotate({pullPct * 270}deg)">↻</span>{/if}
       <span class="ptr-text">{refreshLabel()}</span>
     </div>
   </div>
@@ -889,12 +904,12 @@
 
 <!-- A tab that takes a moment: the coin spins, after 300 ms, so a quick one never flashes it. -->
 {#if navigating.to}
-  <div class="nav-wait" role="status" aria-label="Loading"><div class="nav-coin"><CoinSpin size={40} /></div></div>
+  <div class="nav-wait" role="status" aria-label="Loading"><div class="nav-coin"><CoinFlip height={120} /></div></div>
 {/if}
 
 <style>
   .nav-wait{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;animation:nav-in .2s ease .3s forwards}
-  .nav-coin{display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;background:var(--bg2);border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .nav-coin{display:flex;align-items:center;justify-content:center;padding:12px 22px 6px;border-radius:20px;background:var(--bg2);border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.25)}
   @keyframes nav-in{to{opacity:1}}
   .cw-h{font-family:var(--font-display);font-size:1.75rem;font-weight:700;color:var(--text);margin-bottom:8px}
   .cw-p{font-size:0.875rem;line-height:1.5;color:var(--text);margin:0 0 14px}
@@ -938,8 +953,6 @@ main#pages{flex:1}
   #ptr.active{transition:none}
   .ptr-inner{display:flex;align-items:center;gap:8px;font-size:0.7188rem;font-weight:700;color:var(--amber);white-space:nowrap}
   .ptr-spin{display:inline-block;font-size:0.9375rem;line-height:1}
-  .ptr-spin.spinning{animation:ptr-rot .8s linear infinite}
-  @keyframes ptr-rot{to{transform:rotate(360deg)}}
   .ptr-text{letter-spacing:.2px}
   #app{display:flex;flex-direction:column;height:100vh;height:calc(100dvh + var(--ios-gap,0px))}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}

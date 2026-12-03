@@ -37,7 +37,7 @@
   import MonthLetter from '$lib/components/MonthLetter.svelte';
   import CoachNoticed from '$lib/components/CoachNoticed.svelte';
   import Commitments from '$lib/components/Commitments.svelte';
-  import CoinSpin from '$lib/components/CoinSpin.svelte';
+  import CoinFlip from '$lib/components/CoinFlip.svelte';
   import FitAsk from '$lib/components/FitAsk.svelte';
   import { primaryActivity, trainedDates } from '$lib/training';
   import WeekCheckIn from '$lib/components/WeekCheckIn.svelte';
@@ -361,7 +361,7 @@
   <!-- A lesson on its day: the first odds come once, the save card can wait. -->
   {#if lesson}
     <div class="card ls">
-      {#if lesson.id === 'first-odds'}<span class="ls-coin"><CoinSpin size={30} /></span>{/if}
+      {#if lesson.id === 'first-odds'}<span class="ls-coin"><CoinFlip height={84} /></span>{/if}
       <div class="ls-t">{lesson.title}</div>
       <p class="ls-b">{lesson.body}</p>
       <div class="sv-row">
@@ -472,7 +472,6 @@
   /* A lesson wears the brighter accent: it's a moment, not a warning. */
   .ls{padding:13px 14px;background:color-mix(in srgb,var(--led-good) 9%,var(--bg2))}
   .ls-coin{float:right;margin:0 0 4px 10px}
-  .ls-coin :global(.cspin *){animation-iteration-count:2}
   .ls-t{font-family:var(--font-display);font-size:1.25rem;font-weight:700;color:var(--text);margin-bottom:4px}
   .ls-b{font-size:0.875rem;line-height:1.5;color:var(--text);margin:0 0 10px}
   .mw-row{display:flex;gap:8px}

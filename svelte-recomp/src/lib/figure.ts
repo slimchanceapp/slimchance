@@ -28,17 +28,21 @@ export interface Pose {
   front?: boolean;
   /** An arm or leg pointing at you looks shorter: 1 is full length. */
   armReach?: number; legReach?: number;
+  /** For a kit to draw: the coin's height above the hand, and its spin in half-turns. */
+  coin?: number; spin?: number;
 }
 export interface Key { pose: Pose; hold: number; move: number }
-export type El = { t: 'line' | 'circle'; c: string; a: Record<string, number> };
+export type El = { t: 'line' | 'circle' | 'ellipse'; c: string; a: Record<string, number> };
 export type Joints = Record<Joint | 'shN' | 'shF' | 'hipN' | 'hipF' | 'neckTop', Pt>;
 export type Kit = (j: Joints, p: Pose) => { back?: El[]; mid?: El[]; front?: El[] };
 export interface Move {
   keys: Key[]; kit?: Kit;
   /** which key to show when motion is off */ still?: number;
   /** room above the usual frame, for hands that go overhead */ top?: number;
+  /** samples through each move (8; more for something spinning fast) */ steps?: number;
+  /** the drawing's width, cropped to where it moves (default the whole 0-200) */ x?: [number, number];
 }
-export const viewBox = (m: Move) => `0 ${-(m.top ?? 0)} 200 ${190 + (m.top ?? 0)}`;
+export const viewBox = (m: Move) => `${m.x?.[0] ?? 0} ${-(m.top ?? 0)} ${(m.x?.[1] ?? 200) - (m.x?.[0] ?? 0)} ${190 + (m.top ?? 0)}`;
 
 export const L = { torso: 50, neck: 7, head: 10, upper: 28, fore: 25, thigh: 42, shin: 40, foot: 15 };
 /** The floor the person stands on, in the 200 x 190 drawing. */
@@ -49,6 +53,7 @@ export const go = (p: Pt, a: number, l: number): Pt => [p[0] + l * Math.cos(rad(
 export const mid = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 export const line = (a: Pt, b: Pt, w: number, c: string): El => ({ t: 'line', c, a: { x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'stroke-width': w } });
 export const dot = (p: Pt, r: number, c: string): El => ({ t: 'circle', c, a: { cx: p[0], cy: p[1], r } });
+export const oval = (p: Pt, rx: number, ry: number, c: string, opacity = 1): El => ({ t: 'ellipse', c, a: { cx: p[0], cy: p[1], rx, ry, opacity } });
 
 /** Two-bone reach: the angles that put the end of a limb on the target. */
 function reach(root: Pt, tgt: Pt, a: number, b: number, bend: number): [number, number] {
@@ -129,14 +134,14 @@ export function lerpPose(a: Pose, b: Pose, t: number): Pose {
 }
 
 /** The loop sampled: the start and end of each hold, and eight steps through each move. */
-export function samples(keys: Key[]): { t: number; pose: Pose }[] {
+export function samples(keys: Key[], steps = 8): { t: number; pose: Pose }[] {
   const out: { t: number; pose: Pose }[] = [];
   let t = 0;
   keys.forEach((k, i) => {
     const next = keys[(i + 1) % keys.length].pose;
     out.push({ t, pose: k.pose });
     if (k.hold > 0) out.push({ t: (t += k.hold), pose: k.pose });
-    for (let n = 1; n < 8; n++) out.push({ t: t + (k.move * n) / 8, pose: lerpPose(k.pose, next, ease(n / 8)) });
+    for (let n = 1; n < steps; n++) out.push({ t: t + (k.move * n) / steps, pose: lerpPose(k.pose, next, ease(n / steps)) });
     t += k.move;
   });
   out.push({ t, pose: keys[0].pose });
@@ -154,7 +159,7 @@ export function figureSvg(move: Move, still = false): string {
     const els = parts(move.keys[(move.still ?? 1) % move.keys.length].pose, move.kit);
     return head + els.map((e) => tag(e, Object.entries(e.a).map(([k, v]) => ` ${k}="${n1(v)}"`).join(''))).join('') + '</svg>';
   }
-  const ss = samples(move.keys), total = ss[ss.length - 1].t;
+  const ss = samples(move.keys, move.steps), total = ss[ss.length - 1].t;
   const frames = ss.map((s) => parts(s.pose, move.kit));
   const kt = ss.map((s) => (s.t / total).toFixed(4)).join(';');
   return head + frames[0].map((e, i) => {
@@ -167,3 +172,26 @@ export function figureSvg(move: Move, still = false): string {
     return tag(e, attrs, inner);
   }).join('') + '</svg>';
 }
+
+// The person flipping the coin (Pact m51): the app's face where it waits or
+// teaches. Side on, palm up at the waist; a flick sends the coin up spinning,
+// their head follows it, they catch it and look down at how it landed. Flat on
+// the palm the coin is a thin oval whatever its spin; in the air it turns,
+// darker on tails.
+const COIN: Kit = (j, p) => {
+  const rest: Pt = [j.wN[0] + 4, j.wN[1] - 4], up = Math.max(0, p.coin ?? 0), f = Math.min(1, up / 10);
+  const c = Math.cos(Math.PI * (p.spin ?? 0)), at: Pt = [rest[0] + f * 2, rest[1] - up];
+  const ry = 2 * (1 - f) + f * Math.max(1.2, 8 * Math.abs(c));
+  return { front: [oval(at, 8, ry, 'cn'), oval(at, 6, Math.max(0.6, ry - 1.6), 'cnt', c < 0 ? 0.45 * f : 0)] };
+};
+const ready: Pose = { torso: 89, neck: 90, uN: -78, fN: 2, uF: -94, fF: -94, anchor: ['hip', 96, 94.6], footN: [98, 176], footF: [95, 176], coin: 0, spin: 0 };
+export const COIN_FLIP: Move = {
+  kit: COIN, steps: 24, top: 0, still: 2, x: [46, 154],
+  keys: [
+    { pose: ready, hold: 0.5, move: 0.16 },
+    { pose: { ...ready, fN: 30, neck: 94, coin: 6, spin: 0.4 }, hold: 0, move: 0.5 },
+    { pose: { ...ready, fN: 4, neck: 114, coin: 58, spin: 3.6 }, hold: 0, move: 0.5 },
+    { pose: { ...ready, fN: 9, neck: 92, coin: 0, spin: 7 }, hold: 0, move: 0.3 },
+    { pose: { ...ready, fN: 6, neck: 68, coin: 0, spin: 7 }, hold: 0.7, move: 0.45 },
+  ],
+};

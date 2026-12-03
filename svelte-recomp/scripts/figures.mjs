@@ -5,15 +5,16 @@
 //   node scripts/figures.mjs <out.png> [light] [move ids, comma separated]
 import { chromium } from 'playwright-core';
 import { readFileSync } from 'node:fs';
-import { parts, samples, viewBox, FLOOR } from '../src/lib/figure.ts';
-import { MOVES } from '../src/lib/training/moves.ts';
+import { parts, samples, viewBox, FLOOR, COIN_FLIP } from '../src/lib/figure.ts';
+import { MOVES as TRAINING } from '../src/lib/training/moves.ts';
+const MOVES = { ...TRAINING, 'coin-flip': COIN_FLIP };
 
 const [out = 'figures.png', theme = 'dark', only] = process.argv.slice(2);
 const css = readFileSync('src/app.css', 'utf8');
 const pick = only ? only.split(',') : Object.keys(MOVES);
-const svgOf = (els, m) => `<svg class="fig" viewBox="${viewBox(m)}" width="${only && pick.length < 3 ? 300 : 150}" height="${only && pick.length < 3 ? 284 : 142}"><line class="fl" x1="8" y1="${FLOOR}" x2="192" y2="${FLOOR}" stroke-width="3"/>${els.map((e) => `<${e.t} class="${e.c}" ${Object.entries(e.a).map(([k, v]) => `${k}="${v.toFixed(1)}"`).join(' ')}/>`).join('')}</svg>`;
+const svgOf = (els, m) => `<svg class="fig" viewBox="${viewBox(m)}" height="${only && pick.length < 3 ? 284 : 142}"><line class="fl" x1="8" y1="${FLOOR}" x2="192" y2="${FLOOR}" stroke-width="3"/>${els.map((e) => `<${e.t} class="${e.c}" ${Object.entries(e.a).map(([k, v]) => `${k}="${v.toFixed(1)}"`).join(' ')}/>`).join('')}</svg>`;
 const rows = pick.map((id) => {
-  const m = MOVES[id], ss = samples(m.keys), total = ss.at(-1).t;
+  const m = MOVES[id], ss = samples(m.keys, m.steps), total = ss.at(-1).t;
   const cells = Array.from({ length: 8 }, (_, i) => {
     const t = (i / 8) * total, s = ss.reduce((b, x) => (Math.abs(x.t - t) < Math.abs(b.t - t) ? x : b));
     return svgOf(parts(s.pose, m.kit), m);

@@ -341,7 +341,7 @@ the Stoic lines rotate by date, never at random, and each is sourced
 the Sunday check-ins become a journal, newest first, in the user’s words
 the Sunday review asks about the user’s own plan, in their words
 the Training area keeps its boundary: the app reaches it only through its doors, and it reaches no other area
-the boot screen and the tab loader spin the same coin, still for anyone who asked for less motion
+the opening screen, a slow tab and pull-to-refresh show the person flipping the coin, still for anyone who asked for less motion
 the briefing and the hold never wake the phone, and are never alarms
 the briefing names the session, a new week, the week’s last day, and Friday’s plan over badminton’s
 the briefing names what its breakfast button logs

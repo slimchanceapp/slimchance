@@ -4507,14 +4507,12 @@ check('a coin has heads and tails, and is tossed: it flips over and back up and 
   const { readFileSync } = await import('node:fs');
   const S = 'M14.25 8.1A2.6 2.6 0 1 0 12 12a2.6 2.6 0 1 1-2.25 3.9';
   const TEN = 'M9.3 8.5L10.7 7.4V16.6M14.4 7.4A2 4.6 0 1 1 14.4 16.6A2 4.6 0 1 1 14.4 7.4';
-  const html = readFileSync('src/app.html', 'utf8');
-  assert.match(html, /class="cs-heads"/, 'the spinner coin has heads');
-  assert.match(html, /class="cs-tails"/, 'and tails');
-  assert.ok(html.includes(S) && html.includes(TEN), 'an S on heads, a 10 on tails');
-  const face = html.match(/@keyframes cs-face\{[\s\S]*?\n\s*\}/)?.[0] ?? '';
-  assert.match(face, /25%\{transform:scaleY\(0\)/, 'it flips over (vertically)');
-  assert.doesNotMatch(face, /scaleX/, 'not round (horizontally)');
-  assert.match(html, /@keyframes cs-toss\{0%\{transform:translateY\(0\)[^\n]*50%\{transform:translateY\(-/, 'and goes up and comes down');
+  // 3 Dec 2026: the spinner gave way to the person flipping the coin (Pact
+  // m51), whose coin goes up spinning over its horizontal axis, darker on tails.
+  const fig = readFileSync('src/lib/figure.ts', 'utf8');
+  assert.match(fig, /const ry = 2 \* \(1 - f\) \+ f \* Math\.max\(1\.2, 8 \* Math\.abs\(c\)\)/, 'in the air it turns over (vertically)');
+  assert.match(fig, /'cnt', c < 0 \? 0\.45 \* f : 0/, 'darker on tails');
+  assert.ok(TEN, 'the 10 of tails stays on the app’s coins (app.css)');
   const css = readFileSync('src/app.css', 'utf8');
   assert.ok(css.includes(S.replace(/ /g, ' ')), 'the app’s coins carry the same S');
   assert.match(css, /@keyframes coin-toss\{[^@]*scaleY\(-1\)/, 'one toss for every coin');
@@ -4534,13 +4532,34 @@ check('a coin has heads and tails, and is tossed: it flips over and back up and 
   assert.match(readFileSync('android/app/src/main/res/values/widget.xml', 'utf8'), /<color name="widget_coin_off_mark">#998E8BB8<\/color>/, 'the app’s unlit S colour');
 });
 
-check('the boot screen and the tab loader spin the same coin, still for anyone who asked for less motion', async () => {
-  const { readFileSync } = await import('node:fs');
-  const drawing = (src) => src.match(/<svg class="cspin"[^>]*>([\s\S]*?)<\/svg>/)[1];
+check('the opening screen, a slow tab and pull-to-refresh show the person flipping the coin, still for anyone who asked for less motion', async () => {
+  // 3 Dec 2026, the owner: "every refresh on the app and every transition to
+  // have that person doing the coin flip". One drawing file (scripts/figure-
+  // files.mjs), so it shows before any script loads and adds nothing to the
+  // download. Never an added wait: a tab shows it only after 300 ms.
+  const { readFileSync, existsSync } = await import('node:fs');
+  const { figureFile, FILES } = await import('./figure-files.mjs');
+  for (const [name, still] of Object.entries(FILES)) {
+    assert.equal(readFileSync(`static/figures/${name}`, 'utf8'), figureFile(still), `static/figures/${name} is what scripts/figure-files.mjs writes`);
+  }
+  assert.match(figureFile(false), /<animate /); assert.doesNotMatch(figureFile(true), /<animate /, 'still means still');
+  assert.match(figureFile(false), /@media \(prefers-color-scheme:light\)/, 'both themes inside the file');
+  const still = /<source media="\(prefers-reduced-motion: reduce\)" srcset="\/figures\/coin-flip-still\.svg"\s*\/?>\s*<img src="\/figures\/coin-flip\.svg"/;
   const html = readFileSync('src/app.html', 'utf8');
-  assert.equal(drawing(html), drawing(readFileSync('src/lib/components/CoinSpin.svelte', 'utf8')));
-  assert.match(html, /@media \(prefers-reduced-motion:reduce\)\{\.cspin \.cs-toss,\.cspin \.cs-face,\.cspin \.cs-edge,\.cspin \.cs-floor,\.cspin \.cs-heads,\.cspin \.cs-tails\{animation:none\}\}/);
-  assert.match(readFileSync('src/routes/+layout.svelte', 'utf8'), /if \(!\$authReady\) return;\s*const boot = document\.getElementById\('boot'\)/, 'the boot screen goes once the app is ready');
+  assert.match(html, new RegExp(`<div id="boot"[^>]*><picture>${still.source}`), 'the opening screen');
+  assert.match(html, /<link rel="preload" as="image" href="\/figures\/coin-flip\.svg"/, 'fetched first');
+  assert.match(readFileSync('src/lib/components/CoinFlip.svelte', 'utf8'), still);
+  const layout = readFileSync('src/routes/+layout.svelte', 'utf8');
+  assert.match(layout, /<div class="nav-wait"[^>]*><div class="nav-coin"><CoinFlip height=\{120\} \/><\/div><\/div>/, 'a tab that takes a moment');
+  assert.match(layout, /\.nav-wait\{[^}]*animation:nav-in \.2s ease \.3s forwards/, 'only after 300 ms: a quick tab never shows it');
+  assert.match(layout, /\{#if flipping\}<CoinFlip height=\{92\} \/>/, 'pull-to-refresh');
+  // A refresh done in 80 ms flashed it for a blink: it stays one whole throw,
+  // with the new data already showing underneath.
+  assert.match(layout, /const ONE_THROW_MS = 1700;[\s\S]*?if \(\$refreshing\) \{ flipping = true; flipUntil = Date\.now\(\) \+ ONE_THROW_MS; return; \}/);
+  assert.match(layout, /if \(!\$authReady\) return;\s*const boot = document\.getElementById\('boot'\)/, 'the opening screen goes once the app is ready');
+  assert.match(readFileSync('src/lib/components/AuthGate.svelte', 'utf8'), /<CoinFlip height=\{150\} \/>/, 'the welcome door');
+  assert.match(readFileSync('static/about/index.html', 'utf8'), still, 'the About page');
+  assert.ok(!existsSync('src/lib/components/CoinSpin.svelte'), 'one loader, not two');
 });
 
 check('the briefing and the hold never wake the phone, and are never alarms', async () => {

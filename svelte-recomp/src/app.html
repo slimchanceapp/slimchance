@@ -46,52 +46,20 @@
          offer to install a copy of the website instead. */
       window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); });
     </script>
+    <link rel="preload" as="image" href="/figures/coin-flip.svg" media="(prefers-reduced-motion: no-preference)" />
     <style>
-      /* The coin, spinning on its edge: on screen from the first paint until
-         the app is ready (#boot), and again when a tab takes a moment
-         (CoinSpin.svelte, the same drawing). Here, so it shows before any
-         script or stylesheet arrives. Transforms only: the compositor keeps
-         it turning while the page underneath is busy. */
+      /* The person flipping the coin (static/figures, Pact m51): on screen from
+         the first paint until the app is ready (#boot). A drawing file that
+         loops by itself, preloaded above; still for anyone who asked for less
+         motion. The tab wait and pull-to-refresh show the same drawing. */
       #boot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#100E26;transition:opacity .25s ease}
       [data-theme="light"] #boot{background:#F6F7FB}
       #boot.out{opacity:0;pointer-events:none}
-      .cspin{display:block;color:#FCC419;overflow:visible}
-      [data-theme="light"] .cspin{color:#B7861F}
-      .cspin .cs-face,.cspin .cs-edge,.cspin .cs-floor{transform-box:fill-box;transform-origin:center}
-      .cspin .cs-toss{animation:cs-toss 1.4s infinite}
-      .cspin .cs-face{animation:cs-face 1.4s infinite}
-      .cspin .cs-edge{animation:cs-edge 1.4s infinite}
-      .cspin .cs-floor{animation:cs-floor 1.4s infinite}
-      .cspin .cs-heads{animation:cs-heads 1.4s infinite steps(1,end)}
-      .cspin .cs-tails{opacity:0;animation:cs-tails 1.4s infinite steps(1,end)}
-      /* A toss (the owner, 2026-11-19): the coin goes up and comes down while it
-         flips over its horizontal axis, heads (an S) then tails (a 10, a shade
-         darker), changing side while it's edge-on, unseen. The face narrows as
-         cos, the rim widens as sin: slow at the flats, quick through the edge. */
-      @keyframes cs-toss{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.6,.35,1)}50%{transform:translateY(-12px);animation-timing-function:cubic-bezier(.65,0,.8,.4)}100%{transform:translateY(0)}}
-      @keyframes cs-face{
-        0%{transform:scaleY(1);animation-timing-function:cubic-bezier(.4,0,1,1)}
-        25%{transform:scaleY(0);animation-timing-function:cubic-bezier(0,0,.6,1)}
-        50%{transform:scaleY(-1);animation-timing-function:cubic-bezier(.4,0,1,1)}
-        75%{transform:scaleY(0);animation-timing-function:cubic-bezier(0,0,.6,1)}
-        100%{transform:scaleY(1)}
-      }
-      @keyframes cs-edge{
-        0%{transform:scaleY(.2);animation-timing-function:cubic-bezier(0,0,.6,1)}
-        25%{transform:scaleY(1);animation-timing-function:cubic-bezier(.4,0,1,1)}
-        50%{transform:scaleY(.2);animation-timing-function:cubic-bezier(0,0,.6,1)}
-        75%{transform:scaleY(1);animation-timing-function:cubic-bezier(.4,0,1,1)}
-        100%{transform:scaleY(.2)}
-      }
-      /* The shadow shrinks and fades while the coin is up. */
-      @keyframes cs-floor{0%,100%{transform:scaleX(1);opacity:.45}50%{transform:scaleX(.6);opacity:.22}}
-      @keyframes cs-heads{0%{opacity:1}25%{opacity:0}75%{opacity:1}}
-      @keyframes cs-tails{0%{opacity:0}25%{opacity:1}75%{opacity:0}}
-      @media (prefers-reduced-motion:reduce){.cspin .cs-toss,.cspin .cs-face,.cspin .cs-edge,.cspin .cs-floor,.cspin .cs-heads,.cspin .cs-tails{animation:none}}
+      #boot img{display:block}
     </style>
   </head>
   <body data-sveltekit-preload-data="hover">
-    <div id="boot" role="status" aria-label="Loading"><svg class="cspin" viewBox="0 0 72 76" width="64" height="68" aria-hidden="true"><g class="cs-toss"><g class="cs-edge"><rect x="9" y="32.5" width="54" height="9" rx="4.5" fill="currentColor" opacity=".6"/><path d="M13.0 32.5v9M16.3 32.5v9M19.6 32.5v9M22.9 32.5v9M26.2 32.5v9M29.5 32.5v9M32.8 32.5v9M36.1 32.5v9M39.4 32.5v9M42.7 32.5v9M46.0 32.5v9M49.3 32.5v9M52.6 32.5v9M55.9 32.5v9M59.2 32.5v9" stroke="#000" stroke-opacity=".32" stroke-width="1.35"/></g><g class="cs-face"><circle cx="36" cy="37" r="27" fill="currentColor"/><circle cx="36" cy="37" r="22.6" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="2.1"/><g class="cs-heads"><g transform="translate(36 37) scale(2.35) translate(-12 -12)"><path d="M14.25 8.1A2.6 2.6 0 1 0 12 12a2.6 2.6 0 1 1-2.25 3.9" fill="none" stroke="#000" stroke-opacity=".34" stroke-width="1.5" stroke-linecap="round"/></g></g><g class="cs-tails"><circle cx="36" cy="37" r="27" fill="#000" opacity=".14"/><g transform="translate(36 37) scale(2.35) translate(-12 -12)"><g transform="translate(0 24) scale(1 -1)"><path d="M9.3 8.5L10.7 7.4V16.6M14.4 7.4A2 4.6 0 1 1 14.4 16.6A2 4.6 0 1 1 14.4 7.4" fill="none" stroke="#000" stroke-opacity=".34" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g></g><ellipse class="cs-floor" cx="36" cy="71" rx="17" ry="2.2" fill="currentColor"/></svg></div>
+    <div id="boot" role="status" aria-label="Loading"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/figures/coin-flip-still.svg" /><img src="/figures/coin-flip.svg" alt="" width="85" height="150" /></picture></div>
     <div style="display:contents">%sveltekit.body%</div>
   </body>
 </html>
