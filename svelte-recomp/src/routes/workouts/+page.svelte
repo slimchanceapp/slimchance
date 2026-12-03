@@ -943,9 +943,13 @@
 {#snippet upcomingView()}
 
   {#snippet dayCard(day: ReturnType<typeof getWeekDates>[number], isToday: boolean)}
-    <div class="card" style="padding:10px 12px">
+    <!-- A day already trained (the one rule: marked complete, the watch's
+         minutes, or logged sets) says so, or today's done session reads as
+         still to do (3 Dec 2026, a regression of the 11 Aug fix). -->
+    {@const done = trainedDates.has(ymdOf(day.date))}
+    <div class="card" class:day-was={done} style="padding:10px 12px">
       <div class="flex jb ac" style="margin-bottom:4px">
-        <div style="font-size:0.75rem;color:var(--muted);font-weight:600">{isToday ? 'Today' : day.date.toLocaleDateString('en-US', { month:'short', day:'numeric' })}</div>
+        <div style="font-size:0.75rem;color:var(--muted);font-weight:600">{isToday ? 'Today' : day.date.toLocaleDateString('en-US', { month:'short', day:'numeric' })}{#if done}<span class="day-done">✓ done</span>{/if}</div>
         <div class="flex ac gap2">
           <div style="font-size:0.75rem;font-weight:700">{day.dayName}</div>
           <span style="cursor:pointer;color:var(--muted);font-size:0.8125rem" onclick={() => startEditDay(day)} role="button" tabindex="0" onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startEditDay(day); } }}>✎</span>
@@ -1469,4 +1473,6 @@
   .ins-item.warn{border-color:rgba(255,209,102,.3);background:rgba(255,209,102,.08)}
   .coach-link{display:inline-block;margin-top:8px;padding:0;border:none;background:none;font:inherit;font-size:0.75rem;font-weight:600;color:var(--amber);cursor:pointer}
   .empty-flip{display:flex;justify-content:center;margin-bottom:8px}
+  .day-done{margin-left:8px;color:var(--green);font-weight:700}
+  .day-was :global(.f1){opacity:.65}
 </style>

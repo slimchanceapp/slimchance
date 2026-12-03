@@ -6953,6 +6953,23 @@ check('the morning and evening notes are counted when they reach the phone and w
   assert.match(rx, /new Intent\(Intent\.ACTION_VIEW, Uri\.parse\("slimchance:\/\/moment\/" \+ m\.key\), ctx, MainActivity\.class\)/, 'the note opens the app with its link');
 });
 
+check('a day already trained says so everywhere it is shown: Train’s next-up and its Today card, and the Today tab', async () => {
+  // 11 Aug 2026 fixed "next up" naming the workout just done. 3 Dec 2026, the
+  // owner: "I've already done my workout today and yet in the look forward it
+  // shows today's workout. We had defo fixed this in the past!" The fix held in
+  // the header and on the Today tab; Train's Today card, pinned at the top of
+  // Upcoming since 19 Nov, never knew. One rule (training's trainedDates: a
+  // completion, enough watch minutes, or logged sets), every place.
+  const { readFileSync } = await import('node:fs');
+  const train = readFileSync('src/routes/workouts/+page.svelte', 'utf8');
+  assert.match(train, /const trainedDates = \$derived\(trainedOn\(/, 'Train uses the one rule');
+  assert.match(train, /weekDays\.find\(\(w: any\) => isTrainingDay\(w\) && !trainedDates\.has\(ymdOf\(w\.date\)\)\)/, 'next up skips a day already trained');
+  const card = train.slice(train.indexOf('{#snippet dayCard('), train.indexOf('{/snippet}', train.indexOf('{#snippet dayCard(')));
+  assert.match(card, /\{@const done = trainedDates\.has\(ymdOf\(day\.date\)\)\}/, 'the day card knows');
+  assert.match(card, /\{#if done\}<span class="day-done">✓ done<\/span>/, 'and says so');
+  assert.match(readFileSync('src/routes/+page.svelte', 'utf8'), /\{#if trainedToday\}\{' '\}<span class="td-done">✓ done<\/span>/, 'the Today tab too');
+});
+
 check('the hero speaks of the chance, never of the body', async () => {
   // 2026-11-03: "Slim, for now" beside a weight read as "you're slim".
   const { readFileSync } = await import('node:fs');

@@ -43,6 +43,7 @@ a coin has heads and tails, and is tossed: it flips over and back up and down, l
 a column that only appears in a later row still gets a header
 a comma or a quote in a food name cannot corrupt the CSV
 a daily digest says what broke, in totals, and only new errors raise the alarm
+a day already trained says so everywhere it is shown: Train’s next-up and its Today card, and the Today tab
 a day is celebrated for protein, or for a budget kept while fed enough, never for eating too little
 a day is stored on the device once: server-numbered rows are kept only as the server returned them
 a day with nothing logged is neither room nor debt in the week’s budget
