@@ -1673,6 +1673,87 @@ check('every video id is a well-formed YouTube id', async () => {
   assert.equal(bad.length, 0, `not a YouTube id:\n      ${bad.join('\n      ')}`);
 });
 
+// --- The figure ----------------------------------------------------------------
+//
+// 3 Dec 2026 (Pact m48): the YouTube player and the borrowed photos gave way to
+// the app's own drawn person. These keep every exercise the app suggests drawn,
+// each drawing inside its frame with its hands and feet where they were put,
+// both themes coloured, and no outside player inside the app.
+
+check('every exercise the app suggests has the figure doing it, and an unknown name shows none', async () => {
+  const { buildGroups } = await import('../src/lib/training/data/workouts.ts');
+  const { DEFAULT_SESSIONS } = await import('../src/lib/training/data/workoutPlanDefaults.ts');
+  const { MOVES, moveFor } = await import('../src/lib/training/moves.ts');
+  const names = [...Object.values(buildGroups).flatMap((g) => g.exercises.map((e) => e.name)), ...DEFAULT_SESSIONS.flatMap((s) => s.exercises.map((e) => e.name))];
+  // 90/90 hip transfers only read from above: no figure rather than a tangle.
+  const missing = [...new Set(names)].filter((n) => !moveFor(n) && !/90\/90/.test(n));
+  assert.deepEqual(missing, [], 'draw these (src/lib/training/moves.ts)');
+  assert.equal(moveFor('Underwater basket weaving'), null, 'a name nobody knows shows nothing, not a wrong move');
+  assert.equal(moveFor('Lying Leg Curl'), null, 'a leg curl is not a biceps curl');
+  assert.equal(moveFor('Lat Pulldown + Lateral Raise (superset)'), MOVES.pulldown, 'the first part of a superset decides');
+  assert.equal(moveFor('Leg Extension (superset w/ Calf Raise)'), MOVES['leg-extension']);
+  assert.equal(moveFor('Barbell/Cable Row (superset w/ Curl + Pushdown)'), MOVES['bent-row']);
+  assert.equal(moveFor('Seated Cable Row'), MOVES['seated-row']);
+  assert.equal(moveFor('Incline Dumbbell Press'), MOVES['incline-press']);
+  assert.equal(moveFor('Dumbbell Shoulder Press'), MOVES['db-press']);
+  assert.equal(moveFor('Child’s Pose + Box Breathing'), MOVES['childs-pose']);
+});
+
+check('the figure stays in its frame, never sinks into the floor, and reaches where its hands and feet are put', async () => {
+  const { joints, samples, FLOOR } = await import('../src/lib/figure.ts');
+  const { MOVES } = await import('../src/lib/training/moves.ts');
+  for (const [id, m] of Object.entries(MOVES)) {
+    for (const { pose } of samples(m.keys)) {
+      const j = joints(pose);
+      for (const [k, [x, y]] of Object.entries(j)) {
+        assert.ok(x >= 0 && x <= 200 && y >= -(m.top ?? 0) && y <= FLOOR - 2, `${id}: ${k} at ${x.toFixed(1)},${y.toFixed(1)} leaves the frame or sinks into the floor`);
+      }
+      for (const [t, jn] of [['footN', 'aN'], ['footF', 'aF'], ['handN', 'wN'], ['handF', 'wF']]) {
+        if (pose[t]) assert.ok(Math.hypot(j[jn][0] - pose[t][0], j[jn][1] - pose[t][1]) < 1.5, `${id}: ${t} is out of reach, so a planted ${jn} would float`);
+      }
+    }
+  }
+});
+
+check('the figure loops with no script, holds still when motion is off, and no outside player is inside the app', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const { figureSvg } = await import('../src/lib/figure.ts');
+  const { MOVES } = await import('../src/lib/training/moves.ts');
+  for (const [id, m] of Object.entries(MOVES)) {
+    const live = figureSvg(m), still = figureSvg(m, true);
+    assert.ok(/<animate /.test(live) && !/<animate /.test(still), `${id}: moves, and still means still`);
+    for (const a of live.matchAll(/keyTimes="([^"]+)" values="([^"]+)"/g)) {
+      const kt = a[1].split(';').map(Number), vals = a[2].split(';');
+      assert.ok(kt.length === vals.length && kt[0] === 0 && kt.at(-1) === 1 && kt.every((v, i) => !i || v >= kt[i - 1]), `${id}: keyTimes run 0 to 1, one per value`);
+      assert.ok(vals.every((v) => Number.isFinite(+v)), `${id}: every value is a number`);
+    }
+  }
+  const comp = readFileSync('src/lib/components/ExerciseMotion.svelte', 'utf8');
+  assert.match(comp, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
+  assert.match(comp, /figureSvg\(move, still\)/, 'the drawing comes from the move alone: no typed name goes into the HTML');
+  const { readdirSync } = await import('node:fs');
+  for (const f of readdirSync('src', { recursive: true }).map((f) => `src/${f}`).filter((f) => /\.(ts|svelte|html)$/.test(f))) {
+    assert.ok(!/youtube(-nocookie)?\.com\/embed|<iframe/i.test(readFileSync(f, 'utf8')), `${f}: no outside player inside the app`);
+  }
+  assert.match(readFileSync('src/routes/workouts/+page.svelte', 'utf8'), /href="https:\/\/www\.youtube\.com\/watch\?v=\{vid\}" target="_blank" rel="noopener noreferrer"/);
+  assert.ok(!existsSync('static/exercises'), 'the borrowed photos are gone (536 KB less to download for offline)');
+});
+
+check('the figure has its colours in both themes', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { parts, samples } = await import('../src/lib/figure.ts');
+  const { MOVES } = await import('../src/lib/training/moves.ts');
+  const css = readFileSync('src/app.css', 'utf8');
+  const used = new Set(['fl', ...Object.values(MOVES).flatMap((m) => samples(m.keys).flatMap((s) => parts(s.pose, m.kit).map((e) => e.c)))]);
+  for (const c of used) assert.match(css, new RegExp(`\\.fig \\.${c}\\{`), `.fig .${c} needs a colour in app.css`);
+  const deep = css.slice(css.indexOf(':root{'), css.indexOf('[data-theme="light"]{'));
+  const light = css.slice(css.indexOf('[data-theme="light"]{')).split('}')[0];
+  for (const v of new Set([...css.matchAll(/var\((--fig-[a-z0-9]+)\)/g)].map((m) => m[1]))) {
+    assert.ok(deep.includes(`${v}:`), `${v} is set for Deep`);
+    if (v !== '--fig-floor') assert.ok(light.includes(`${v}:`), `${v} is set for Daylight`);
+  }
+});
+
 // --- No one person's life in anyone else's app -----------------------------
 //
 // The starter sessions are written into EVERY new user's workout_sessions_custom
@@ -6328,7 +6409,9 @@ check('Slim Chance offers no medical features: no medication log and no rehab pr
 // import() types included); inside, an area uses only itself, the shared
 // kernel, the doors of the areas it builds on, and, for its shell files, the
 // adapters each one names.
-const KERNEL = ['src/lib/units', 'src/lib/date'];
+// figure.ts (3 Dec 2026) is shared drawing: pure, imports nothing, and every
+// area may show the app's one person (Training's exercises, later the coin).
+const KERNEL = ['src/lib/units', 'src/lib/date', 'src/lib/figure'];
 async function areaBorder(area, { doors, uses = [], shell = {} }) {
   const { readFileSync } = await import('node:fs');
   const { posix } = await import('node:path');
@@ -6424,7 +6507,7 @@ check('the Training area keeps its boundary: the app reaches it only through its
   // an activity through logActivity.ts. The move brought the watch-workout
   // maths out of health/ (the adapters' folder) and into the pure core.
   // planEdits.ts (19 Nov): the changes he accepts in Talk to your coach.
-  await areaBorder('training', { doors: ['logActivity', 'planEdits'], shell: { 'logActivity.ts': ['src/lib/db/client', 'src/lib/db/dexie'], 'planEdits.ts': ['src/lib/stores/sync'] } });
+  await areaBorder('training', { doors: ['logActivity', 'planEdits', 'moves'], shell: { 'logActivity.ts': ['src/lib/db/client', 'src/lib/db/dexie'], 'planEdits.ts': ['src/lib/stores/sync'] } });
 });
 
 check('the Nutrition area keeps its boundary: the app reaches it only through its doors, and it builds only on Body', async () => {

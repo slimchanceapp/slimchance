@@ -54,6 +54,11 @@
   --sb:env(safe-area-inset-bottom,0px);
   --st:env(safe-area-inset-top,0px);
   --ease:cubic-bezier(.22,1,.36,1);
+  /* The figure (src/lib/figure.ts): lavender skin that is nobody's, the
+     app's green and blue for clothes; "2" is the far side, a shade darker. */
+  --fig-skin:#B9A8F5;--fig-skin2:#9283D6;--fig-top:#20C997;--fig-top2:#159E77;
+  --fig-legs:#5C6FE0;--fig-legs2:#4252B8;--fig-shoe:#F4F2FF;--fig-shoe2:#C9C4EA;
+  --fig-hair:#5E48C2;--fig-kit:#8E89C6;--fig-kit2:#6A659F;--fig-band:#9775FA;--fig-floor:var(--border2);
 }
 [data-theme="light"]{
   --bg:#F6F7FB;--bg2:#FFFFFF;--bg3:#EEF0F8;--border:#E3E6F0;--border2:#C9CFE0;
@@ -63,7 +68,20 @@
   --red:#D6336C;--rb:rgba(214,51,108,.08);--green:#0CA678;--gb:rgba(12,166,120,.08);
   --blue:#4263EB;--bb:rgba(66,99,235,.08);--purple:#7048E8;--pb:rgba(112,72,232,.08);
   --grad-amber:linear-gradient(180deg,#4C6EF5,#3B5BDB);
+  --fig-skin:#A494EE;--fig-skin2:#8C7AE0;--fig-top:#12B886;--fig-top2:#0C9A6F;
+  --fig-legs:#4C6EF5;--fig-legs2:#3B5BDB;--fig-shoe:#343A57;--fig-shoe2:#5B6380;
+  --fig-hair:#2A2563;--fig-kit:#9AA1BD;--fig-kit2:#6B7290;--fig-band:#7048E8;
 }
+
+/* The figure's parts, by class (src/lib/figure.ts). */
+.fig line{stroke-linecap:round}
+.fig .sk{stroke:var(--fig-skin);fill:var(--fig-skin)}.fig .skf{stroke:var(--fig-skin2)}
+.fig .tp{stroke:var(--fig-top);fill:var(--fig-top)}.fig .tpf{stroke:var(--fig-top2)}
+.fig .lg{stroke:var(--fig-legs)}.fig .lgf{stroke:var(--fig-legs2)}
+.fig .sh{stroke:var(--fig-shoe)}.fig .shf{stroke:var(--fig-shoe2)}
+.fig .hr{fill:var(--fig-hair);stroke:var(--fig-hair)}
+.fig .kt{fill:var(--fig-kit);stroke:var(--fig-kit)}.fig .ktd{fill:var(--fig-kit2);stroke:var(--fig-kit2)}
+.fig .kc{stroke:var(--fig-kit2)}.fig .kb{stroke:var(--fig-band)}.fig .fl{stroke:var(--fig-floor)}
 
 /* TEXT SIZE.
    Every font-size in this app is expressed in `rem`, so all of them are a

@@ -2,12 +2,10 @@
  * Exercise library for the Quick Builder.
  *
  * Every `vid` here is a YouTube id that `npm run check:videos` has verified as
- * (a) public and (b) `playableInEmbed`. That check exists because 11 of the 12
- * ids this file originally shipped had since been deleted or made private — the
- * app rendered a "Watch full video" button on nearly every exercise and every
- * one of them opened a dead player. Nothing detected it, because a dead YouTube
- * id fails INSIDE the iframe: the network request succeeds, so VideoEmbed's
- * `onerror` never fires and no fallback shows.
+ * public. The app draws each exercise itself (moves.ts); a `vid` is only the
+ * "Watch a coach do it" link, which opens YouTube outside the app. The check
+ * exists because 11 of the 12 ids this file originally shipped had since been
+ * deleted or made private, and nothing noticed.
  *
  * Prefer channels unlikely to delete their back catalogue (NASM,
  * Bodybuilding.com, LIVESTRONG, PureGym, CrossFit, Hinge Health, Howcast) over

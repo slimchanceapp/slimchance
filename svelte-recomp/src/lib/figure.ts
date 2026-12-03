@@ -1,0 +1,169 @@
+// The app's one person (Pact m48, m49): drawn in code, moved by joint angles,
+// shown doing each exercise and, later, flipping the coin. Pure: a pose in,
+// SVG out, so the same drawing can serve the app, the boot screen and the
+// static pages. Colours are classes (app.css, `.fig`), so it follows the theme.
+//
+// Who it is (the owner's brief, 3 Dec 2026): an adult in their thirties, an
+// ordinary build, short hair, no beard or bun, a lavender skin that is nobody's
+// skin, the app's green top and blue joggers. Never a body to compare against:
+// it never stands beside a weight.
+//
+// Angles are degrees: 0 points forward (to the right), 90 up. Side view unless
+// `front`, which turns the person to face you ("near" limbs on your right).
+
+export type Pt = [number, number];
+export type Joint = 'hip' | 'sh' | 'head' | 'eN' | 'wN' | 'eF' | 'wF' | 'kN' | 'aN' | 'toeN' | 'kF' | 'aF' | 'toeF';
+export interface Pose {
+  torso: number; neck?: number;
+  /** Arms: upper arm and forearm, near and far side. */
+  uN?: number; fN?: number; uF?: number; fF?: number;
+  /** Legs: thigh and shin; ft* the foot, heel to toe. */
+  tN?: number; sN?: number; tF?: number; sF?: number; ftN?: number; ftF?: number;
+  /** Pins one joint to a spot. Never a joint that a hand or foot target moves. */
+  anchor: [Joint, number, number];
+  /** Where a wrist or ankle must be: the limb bends to reach it (feet stay planted). */
+  handN?: Pt; handF?: Pt; footN?: Pt; footF?: Pt;
+  /** Which way elbows and knees bend: 1 turns the joint anticlockwise. */
+  elbow?: number; knee?: number;
+  front?: boolean;
+  /** An arm or leg pointing at you looks shorter: 1 is full length. */
+  armReach?: number; legReach?: number;
+}
+export interface Key { pose: Pose; hold: number; move: number }
+export type El = { t: 'line' | 'circle'; c: string; a: Record<string, number> };
+export type Joints = Record<Joint | 'shN' | 'shF' | 'hipN' | 'hipF' | 'neckTop', Pt>;
+export type Kit = (j: Joints, p: Pose) => { back?: El[]; mid?: El[]; front?: El[] };
+export interface Move {
+  keys: Key[]; kit?: Kit;
+  /** which key to show when motion is off */ still?: number;
+  /** room above the usual frame, for hands that go overhead */ top?: number;
+}
+export const viewBox = (m: Move) => `0 ${-(m.top ?? 0)} 200 ${190 + (m.top ?? 0)}`;
+
+export const L = { torso: 50, neck: 7, head: 10, upper: 28, fore: 25, thigh: 42, shin: 40, foot: 15 };
+/** The floor the person stands on, in the 200 x 190 drawing. */
+export const FLOOR = 184;
+const rad = (d: number) => (d * Math.PI) / 180;
+const deg = (r: number) => (r * 180) / Math.PI;
+export const go = (p: Pt, a: number, l: number): Pt => [p[0] + l * Math.cos(rad(a)), p[1] - l * Math.sin(rad(a))];
+export const mid = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+export const line = (a: Pt, b: Pt, w: number, c: string): El => ({ t: 'line', c, a: { x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'stroke-width': w } });
+export const dot = (p: Pt, r: number, c: string): El => ({ t: 'circle', c, a: { cx: p[0], cy: p[1], r } });
+
+/** Two-bone reach: the angles that put the end of a limb on the target. */
+function reach(root: Pt, tgt: Pt, a: number, b: number, bend: number): [number, number] {
+  const dx = tgt[0] - root[0], dy = root[1] - tgt[1];
+  const d = Math.max(Math.abs(a - b) + 0.01, Math.min(Math.hypot(dx, dy), a + b - 0.01));
+  const u = Math.atan2(dy, dx) + bend * Math.acos((a * a + d * d - b * b) / (2 * a * d));
+  const e: Pt = [root[0] + a * Math.cos(u), root[1] - a * Math.sin(u)];
+  return [deg(u), deg(Math.atan2(e[1] - tgt[1], tgt[0] - e[0]))];
+}
+
+export function joints(p: Pose): Joints {
+  const s = p.front ? 1 : 0, ua = L.upper * (p.armReach ?? 1), fa = L.fore * (p.armReach ?? 1);
+  const th = L.thigh * (p.legReach ?? 1), sh = L.shin * (p.legReach ?? 1);
+  const q = { uN: -90, fN: -90, tN: -90, sN: -90, ftN: 0, ...p };
+  const a = { uF: q.uN, fF: q.fN, tF: q.tN, sF: q.sN, ftF: q.ftN, ...q };
+  const hip: Pt = [0, 0], S = go(hip, p.torso, L.torso), nk = p.neck ?? p.torso, across = p.torso - 90;
+  const j = { hip, sh: S, shN: go(S, across, 13 * s), shF: go(S, across + 180, 13 * s), hipN: go(hip, across, 7 * s), hipF: go(hip, across + 180, 7 * s) } as Joints;
+  j.neckTop = go(S, nk, L.neck); j.head = go(j.neckTop, nk, L.head);
+  const arm = (side: 'N' | 'F', u: number, f: number) => { j[`e${side}`] = go(j[`sh${side}`], u, ua); j[`w${side}`] = go(j[`e${side}`], f, fa); };
+  const leg = (side: 'N' | 'F', t: number, sn: number, ft: number) => {
+    j[`k${side}`] = go(j[`hip${side}`], t, th); j[`a${side}`] = go(j[`k${side}`], sn, sh); j[`toe${side}`] = go(j[`a${side}`], ft, L.foot);
+  };
+  arm('N', a.uN, a.fN); arm('F', a.uF, a.fF); leg('N', a.tN, a.sN, a.ftN); leg('F', a.tF, a.sF, a.ftF);
+  const [name, x, y] = p.anchor, dx = x - j[name][0], dy = y - j[name][1];
+  for (const k in j) { const v = j[k as keyof Joints]; j[k as keyof Joints] = [v[0] + dx, v[1] + dy]; }
+  const elbow = p.elbow ?? -1, knee = p.knee ?? 1;
+  const handF = p.handF ?? (p.handN && [p.handN[0] - 3, p.handN[1]]), footF = p.footF ?? (p.footN && [p.footN[0] - 3, p.footN[1]]);
+  if (p.handN) arm('N', ...reach(j.shN, p.handN, ua, fa, elbow));
+  if (handF) arm('F', ...reach(j.shF, handF as Pt, ua, fa, s ? -elbow : elbow));
+  if (p.footN) leg('N', ...reach(j.hipN, p.footN, th, sh, knee), a.ftN);
+  if (footF) leg('F', ...reach(j.hipF, footF as Pt, th, sh, s ? -knee : knee), a.ftF);
+  return j;
+}
+
+/** The drawing of one pose, back to front. */
+export function parts(p: Pose, kit?: Kit): El[] {
+  const j = joints(p), k = kit?.(j, p) ?? {};
+  const arm = (shp: Pt, e: Pt, w: Pt, sk: string, tp: string) => [line(shp, e, 11, sk), line(e, w, 9, sk), line(shp, mid(shp, e, 0.55), 13, tp)];
+  const leg = (hp: Pt, kn: Pt, an: Pt, toe: Pt, lg: string, shoe: string) => [line(hp, kn, 16, lg), line(kn, an, 13, lg), line(mid(an, toe, -0.3), toe, 8, shoe)];
+  // Hair behind and above, the face pushed the way they look.
+  const nk = p.neck ?? p.torso, up: Pt = [Math.cos(rad(nk)), -Math.sin(rad(nk))];
+  const fwd: Pt = p.front ? [0, 0] : [Math.cos(rad(nk - 90)), -Math.sin(rad(nk - 90))];
+  const hair: Pt = [j.head[0] - fwd[0] * 2.6 + up[0] * (p.front ? 2.6 : 1.9), j.head[1] - fwd[1] * 2.6 + up[1] * (p.front ? 2.6 : 1.9)];
+  const face: Pt = [j.head[0] + fwd[0] * 1.9 - up[0] * 1.1, j.head[1] + fwd[1] * 1.9 - up[1] * 1.1];
+  const tf = rad(p.torso - 90), b = mid(j.hip, j.sh, 0.4), bulge = p.front ? 0 : 3;
+  return [
+    ...(k.back ?? []),
+    ...arm(j.shF, j.eF, j.wF, 'skf', 'tpf'),
+    ...leg(j.hipF, j.kF, j.aF, j.toeF, 'lgf', 'shf'),
+    line(j.hipF, j.hipN, 20, 'lg'),
+    line(j.hip, mid(j.hip, j.sh, 0.25), p.front ? 28 : 24, 'lg'),
+    line(mid(j.hip, j.sh, 0.2), j.sh, p.front ? 30 : 25, 'tp'),
+    line(j.shF, j.shN, 18, 'tp'),
+    dot([b[0] + Math.cos(tf) * bulge, b[1] - Math.sin(tf) * bulge], 12.5, 'tp'),
+    ...leg(j.hipN, j.kN, j.aN, j.toeN, 'lg', 'sh'),
+    line(j.sh, j.neckTop, 8, 'sk'),
+    dot(hair, 11.6, 'hr'), dot(face, 9.6, 'sk'),
+    ...(k.mid ?? []),
+    ...arm(j.shN, j.eN, j.wN, 'sk', 'tp'),
+    ...(k.front ?? []),
+  ];
+}
+
+const ease = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
+const lerpPt = (a: Pt | undefined, b: Pt | undefined, t: number) => (a && b ? mid(a, b, t) : a);
+export function lerpPose(a: Pose, b: Pose, t: number): Pose {
+  // A number one pose leaves out takes its default (full reach, the head in
+  // line with the body), so a move eases out of what it eased into.
+  const num = (p: Pose, k: string): number | undefined => (p as unknown as Record<string, number>)[k] ?? (k === 'armReach' || k === 'legReach' ? 1 : k === 'neck' ? p.torso : undefined);
+  const o: Record<string, unknown> = { ...a };
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const x = num(a, k), y = num(b, k);
+    if (typeof x === 'number' || typeof y === 'number') o[k] = (x ?? y!) + ((y ?? x!) - (x ?? y!)) * t;
+  }
+  for (const k of ['handN', 'handF', 'footN', 'footF'] as const) o[k] = lerpPt(a[k], b[k], t);
+  o.anchor = [a.anchor[0], ...lerpPt([a.anchor[1], a.anchor[2]], [b.anchor[1], b.anchor[2]], t)!];
+  return o as unknown as Pose;
+}
+
+/** The loop sampled: the start and end of each hold, and eight steps through each move. */
+export function samples(keys: Key[]): { t: number; pose: Pose }[] {
+  const out: { t: number; pose: Pose }[] = [];
+  let t = 0;
+  keys.forEach((k, i) => {
+    const next = keys[(i + 1) % keys.length].pose;
+    out.push({ t, pose: k.pose });
+    if (k.hold > 0) out.push({ t: (t += k.hold), pose: k.pose });
+    for (let n = 1; n < 8; n++) out.push({ t: t + (k.move * n) / 8, pose: lerpPose(k.pose, next, ease(n / 8)) });
+    t += k.move;
+  });
+  out.push({ t, pose: keys[0].pose });
+  return out;
+}
+
+const n1 = (v: number) => String(Math.round(v * 10) / 10);
+const tag = (e: El, attrs: string, inner = '') => `<${e.t} class="${e.c}"${attrs}>${inner}</${e.t}>`;
+
+/** The move as an SVG that loops by itself (SMIL: no script runs per frame), or still. */
+export function figureSvg(move: Move, still = false): string {
+  const head = `<svg class="fig" viewBox="${viewBox(move)}" aria-hidden="true">`
+    + `<line class="fl" x1="8" y1="${FLOOR}" x2="192" y2="${FLOOR}" stroke-width="3"/>`;
+  if (still || move.keys.length < 2) {
+    const els = parts(move.keys[(move.still ?? 1) % move.keys.length].pose, move.kit);
+    return head + els.map((e) => tag(e, Object.entries(e.a).map(([k, v]) => ` ${k}="${n1(v)}"`).join(''))).join('') + '</svg>';
+  }
+  const ss = samples(move.keys), total = ss[ss.length - 1].t;
+  const frames = ss.map((s) => parts(s.pose, move.kit));
+  const kt = ss.map((s) => (s.t / total).toFixed(4)).join(';');
+  return head + frames[0].map((e, i) => {
+    let attrs = '', inner = '';
+    for (const k of Object.keys(e.a)) {
+      const vals = frames.map((f) => n1(f[i].a[k]));
+      if (vals.every((v) => v === vals[0])) attrs += ` ${k}="${vals[0]}"`;
+      else { attrs += ` ${k}="${vals[0]}"`; inner += `<animate attributeName="${k}" dur="${total.toFixed(2)}s" repeatCount="indefinite" keyTimes="${kt}" values="${vals.join(';')}"/>`; }
+    }
+    return tag(e, attrs, inner);
+  }).join('') + '</svg>';
+}

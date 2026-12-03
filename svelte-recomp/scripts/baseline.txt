@@ -165,6 +165,7 @@ entries logged together become one re-loggable meal
 equipment is inferred from the exercise name
 every brand has usable setup steps and a Health Connect mention
 every call the app makes on the Moments plugin exists in the APK
+every exercise the app suggests has the figure doing it, and an unknown name shows none
 every font-size is a rem, and none is below the 11px floor
 every function that runs with the owner’s rights pins its search path, and the owner’s numbers refuse everyone else
 every function that spends AI or search quota checks for a signed-in user under the daily cap first
@@ -362,6 +363,9 @@ the confirmation names real numbers, not "done"
 the declared brand wins over the heuristic
 the evening hold on a weekday: a Stoic line first, then the evening plan and what’s left
 the export covers EVERY table the app syncs
+the figure has its colours in both themes
+the figure loops with no script, holds still when motion is off, and no outside player is inside the app
+the figure stays in its frame, never sinks into the floor, and reaches where its hands and feet are put
 the first week shows one next step at a time, only before a trend
 the first-week checklist tracks what the user has actually done
 the forecast reads Open-Meteo by day, and only daytime rain counts

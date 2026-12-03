@@ -4,9 +4,8 @@
   import { buildGroups } from '$lib/training';
   import { DEFAULT_SESSIONS, type PlanDay, type PlanSession, type PlanExercise } from '$lib/training';
   import { buildSchedule } from '$lib/training';
-  import VideoEmbed from '$lib/components/VideoEmbed.svelte';
   import Modal from '$lib/components/Modal.svelte';
-  import ExerciseMedia from '$lib/components/ExerciseMedia.svelte';
+  import ExerciseMotion from '$lib/components/ExerciseMotion.svelte';
   import { userId } from '$lib/stores/user';
   import { upsertRecord, syncStatus } from '$lib/stores/sync';
   import { liveSchedule, liveWorkoutSessions, liveWorkoutLogs, liveSessionCompletions, liveGoalReason, liveActivitySessions, liveProfile } from '$lib/stores/live';
@@ -898,6 +897,11 @@
   {/if}
 {/snippet}
 
+{#snippet coachLink(vid: string | undefined)}
+  <!-- A coach talking it through, on YouTube itself: no player inside the app. -->
+  {#if vid}<a class="coach-link" href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener noreferrer">Watch a coach do it ↗</a>{/if}
+{/snippet}
+
 
 {#if uid && $_schedule.length === 0}
 <!-- No week yet: the choice first, and no made-up week's numbers behind it. -->
@@ -1009,7 +1013,7 @@
       {#each buildGroups[selectedGroup].exercises as ex}
         <div class="ex-card">
           <div class="flex gap3">
-            <ExerciseMedia name={ex.name} />
+            <ExerciseMotion name={ex.name} />
             <div class="f1">
               <div class="ex-name">{ex.name}</div>
               <div class="ex-muscle">{ex.muscle}</div>
@@ -1022,7 +1026,7 @@
           {#if ex.tip}
             <div class="ex-tip">{ex.tip}</div>
           {/if}
-          <VideoEmbed vid={ex.vid} />
+          {@render coachLink(ex.vid)}
           {@render exerciseLog(asPlan(ex), 'custom')}
         </div>
       {/each}
@@ -1121,7 +1125,7 @@
         {/if}
         <div class="ex-card" style="margin-bottom:10px;padding:12px">
           <div class="flex gap3">
-            <ExerciseMedia name={ex.name} />
+            <ExerciseMotion name={ex.name} />
             <div class="f1">
               {#if editingSession}
                 <input value={ex.name} onchange={(e) => saveExerciseField(sessionKey, i, 'name', (e.target as HTMLInputElement).value)}
@@ -1161,7 +1165,7 @@
           {:else}
             <div class="ex-tip">{ex.tip}</div>
           {/if}
-          <VideoEmbed vid={ex.vid} />
+          {@render coachLink(ex.vid)}
 
           {#if !editingSession}
             {@render exerciseLog(ex, sessionKey)}
@@ -1456,4 +1460,5 @@
   .ins-item{font-size:0.7188rem;color:var(--text);line-height:1.45;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:8px 10px}
   .ins-item.good{border-color:rgba(46,204,113,.3);background:rgba(46,204,113,.08)}
   .ins-item.warn{border-color:rgba(255,209,102,.3);background:rgba(255,209,102,.08)}
+  .coach-link{display:inline-block;margin-top:8px;font-size:0.75rem;font-weight:600;color:var(--amber);text-decoration:none}
 </style>

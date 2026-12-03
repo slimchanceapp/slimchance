@@ -1,19 +1,18 @@
 #!/usr/bin/env node
 /**
- * Verify every YouTube id in the app still plays, and still plays IN AN IFRAME.
+ * Verify every YouTube id in the app still plays.
  *
  * WHY THIS EXISTS: 11 of the 12 exercise videos shipped in the Quick Builder
  * had been deleted or made private, so nearly every "Watch full video" button
- * opened a dead player. Nothing caught it. A dead id fails INSIDE the iframe —
- * the network request succeeds and YouTube renders "Video unavailable" in its
- * own frame — so VideoEmbed's `onerror` never fires and the fallback never
- * shows. There is no runtime signal to detect this; it has to be checked here.
+ * opened a dead player, and nothing caught it. Since 3 Dec 2026 the app shows
+ * its own drawn figure for each exercise and a video is only a "Watch a coach
+ * do it" link that opens YouTube itself; a dead id is still a dead link.
  *
- * Two things are asserted per id, because they fail independently:
+ * Two things are asserted per id:
  *   1. status = OK        — the video exists and is public.
- *   2. playableInEmbed    — the owner allows third-party embedding. A video can
- *                           be perfectly fine on youtube.com and still refuse
- *                           to play in our modal.
+ *   2. playableInEmbed    — kept from the days of the in-app player: a video
+ *                           its owner allows to embed is one less likely to
+ *                           be pulled, and it costs nothing to keep asking.
  *
  * Network-dependent, so it is NOT part of `npm run selfcheck` (which must stay
  * offline and deterministic). Run it before shipping a change to any video id:
