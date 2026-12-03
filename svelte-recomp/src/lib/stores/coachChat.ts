@@ -2,9 +2,10 @@
 // own so only the chat page downloads it (the first screen stays as it was).
 import { get } from 'svelte/store';
 import { supabase } from '$lib/db/client';
-import { checkAnswer, checkActions, type AskSource, type ChatWeek, type CoachAction } from '$lib/coach';
+import { checkAnswer, checkActions, DAY_NAMES, type AskSource, type ChatWeek, type CoachAction } from '$lib/coach';
 import { body } from '$lib/stores/body';
-import { liveProfile, liveWeights } from '$lib/stores/live';
+import { liveActivitySessions, liveBiometrics, liveDailySteps, liveFoodLogs, liveProfile, liveSessionCompletions, liveWeights, liveWorkoutLogs } from '$lib/stores/live';
+import { historyFacts } from '$lib/coach/history';
 import { toUnit, weightUnit } from '$lib/units';
 import { currentFacts, saveCoach } from '$lib/stores/brain';
 
@@ -30,7 +31,22 @@ export async function talkToCoach(
   week: ChatWeek & { alarms: string[]; goal: string | null },
   now = new Date(),
 ): Promise<CoachTalk> {
-  const facts = { ...currentFacts(now, []), week };
+  // The fortnight behind the totals: food, workouts, lifts, sleep, heart, steps
+  // (3 Dec 2026: it couldn't see yesterday's badminton it was asked about).
+  // Days by name, and which one tomorrow is: given day numbers, it once put
+  // today's session on tomorrow (3 Dec 2026).
+  const base = currentFacts(now, []);
+  const named = { ...week, days: week.days.map((d) => ({ day: DAY_NAMES[d.dow], ...d })) };
+  const tomorrow = DAY_NAMES[(now.getDay() + 1) % 7];
+  const facts = { ...base, now: { ...base.now, tomorrow }, week: named, history: historyFacts({
+    now, unit: weightUnit(), toUnit: (kg) => toUnit(kg),
+    foods: (get(liveFoodLogs()) as any[]) ?? [],
+    lifts: (get(liveWorkoutLogs()) as any[]) ?? [],
+    activity: (get(liveActivitySessions()) as any[]) ?? [],
+    done: (get(liveSessionCompletions()) as any[]) ?? [],
+    body: (get(liveBiometrics()) as any[]) ?? [],
+    steps: (get(liveDailySteps()) as Map<string, number>) ?? new Map(),
+  }) };
   const b = get(body);
   const unit = weightUnit() === 'kg' ? 'kg' : 'lb';
   const req = {

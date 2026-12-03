@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
   if (!question || question.length > (history ? 600 : 300)) return json({ error: history ? 'Say it in up to 600 characters.' : 'Ask one question, up to 300 characters.' }, 400);
   const today = typeof body?.today === 'string' && YMD.test(body.today) ? body.today : null;
   const facts = body?.facts;
-  if (!today || !facts || typeof facts !== 'object' || JSON.stringify(facts).length > 20_000) return json({ error: 'Send today and the day\'s facts.' }, 400);
+  if (!today || !facts || typeof facts !== 'object' || JSON.stringify(facts).length > 40_000) return json({ error: 'Send today and the day\'s facts.' }, 400);
   const weights: Weighed[] = (Array.isArray(body?.weights) ? body.weights : [])
     .filter((w: any) => typeof w?.date === 'string' && YMD.test(w.date) && Number.isFinite(w?.weight))
     .map((w: any) => ({ date: w.date, weight: +w.weight }))

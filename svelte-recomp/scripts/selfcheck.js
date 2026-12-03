@@ -6591,7 +6591,7 @@ check('the Moments area keeps its boundary: the briefing, the hold and the plans
 
 check('the Coach area keeps its boundary: the AI’s words and their checks, building only on Moments', async () => {
   // 2026-11-12, the seventh and last slice of decision 0006.
-  await areaBorder('coach', { doors: [], uses: ['moments'] });
+  await areaBorder('coach', { doors: ['history'], uses: ['moments'] });
 });
 
 check('the Metrics area keeps its boundary: events are counted only through its door', async () => {
@@ -6806,6 +6806,50 @@ check('the coach answers a one-day change in words, and an empty reply is asked 
   assert.doesNotMatch(sys, /Never a load, sets, reps, a new session/, 'the old wording read as “can’t suggest a session”');
   const chat = readFileSync('src/lib/stores/coachChat.ts', 'utf8');
   assert.match(chat, /if \(error\) \{[\s\S]*?Couldn’t reach your coach[\s\S]*?\}\n(?:\s*\/\/.*\n)*\s*if \(!data\?\.answer\) \{ problem = [^;]+; continue; \}/, 'unreachable only when the request failed; an empty reply is asked again');
+});
+
+check('the coach reads the person’s fortnight: what they ate, how they moved, their lifts, sleep, heart and steps', async () => {
+  // 3 Dec 2026, the owner: "that coach seems to not be able to read my history
+  // from my workouts or food or sleep". It had daily totals only (weight, kcal,
+  // protein, a trained flag, watch minutes). Now each of the 14 days says what
+  // the app holds, compactly, and the chat sends it with every message.
+  const { readFileSync } = await import('node:fs');
+  const { historyFacts } = await import('../src/lib/coach/history.ts');
+  const now = new Date(2026, 11, 3, 9, 20);
+  const h = historyFacts({
+    now, unit: 'kg', toUnit: (kg) => kg,
+    foods: [{ date: '2026-12-02', name: 'Chicken rice bowl' }, { date: '2026-12-02', name: 'Chicken rice bowl' }, { date: '2026-12-02', name: 'Tvaroh with whey' }, { date: '2026-11-01', name: 'Too old' }],
+    lifts: [{ date: '2026-11-30', exercise_name: 'Bench Press', sets: [{ reps: 10, weight_kg: 50 }, { reps: 4, weight_kg: 70 }, { reps: null, weight_kg: null }] }],
+    activity: [{ date: '2026-12-02', label: 'Badminton', kind: 'sport', duration_min: 121.6, avg_hr: 142 }],
+    done: [{ date: '2026-11-30', type: 'Heavy Upper Body' }],
+    body: [{ date: '2026-12-02', sleep_hours: 6.43, resting_hr: 61, hrv: 38.6 }],
+    steps: new Map([['2026-12-02', 11234]]),
+  });
+  assert.equal(h.length, 14, 'two weeks, oldest first');
+  assert.equal(h.at(-1).date, '2026-12-03');
+  const y = h.find((d) => d.date === '2026-12-02');
+  assert.deepEqual(y.moved, ['Badminton 122 min, avg HR 142'], 'yesterday’s badminton, how long and how hard');
+  assert.deepEqual(y.ate, ['Chicken rice bowl', 'Tvaroh with whey'], 'what they ate, once each');
+  assert.equal(y.sleepH, 6.4); assert.equal(y.restingHr, 61); assert.equal(y.hrv, 39); assert.equal(y.steps, 11234);
+  const m = h.find((d) => d.date === '2026-11-30');
+  assert.deepEqual(m.lifts, ['Bench Press: 10×50, 4×70 kg'], 'their lifts, set by set');
+  assert.deepEqual(m.moved, ['Heavy Upper Body (marked done)']);
+  assert.deepEqual(Object.keys(h.find((d) => d.date === '2026-11-25')), ['date', 'dow'], 'an empty day costs nothing');
+  // A heavy fortnight still fits what the server takes.
+  const many = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+  const heavy = historyFacts({
+    now, unit: 'kg', toUnit: (kg) => kg,
+    foods: many(14 * 30, (i) => ({ date: `2026-11-${String(20 + (i % 14)).padStart(2, '0')}`.replace('2026-11-31', '2026-12-01').replace('2026-11-32', '2026-12-02').replace('2026-11-33', '2026-12-03'), name: `A long and very specific food name number ${i}` })),
+    lifts: many(14 * 12, (i) => ({ date: '2026-12-01', exercise_name: `Exercise ${i}`, sets: many(9, () => ({ reps: 10, weight_kg: 62.5 })) })),
+    activity: many(30, () => ({ date: '2026-12-01', label: 'Walking', duration_min: 30, avg_hr: 100 })),
+    done: [], body: [], steps: new Map(),
+  });
+  assert.ok(JSON.stringify(heavy).length < 12_000, `a heavy fortnight is ${JSON.stringify(heavy).length} characters`);
+  const chat = readFileSync('src/lib/stores/coachChat.ts', 'utf8');
+  assert.match(chat, /const facts = \{ \.\.\.base, now: \{ \.\.\.base\.now, tomorrow \}, week: named, history: historyFacts\(/, 'every message carries the fortnight, the days by name and which is tomorrow');
+  assert.match(chat, /days: week\.days\.map\(\(d\) => \(\{ day: DAY_NAMES\[d\.dow\], \.\.\.d \}\)\)/);
+  assert.match(readFileSync('../supabase/functions/ask/agent.ts', 'utf8'), /facts\.history is each of their last 14 days/, 'and the coach is told how to read it');
+  assert.match(readFileSync('../supabase/functions/ask/index.ts', 'utf8'), /JSON\.stringify\(facts\)\.length > 40_000/, 'room for it on the server');
 });
 
 check('the hero speaks of the chance, never of the body', async () => {
