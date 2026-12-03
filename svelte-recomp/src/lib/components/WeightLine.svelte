@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CoinFlip from './CoinFlip.svelte';
   // Progress's first answer: the line. Every morning on the scale as a dot,
   // the trend through them as the line (the same fit as every other screen,
   // stores/body.ts), the goal when it's in reach of the picture, then how far
@@ -76,7 +77,8 @@
     </svg>
     <div class="wl-key"><span class="wl-k-dot"></span>each morning <span class="wl-k-line"></span>the trend, {changeWord()}</div>
   {:else}
-    <div class="wl-empty">Your line starts with two mornings on the scale.</div>
+    <!-- Nothing to draw yet: the person flipping the coin waits with them (Pact m51). -->
+    <div class="wl-empty"><CoinFlip height={96} /><span>Your line starts with two mornings on the scale.</span></div>
   {/if}
 
   <!-- The odds and the pace are in the hero above (2026-10-31): said once. -->
@@ -97,5 +99,5 @@
   .wl-key{display:flex;align-items:center;gap:6px;font-size:0.6875rem;color:var(--muted);margin-top:4px}
   .wl-k-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);opacity:.7}
   .wl-k-line{width:14px;height:2.5px;border-radius:2px;background:var(--amber);margin-left:8px}
-  .wl-empty{font-size:0.8125rem;color:var(--muted);text-align:center;padding:26px 0 18px}
+  .wl-empty{font-size:0.8125rem;color:var(--muted);text-align:center;padding:14px 0 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
 </style>

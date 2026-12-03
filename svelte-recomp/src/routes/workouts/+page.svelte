@@ -6,6 +6,7 @@
   import { buildSchedule } from '$lib/training';
   import Modal from '$lib/components/Modal.svelte';
   import ExerciseMotion from '$lib/components/ExerciseMotion.svelte';
+  import CoinFlip from '$lib/components/CoinFlip.svelte';
   import { coachVideo } from '$lib/stores/coachVideo';
   import { userId } from '$lib/stores/user';
   import { upsertRecord, syncStatus } from '$lib/stores/sync';
@@ -1069,7 +1070,7 @@
     {/each}
   {:else}
     <div class="card" style="text-align:center;padding:22px 16px">
-      <div style="font-size:1.625rem;margin-bottom:6px">&#128214;</div>
+      <div class="empty-flip"><CoinFlip height={96} /></div>
       <div style="font-weight:700;color:var(--text);font-size:0.875rem">Nothing logged yet</div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:5px">
         Log from <b>Upcoming</b> or wear your watch.
@@ -1462,4 +1463,5 @@
   .ins-item.good{border-color:rgba(46,204,113,.3);background:rgba(46,204,113,.08)}
   .ins-item.warn{border-color:rgba(255,209,102,.3);background:rgba(255,209,102,.08)}
   .coach-link{display:inline-block;margin-top:8px;padding:0;border:none;background:none;font:inherit;font-size:0.75rem;font-weight:600;color:var(--amber);cursor:pointer}
+  .empty-flip{display:flex;justify-content:center;margin-bottom:8px}
 </style>

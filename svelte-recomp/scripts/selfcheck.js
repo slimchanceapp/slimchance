@@ -4606,6 +4606,10 @@ check('the opening screen, a slow tab and pull-to-refresh show the person flippi
   assert.match(readFileSync('src/lib/components/AuthGate.svelte', 'utf8'), /<CoinFlip height=\{150\} \/>/, 'the welcome door');
   assert.match(readFileSync('static/about/index.html', 'utf8'), still, 'the About page');
   assert.ok(!existsSync('src/lib/components/CoinSpin.svelte'), 'one loader, not two');
+  // And the screens with nothing to show yet: the weight line before two
+  // mornings, the training log before anything is logged.
+  assert.match(readFileSync('src/lib/components/WeightLine.svelte', 'utf8'), /<div class="wl-empty"><CoinFlip height=\{96\} \/>/);
+  assert.match(readFileSync('src/routes/workouts/+page.svelte', 'utf8'), /<div class="empty-flip"><CoinFlip height=\{96\} \/><\/div>\s*<div[^>]*>Nothing logged yet/);
 });
 
 check('the briefing and the hold never wake the phone, and are never alarms', async () => {
