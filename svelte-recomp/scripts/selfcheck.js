@@ -3453,6 +3453,21 @@ check('the iPhone app carries the app inside it (Apple 4.2), and its proof runs 
   assert.match(JSON.parse(readFileSync('capacitor.config.json', 'utf8')).server.url, /^https:\/\/svelte-recomp\.vercel\.app$/, 'Android unchanged');
 });
 
+check('the Android robot runs the app\'s first minute on graphics that don\'t freeze, and a failure there stops the run', async () => {
+  // 12 Nov to 3 Dec 2026: on the Android 14 emulator the app froze right after
+  // "Start now": the whole guest went silent (no kernel message, no crash), the
+  // emulator process stayed alive, adb lost the phone. Chrome passed; the host
+  // had memory to spare. 3 Dec, one run each: the GL translator
+  // (swiftshader_indirect) froze again; ANGLE (swangle_indirect) and Android 15
+  // passed the whole first run. A hang in the emulator's graphics, not the app
+  // (every real phone runs it). The first run gates again, as it did before.
+  const { readFileSync } = await import('node:fs');
+  const wf = readFileSync('../.github/workflows/phone-proof.yml', 'utf8');
+  assert.match(wf, /-gpu \$\{\{ github\.event\.inputs\.emu_gpu \|\| 'swangle_indirect' \}\}/, 'ANGLE unless a run asks otherwise');
+  assert.match(wf, /timeout 300 maestro test e2e\/first-run\.yaml \|\| status=\$\?/, 'the app\'s first run fails the job when it fails');
+  assert.ok(!/still stalls/.test(wf), 'no first run demoted to a warning');
+});
+
 check('OpenAI can prove the domain is ours: its challenge token is served as plain text', async () => {
   // 2026-11-18: the ChatGPT directory's domain verification asks
   // slimchance.app/.well-known/openai-apps-challenge for the token its
@@ -5716,7 +5731,12 @@ check('a trial that leaves setup is deleted, so test runs never count as people'
   assert.match(setup, /\{#if \$isTrial\}[\s\S]*aria-label="Leave setup"[\s\S]*\{:else\}[\s\S]*onclick=\{signOut\}/, 'a trial leaves; an account signs out');
   const leave = layout.match(/<Modal open=\{leaveOpen\}[\s\S]*?<\/Modal>/)?.[0] ?? '';
   assert.match(leave, /onclick=\{confirmDelete\}[\s\S]*Leave and delete/, 'leaving deletes the trial');
-  assert.match(readFileSync('e2e/first-run.yaml', 'utf8'), /- tapOn: "Leave setup"\s*\n- tapOn: "Leave and delete"/, 'the phone flow cleans up after itself');
+  // 1 Dec 2026: the iPhone run tapped "Leave and delete" while the sheet was
+  // still sliding up; the tap missed (the button never read "Deleting…"), the
+  // trial stayed and the run failed. Both flows wait for the sheet to settle.
+  for (const f of ['e2e/first-run.yaml', 'e2e/first-run-chrome.yaml']) {
+    assert.match(readFileSync(f, 'utf8'), /- tapOn: "Leave setup"\s*\n(?:#.*\n)*- waitForAnimationToEnd\s*\n- tapOn: "Leave and delete"/, `${f} cleans up after itself, once the sheet has settled`);
+  }
 });
 
 check('Progress answers "am I getting there?" first, then fitter, this week, details, goals', async () => {

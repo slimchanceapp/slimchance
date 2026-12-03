@@ -323,6 +323,7 @@ talk to your coach: it proposes changes to your own week, the app checks each on
 tar runs only inside Capacitor’s build tool, never in the app: why its warnings are accepted until 21 Dec
 the 4-day split alternates lower and upper
 the Android app asks for watch and phone data in plain sight, takes no for an answer, and names where the data comes from
+the Android robot runs the app's first minute on graphics that don't freeze, and a failure there stops the run
 the App Store screenshots are 6.9-inch JPEGs (1290x2796, no transparency), the ones the listing names
 the Body area keeps its boundary: the app reaches it only through its door, and Body reaches no other area
 the ChatGPT directory pack follows the directory’s rules

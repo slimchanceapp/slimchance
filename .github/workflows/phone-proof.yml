@@ -40,7 +40,7 @@ on:
         required: false
         default: "no"
       emu_gpu:
-        description: "Android emulator graphics: swiftshader_indirect (default), swangle_indirect, guest"
+        description: "Android emulator graphics: swangle_indirect (default), swiftshader_indirect (froze the app 12 Nov to 3 Dec), guest"
         required: false
       api:
         description: "Android version for the emulator (API level, default 34)"
@@ -215,14 +215,14 @@ jobs:
             # passes in Android's engine (Chrome, tagged test, trial deleted).
             timeout 300 maestro test e2e/door.yaml || status=$?
             timeout 300 maestro test -e SITE="https://slimchance.app/?from=test" e2e/first-run-chrome.yaml || status=$?
-            # Known since 12 Nov: past "Start now" the whole emulator dies, in
-            # the shell only (Chrome passes, even drawing on the GPU; build 21's
-            # APK too). Run last because it takes the emulator down; reported,
-            # not gating, until it heals (memory: android-proof-stall).
+            # The app's own first minute: sign in, setup, leave (trial deleted).
+            # From 12 Nov to 3 Dec it froze the whole phone here; the cause was
+            # the emulator's GL translator, not the app (see emulator-options).
             # The runner's side while it runs: memory each second, and the
-            # emulator's own size, so a host that kills it shows why.
+            # emulator's own size and CPU, so a phone that goes quiet shows why.
             (while true; do q=$(pgrep -f qemu-system | head -1); echo "$(date +%T) $(free -m | awk 'NR==2{print "used="$3"MB avail="$7"MB"}') qemu=$( [ -n "$q" ] && ps -o rss=,%cpu=,stat= -p "$q" | awk '{print int($1/1024)"MB cpu="$2"% "$3}')"; sleep 1; done) > proof/host-memory.txt 2>&1 &
-            timeout 300 maestro test e2e/first-run.yaml || { echo "::warning::The Android shell's first run still stalls after Start now (known since 12 Nov)."; adb devices -l; (printf 'avd status\nquit\n' | timeout 5 nc localhost 5554) || true; }
+            timeout 300 maestro test e2e/first-run.yaml || status=$?
+            [ -z "$status" ] || { adb devices -l; (printf 'avd status\nquit\n' | timeout 5 nc localhost 5554) || true; }
           fi
           timeout 30 adb exec-out screencap -p > proof/android-screen.png || true
           timeout 30 adb shell uiautomator dump /sdcard/ui.xml > /dev/null && timeout 30 adb pull /sdcard/ui.xml proof/android-ui.xml || true
@@ -247,7 +247,11 @@ jobs:
           # services busy after boot (top, every 2 s, 13 Nov). Room for both.
           ram-size: 4096M
           cores: 4
-          emulator-options: -no-window -gpu ${{ github.event.inputs.emu_gpu || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim ${{ github.event.inputs.kernel == 'yes' && '-show-kernel' || '' }}
+          # ANGLE on SwiftShader. The default GL translator (swiftshader_indirect)
+          # froze the whole Android 14 phone right after "Start now" in the app,
+          # from 12 Nov: no kernel message, no crash, adb lost it. On 3 Dec,
+          # ANGLE and Android 15 both passed the first run; the translator froze.
+          emulator-options: -no-window -gpu ${{ github.event.inputs.emu_gpu || 'swangle_indirect' }} -no-snapshot -noaudio -no-boot-anim ${{ github.event.inputs.kernel == 'yes' && '-show-kernel' || '' }}
           script: sh android-proof.sh
 
       - name: What the runner saw (kernel messages, the emulator's crash reports)

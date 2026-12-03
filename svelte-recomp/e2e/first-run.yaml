@@ -30,6 +30,8 @@ appId: com.toxicminds.recompos
 # Leave the way a person can: the trial is deleted, so no test account stays
 # behind to be counted as a person, and deletion is proven on both phones.
 - tapOn: "Leave setup"
+# The sheet slides up; a tap mid-slide misses (iPhone run, 1 Dec 2026).
+- waitForAnimationToEnd
 - tapOn: "Leave and delete"
 - extendedWaitUntil:
     visible: "The odds, every morning."
