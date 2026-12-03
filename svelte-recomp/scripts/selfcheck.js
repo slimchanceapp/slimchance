@@ -6921,6 +6921,29 @@ check('the coach reads the person’s fortnight: what they ate, how they moved, 
   assert.match(readFileSync('../supabase/functions/ask/index.ts', 'utf8'), /JSON\.stringify\(facts\)\.length > 40_000/, 'room for it on the server');
 });
 
+check('the morning and evening notes are counted when they reach the phone and when they are tapped, by us alone', async () => {
+  // Pact m44: the morning note is the main reason to come back on day two, and
+  // nothing counted whether it was shown or tapped. Shown: the phone keeps when
+  // it posted each one, read at the next open. Tapped (build 27): the note
+  // opens the app with slimchance://moment/<key>, like the widget's buttons.
+  // One row per person, event and day, as every count (note_event).
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const { widgetRoute, momentOf } = await import('../src/lib/moments/widgetLinks.ts');
+  assert.equal(momentOf('slimchance://moment/morning'), 'morning');
+  assert.equal(momentOf('slimchance://moment/evening'), 'evening');
+  for (const bad of [null, '', 'slimchance://moment/noon', 'https://slimchance.app/moment/morning', 'slimchance://food/scan']) assert.equal(momentOf(bad), null, String(bad));
+  assert.equal(widgetRoute('slimchance://moment/morning'), '/', 'a tap opens Today');
+  const events = readFileSync('src/lib/metrics/events.ts', 'utf8');
+  for (const e of ['brief_shown', 'brief_tap', 'evening_shown', 'evening_tap']) assert.ok(events.includes(`'${e}'`), e);
+  const sql = readdirSync('../supabase/migrations').filter((f) => readFileSync(`../supabase/migrations/${f}`, 'utf8').includes('function public.note_event')).sort().at(-1);
+  assert.match(readFileSync(`../supabase/migrations/${sql}`, 'utf8'), /'brief_shown', 'brief_tap', 'evening_shown', 'evening_tap'/, 'the server takes them');
+  const layout = readFileSync('src/routes/+layout.svelte', 'utf8');
+  assert.match(layout, /momentsStatus\(\)\.then\(\(s\) => \{[\s\S]*?if \(today\(s\?\.morning\?\.postedAt\)\) noteEvent\('brief_shown'\);[\s\S]*?if \(today\(s\?\.evening\?\.postedAt\)\) noteEvent\('evening_shown'\);/, 'shown: posted today, read at the next open');
+  assert.match(layout, /followWidgetLinks\(\(to\) => \{ if \(!gone\) goto\(`\$\{base\}\$\{to\}`\); \}, \(key\) => noteEvent\(key === 'morning' \? 'brief_tap' : 'evening_tap'\)\)/, 'tapped: counted as the link opens Today');
+  const rx = readFileSync('android/app/src/main/java/com/toxicminds/recompos/MomentReceiver.java', 'utf8');
+  assert.match(rx, /new Intent\(Intent\.ACTION_VIEW, Uri\.parse\("slimchance:\/\/moment\/" \+ m\.key\), ctx, MainActivity\.class\)/, 'the note opens the app with its link');
+});
+
 check('the hero speaks of the chance, never of the body', async () => {
   // 2026-11-03: "Slim, for now" beside a weight read as "you're slim".
   const { readFileSync } = await import('node:fs');

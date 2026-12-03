@@ -44,7 +44,7 @@
   afterNavigate(() => { if (!isRobot()) noteTap(location.pathname, 'view'); });
   import { moments, momentSetting, refreshForecast, widgetLines } from '$lib/stores/moments';
   import { saveMomentInputs, confirmWeight, answerWeight, nativeKg, type MomentContext } from '$lib/moments/momentActions';
-  import { onMomentsInput } from '$lib/moments/nativeAlarms';
+  import { onMomentsInput, momentsStatus } from '$lib/moments/nativeAlarms';
   import { offTrend } from '$lib/body';
   import { sportOf } from '$lib/moments';
   import { coachOn, coachNotes, brainNote, runBrainIfDue, setCoach, forgetCoach } from '$lib/stores/brain';
@@ -425,10 +425,21 @@
     let off = () => {};
     let gone = false;
     import('$lib/moments/widgetLinks')
-      .then((m) => m.followWidgetLinks((to) => { if (!gone) goto(`${base}${to}`); }))
+      .then((m) => m.followWidgetLinks((to) => { if (!gone) goto(`${base}${to}`); }, (key) => noteEvent(key === 'morning' ? 'brief_tap' : 'evening_tap')))
       .then((stop) => { if (gone) stop(); else off = stop; })
       .catch(() => {});
     return () => { gone = true; off(); };
+  });
+
+  // Did today's notes reach the phone (Pact m44)? The phone keeps when it
+  // posted each; read at the next open and counted once a day, by us alone.
+  $effect(() => {
+    if (!$user || support !== 'all') return;
+    const today = (t?: number) => !!t && new Date(t).toDateString() === new Date().toDateString();
+    void momentsStatus().then((s) => {
+      if (today(s?.morning?.postedAt)) noteEvent('brief_shown');
+      if (today(s?.evening?.postedAt)) noteEvent('evening_shown');
+    });
   });
 
   // What was entered on the briefing's buttons (a weight, a back rating, the

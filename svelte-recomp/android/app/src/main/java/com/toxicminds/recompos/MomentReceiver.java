@@ -9,6 +9,7 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -369,7 +370,9 @@ public class MomentReceiver extends BroadcastReceiver {
         String body = text.append(m.body).toString();
 
         int nl = body.indexOf('\n');
-        Intent open = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
+        // The tap opens the app with the note's own link, like the widget's
+        // buttons, so the app can count it (build 27, Pact m44).
+        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("slimchance://moment/" + m.key), ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         NotificationCompat.Builder n = new NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat_moderly)
             .setColor(0xFFFCC419) // brass: the mark and the buttons, like every notification the app posts
