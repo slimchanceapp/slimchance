@@ -4510,8 +4510,13 @@ check('a coin has heads and tails, and is tossed: it flips over and back up and 
   // 3 Dec 2026: the spinner gave way to the person flipping the coin (Pact
   // m51), whose coin goes up spinning over its horizontal axis, darker on tails.
   const fig = readFileSync('src/lib/figure.ts', 'utf8');
-  assert.match(fig, /const ry = 2 \* \(1 - f\) \+ f \* Math\.max\(1\.2, 8 \* Math\.abs\(c\)\)/, 'in the air it turns over (vertically)');
-  assert.match(fig, /'cnt', c < 0 \? 0\.45 \* f : 0/, 'darker on tails');
+  // Made real on 3 Dec ("it looks a little fake"): a true arc, a steady spin,
+  // its edge and a glint, the head following it.
+  assert.match(fig, /- 4 \* COIN_H \* f \* \(1 - f\)\]/, 'a thrown coin’s arc: slowing up, quickening down');
+  assert.match(fig, /c = Math\.cos\(Math\.PI \* HALF_TURNS \* f\);\s*ry = Math\.max\(0\.35, COIN_R \* Math\.abs\(c\)\);/, 'turning over (vertically) at a steady rate');
+  assert.match(fig, /'cnt', c < 0 \? 0\.5 : 0/, 'darker on tails');
+  assert.match(fig, /ease: 'linear', steps: 28 \},\s*\{ pose: \{ \.\.\.ready, uN: -80, fN: 0, neck: 90, flight: 0\.5 \}/, 'on its own clock in the air');
+  assert.match(fig, /const follow = \(p: Pose\): Pose =>/, 'the head following it');
   assert.ok(TEN, 'the 10 of tails stays on the app’s coins (app.css)');
   const css = readFileSync('src/app.css', 'utf8');
   assert.ok(css.includes(S.replace(/ /g, ' ')), 'the app’s coins carry the same S');

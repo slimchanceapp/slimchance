@@ -14,10 +14,10 @@ const css = readFileSync('src/app.css', 'utf8');
 const pick = only ? only.split(',') : Object.keys(MOVES);
 const svgOf = (els, m) => `<svg class="fig" viewBox="${viewBox(m)}" height="${only && pick.length < 3 ? 284 : 142}"><line class="fl" x1="8" y1="${FLOOR}" x2="192" y2="${FLOOR}" stroke-width="3"/>${els.map((e) => `<${e.t} class="${e.c}" ${Object.entries(e.a).map(([k, v]) => `${k}="${v.toFixed(1)}"`).join(' ')}/>`).join('')}</svg>`;
 const rows = pick.map((id) => {
-  const m = MOVES[id], ss = samples(m.keys, m.steps), total = ss.at(-1).t;
+  const m = MOVES[id], ss = samples(m.keys, m.steps), total = ss.at(-1).t, show = (p) => (m.derive ? m.derive(p) : p);
   const cells = Array.from({ length: 8 }, (_, i) => {
     const t = (i / 8) * total, s = ss.reduce((b, x) => (Math.abs(x.t - t) < Math.abs(b.t - t) ? x : b));
-    return svgOf(parts(s.pose, m.kit), m);
+    return svgOf(parts(show(s.pose), m.kit), m);
   }).join('');
   return `<div class="row"><b>${id}</b>${cells}</div>`;
 }).join('');

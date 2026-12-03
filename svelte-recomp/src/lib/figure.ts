@@ -28,10 +28,16 @@ export interface Pose {
   front?: boolean;
   /** An arm or leg pointing at you looks shorter: 1 is full length. */
   armReach?: number; legReach?: number;
-  /** For a kit to draw: the coin's height above the hand, and its spin in half-turns. */
-  coin?: number; spin?: number;
+  /** For a kit to draw: where a thrown coin is between leaving the hand (0) and landing (1); outside that it rests on the hand. */
+  flight?: number;
 }
-export interface Key { pose: Pose; hold: number; move: number }
+export interface Key {
+  pose: Pose; hold: number; move: number;
+  /** How the move runs (default eases in and out). 'linear' for a thrown coin's time, 'in' to start slow, 'out' to settle. A move of 0 is a cut. */
+  ease?: 'linear' | 'in' | 'out';
+  /** samples through this move, overriding the move's */
+  steps?: number;
+}
 export type El = { t: 'line' | 'circle' | 'ellipse'; c: string; a: Record<string, number> };
 export type Joints = Record<Joint | 'shN' | 'shF' | 'hipN' | 'hipF' | 'neckTop', Pt>;
 export type Kit = (j: Joints, p: Pose) => { back?: El[]; mid?: El[]; front?: El[] };
@@ -41,6 +47,7 @@ export interface Move {
   /** room above the usual frame, for hands that go overhead */ top?: number;
   /** samples through each move (8; more for something spinning fast) */ steps?: number;
   /** the drawing's width, cropped to where it moves (default the whole 0-200) */ x?: [number, number];
+  /** a last say on each pose before it is drawn (the head following a coin in the air) */ derive?: (p: Pose) => Pose;
 }
 export const viewBox = (m: Move) => `${m.x?.[0] ?? 0} ${-(m.top ?? 0)} ${(m.x?.[1] ?? 200) - (m.x?.[0] ?? 0)} ${190 + (m.top ?? 0)}`;
 
@@ -117,7 +124,7 @@ export function parts(p: Pose, kit?: Kit): El[] {
   ];
 }
 
-const ease = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
+const EASE = { inout: (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t), linear: (t: number) => t, in: (t: number) => t * t, out: (t: number) => 1 - (1 - t) * (1 - t) };
 const lerpPt = (a: Pt | undefined, b: Pt | undefined, t: number) => (a && b ? mid(a, b, t) : a);
 export function lerpPose(a: Pose, b: Pose, t: number): Pose {
   // A number one pose leaves out takes its default (full reach, the head in
@@ -141,7 +148,8 @@ export function samples(keys: Key[], steps = 8): { t: number; pose: Pose }[] {
     const next = keys[(i + 1) % keys.length].pose;
     out.push({ t, pose: k.pose });
     if (k.hold > 0) out.push({ t: (t += k.hold), pose: k.pose });
-    for (let n = 1; n < steps; n++) out.push({ t: t + (k.move * n) / steps, pose: lerpPose(k.pose, next, ease(n / steps)) });
+    const e = EASE[k.ease ?? 'inout'], n0 = k.move > 0 ? (k.steps ?? steps) : 1;
+    for (let n = 1; n < n0; n++) out.push({ t: t + (k.move * n) / n0, pose: lerpPose(k.pose, next, e(n / n0)) });
     t += k.move;
   });
   out.push({ t, pose: keys[0].pose });
@@ -156,11 +164,12 @@ export function figureSvg(move: Move, still = false): string {
   const head = `<svg class="fig" viewBox="${viewBox(move)}" aria-hidden="true">`
     + `<line class="fl" x1="8" y1="${FLOOR}" x2="192" y2="${FLOOR}" stroke-width="3"/>`;
   if (still || move.keys.length < 2) {
-    const els = parts(move.keys[(move.still ?? 1) % move.keys.length].pose, move.kit);
+    const p = move.keys[(move.still ?? 1) % move.keys.length].pose;
+    const els = parts(move.derive ? move.derive(p) : p, move.kit);
     return head + els.map((e) => tag(e, Object.entries(e.a).map(([k, v]) => ` ${k}="${n1(v)}"`).join(''))).join('') + '</svg>';
   }
   const ss = samples(move.keys, move.steps), total = ss[ss.length - 1].t;
-  const frames = ss.map((s) => parts(s.pose, move.kit));
+  const frames = ss.map((s) => parts(move.derive ? move.derive(s.pose) : s.pose, move.kit));
   const kt = ss.map((s) => (s.t / total).toFixed(4)).join(';');
   return head + frames[0].map((e, i) => {
     let attrs = '', inner = '';
@@ -174,24 +183,52 @@ export function figureSvg(move: Move, still = false): string {
 }
 
 // The person flipping the coin (Pact m51): the app's face where it waits or
-// teaches. Side on, palm up at the waist; a flick sends the coin up spinning,
-// their head follows it, they catch it and look down at how it landed. Flat on
-// the palm the coin is a thin oval whatever its spin; in the air it turns,
-// darker on tails.
+// teaches. Real enough to believe (the owner, 3 Dec 2026: "it looks a little
+// fake"): a small dip before the flick, the thumb and forearm snapping up, the
+// coin on a true arc (slowing as it rises, quickening as it falls) turning at
+// a steady rate with its edge and a glint showing, the head following it, a
+// reach to catch, a give as it lands, a look down at it, and a sway at rest.
+const COIN_R = 4.2, COIN_H = 46, HALF_TURNS = 9;
+const ready: Pose = { torso: 89, neck: 90, uN: -78, fN: 2, uF: -94, fF: -94, anchor: ['hip', 96, 94.6], footN: [98, 176], footF: [95, 176], flight: 0 };
+const onHand = (j: Joints): Pt => [j.wN[0] + 3.5, j.wN[1] - 2.2];
+const FLICK: Pose = { ...ready, uN: -70, fN: 38, neck: 94, anchor: ['hip', 96, 94.2] };
+const CATCH: Pose = { ...ready, uN: -74, fN: 14, neck: 92, flight: 1 };
+const LAUNCH_AT = onHand(joints(FLICK)), CATCH_AT = onHand(joints(CATCH));
+const aloft = (f: number) => f > 0 && f < 1;
 const COIN: Kit = (j, p) => {
-  const rest: Pt = [j.wN[0] + 4, j.wN[1] - 4], up = Math.max(0, p.coin ?? 0), f = Math.min(1, up / 10);
-  const c = Math.cos(Math.PI * (p.spin ?? 0)), at: Pt = [rest[0] + f * 2, rest[1] - up];
-  const ry = 2 * (1 - f) + f * Math.max(1.2, 8 * Math.abs(c));
-  return { front: [oval(at, 8, ry, 'cn'), oval(at, 6, Math.max(0.6, ry - 1.6), 'cnt', c < 0 ? 0.45 * f : 0)] };
+  const f = p.flight ?? 0;
+  let at = onHand(j), ry = 1.1, c = 1;
+  if (aloft(f)) {
+    at = [LAUNCH_AT[0] + (CATCH_AT[0] - LAUNCH_AT[0]) * f, LAUNCH_AT[1] + (CATCH_AT[1] - LAUNCH_AT[1]) * f - 4 * COIN_H * f * (1 - f)];
+    c = Math.cos(Math.PI * HALF_TURNS * f);
+    ry = Math.max(0.35, COIN_R * Math.abs(c));
+  }
+  const edge: Pt = [at[0], at[1] + 0.9];
+  return { front: [
+    oval(edge, COIN_R, ry + 0.25, 'cne'),
+    oval(at, COIN_R, ry, 'cn'),
+    oval(at, COIN_R * 0.72, Math.max(0.2, ry * 0.72), 'cnt', c < 0 ? 0.5 : 0),
+    oval([at[0] - 1.3, at[1] - ry * 0.35], 1.1, Math.max(0.2, ry * 0.25), 'cng', aloft(f) ? 0.9 * Math.max(0, c) ** 6 : 0.35),
+  ] };
 };
-const ready: Pose = { torso: 89, neck: 90, uN: -78, fN: 2, uF: -94, fF: -94, anchor: ['hip', 96, 94.6], footN: [98, 176], footF: [95, 176], coin: 0, spin: 0 };
+/** The head follows the coin: up as it rises, back down as it falls. */
+const follow = (p: Pose): Pose => (aloft(p.flight ?? 0) ? { ...p, neck: (p.neck ?? p.torso) + 30 * 4 * (p.flight ?? 0) * (1 - (p.flight ?? 0)) } : p);
 export const COIN_FLIP: Move = {
-  kit: COIN, steps: 24, top: 0, still: 2, x: [46, 154],
+  kit: COIN, derive: follow, top: 0, still: 4, x: [46, 154],
   keys: [
-    { pose: ready, hold: 0.5, move: 0.16 },
-    { pose: { ...ready, fN: 30, neck: 94, coin: 6, spin: 0.4 }, hold: 0, move: 0.5 },
-    { pose: { ...ready, fN: 4, neck: 114, coin: 58, spin: 3.6 }, hold: 0, move: 0.5 },
-    { pose: { ...ready, fN: 9, neck: 92, coin: 0, spin: 7 }, hold: 0, move: 0.3 },
-    { pose: { ...ready, fN: 6, neck: 68, coin: 0, spin: 7 }, hold: 0.7, move: 0.45 },
+    { pose: ready, hold: 0.45, move: 0.5 },
+    { pose: { ...ready, torso: 88.3, neck: 89 }, hold: 0.15, move: 0.3 },
+    // The dip: knees give a little, the hand drops to load the flick.
+    { pose: { ...ready, uN: -82, fN: -9, anchor: ['hip', 96, 96.2] }, hold: 0.05, move: 0.11, ease: 'in' },
+    // The flick; the coin leaves the thumb and flies on its own clock.
+    { pose: FLICK, hold: 0, move: 0.34, ease: 'linear', steps: 28 },
+    { pose: { ...ready, uN: -80, fN: 0, neck: 90, flight: 0.5 }, hold: 0, move: 0.34, ease: 'linear', steps: 28 },
+    // The catch, then the hand gives with the coin's weight.
+    { pose: CATCH, hold: 0, move: 0.14, ease: 'out' },
+    { pose: { ...ready, uN: -80, fN: -7, neck: 82, flight: 1, anchor: ['hip', 96, 95.4] }, hold: 0, move: 0.32 },
+    // A look at how it landed.
+    { pose: { ...ready, fN: 3, neck: 66, flight: 1 }, hold: 0.85, move: 0.45 },
+    // Back at rest, then a cut to the start (the coin is on the hand both ways).
+    { pose: { ...ready, flight: 1 }, hold: 0, move: 0 },
   ],
 };
