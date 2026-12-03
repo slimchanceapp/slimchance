@@ -47,7 +47,7 @@
 {/if}
 
 <style>
-  .cv{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--nav-h) + var(--sb) + 12px);z-index:110;width:min(68vw,300px);border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--border2);box-shadow:0 12px 32px rgba(0,0,0,.45);touch-action:none}
+  .cv{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--nav-h) + var(--sb) + 12px);z-index:230;width:min(68vw,300px);border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--border2);box-shadow:0 12px 32px rgba(0,0,0,.45);touch-action:none}
   .cv-bar{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;background:var(--bg2);cursor:grab;user-select:none}
   .cv-grip{width:18px;height:4px;border-radius:2px;background:var(--border2);flex:none}
   .cv-name{flex:1;min-width:0;font-size:0.75rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

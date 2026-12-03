@@ -1872,7 +1872,12 @@ check('the figure is a drawn person that moves only on screen and holds still wh
   }
   const cv = readFileSync('src/lib/components/CoachVideo.svelte', 'utf8');
   assert.match(cv, /\{#if \$coachVideo\}[\s\S]*<iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/\{\$coachVideo\.vid\}\?autoplay=1&playsinline=1/, 'privacy-enhanced, inline, only while one is open');
-  assert.match(cv, /\.cv\{position:fixed;[^}]*z-index:110/, 'floating over the app');
+  // 3 Dec, the owner: "I click watch a coach do it and nothing happens": the
+  // window opened under the exercise sheet (.moverlay, 200) it was opened from.
+  const z = (css, sel) => +new RegExp(`${sel.replace('.', '\\.')}\\{[^}]*z-index:(\\d+)`).exec(css)[1];
+  const appCss = readFileSync('src/app.css', 'utf8');
+  assert.ok(/\.cv\{position:fixed;/.test(cv) && z(cv, '.cv') > z(appCss, '.moverlay'), 'floating over the app, the exercise sheet it is opened from included');
+  assert.ok(z(cv, '.cv') < z(appCss, '.video-overlay') && z(cv, '.cv') < z(readFileSync('src/lib/components/BarcodeScanner.svelte', 'utf8'), '.scan'), 'and under what takes the whole screen');
   assert.match(cv, /onpointermove=\{move\}/, 'and dragged anywhere');
   assert.match(cv, /href="https:\/\/www\.youtube\.com\/watch\?v=\{\$coachVideo\.vid\}" target="_blank" rel="noopener noreferrer"/, 'YouTube itself, when the embed won\'t play');
   assert.match(cv, /navigator\.onLine[\s\S]*The drawing on the card works offline/, 'offline, it says so');
