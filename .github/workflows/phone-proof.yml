@@ -39,6 +39,15 @@ on:
         description: "With chrome_site: make Chrome draw with the emulator's GPU, as the app's WebView does (yes/no)"
         required: false
         default: "no"
+      emu_gpu:
+        description: "Android emulator graphics: swiftshader_indirect (default), swangle_indirect, guest"
+        required: false
+      api:
+        description: "Android version for the emulator (API level, default 34)"
+        required: false
+      kernel:
+        description: "Print the emulator's guest kernel messages (yes/no)"
+        required: false
   # Every night against the live site, so a break in either shell's first
   # minute shows up the next morning, not at the next native change.
   schedule:
@@ -212,8 +221,8 @@ jobs:
             # not gating, until it heals (memory: android-proof-stall).
             # The runner's side while it runs: memory each second, and the
             # emulator's own size, so a host that kills it shows why.
-            (while true; do echo "$(date +%T) $(free -m | awk 'NR==2{print "used="$3"MB free="$4"MB avail="$7"MB"}') qemu_rss=$(ps -C qemu-system-x86_64 -o rss= | awk '{s+=$1} END{print int(s/1024)"MB"}')"; sleep 1; done) > proof/host-memory.txt 2>&1 &
-            timeout 300 maestro test e2e/first-run.yaml || echo "::warning::The Android shell's first run still stalls after Start now (known since 12 Nov)."
+            (while true; do q=$(pgrep -f qemu-system | head -1); echo "$(date +%T) $(free -m | awk 'NR==2{print "used="$3"MB avail="$7"MB"}') qemu=$( [ -n "$q" ] && ps -o rss=,%cpu=,stat= -p "$q" | awk '{print int($1/1024)"MB cpu="$2"% "$3}')"; sleep 1; done) > proof/host-memory.txt 2>&1 &
+            timeout 300 maestro test e2e/first-run.yaml || { echo "::warning::The Android shell's first run still stalls after Start now (known since 12 Nov)."; adb devices -l; (printf 'avd status\nquit\n' | timeout 5 nc localhost 5554) || true; }
           fi
           timeout 30 adb exec-out screencap -p > proof/android-screen.png || true
           timeout 30 adb shell uiautomator dump /sdcard/ui.xml > /dev/null && timeout 30 adb pull /sdcard/ui.xml proof/android-ui.xml || true
@@ -229,7 +238,7 @@ jobs:
           CHROME_SITE: ${{ github.event.inputs.chrome_site }}
           CHROME_GPU: ${{ github.event.inputs.chrome_gpu }}
         with:
-          api-level: 34
+          api-level: ${{ github.event.inputs.api || 34 }}
           target: google_apis
           arch: x86_64
           disable-animations: true
@@ -238,6 +247,7 @@ jobs:
           # services busy after boot (top, every 2 s, 13 Nov). Room for both.
           ram-size: 4096M
           cores: 4
+          emulator-options: -no-window -gpu ${{ github.event.inputs.emu_gpu || 'swiftshader_indirect' }} -no-snapshot -noaudio -no-boot-anim ${{ github.event.inputs.kernel == 'yes' && '-show-kernel' || '' }}
           script: sh android-proof.sh
 
       - name: What the runner saw (kernel messages, the emulator's crash reports)
