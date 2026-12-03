@@ -6,7 +6,8 @@
 // let the feet reach the floor, so the feet stay planted while the body moves.
 // `npm run figures` draws every move to one sheet for checking by eye; the
 // self-checks hold each one inside its frame and resting on the floor.
-import { FLOOR, balance, dot, go, line, mid, type El, type Kit, type Move, type Pose, type Pt } from '../figure.ts';
+import { FLOOR, L, balance, dot, go, line, mid, type El, type Key, type Kit, type Move, type Pose, type Pt } from '../figure.ts';
+import { COL as C, LUNGE, SQUAT, TRACK_FPS, type Track } from './tracks.ts';
 
 const pad = (a: Pt, b: Pt) => line(a, b, 9, 'ktd');
 const post = (a: Pt, b: Pt) => line(a, b, 4, 'ktd');
@@ -47,21 +48,77 @@ const goblet = (torso: number) => ({ uN: torso - 165, fN: torso - 30, uF: torso 
 const balanced = (kg = 0) => (p: Pose) => balance(p, kg);
 const BAR_X = 105; // over the middle of the feet when standing
 
+// Real people's movement (Pact m53): the squats and the lunge play a recorded
+// person frame by frame (tracks.ts, from the CMU motion capture database), on
+// our figure's own lengths. The squat keeps the recording's timing, depth curve,
+// lean, head and, bodyweight, its arms reaching forward to balance; a weighted
+// squat stays more upright and less deep the way lifters do (lean and depth
+// scaled), holds its weight its own way, and balances its load over its feet.
+const LEG = L.thigh + L.shin;
+const near = (a: number, ref: number) => a + 360 * Math.round((ref - a) / 360);
+/** A recording as keys, one a frame (`slow` stretches a frame's time); a rest
+ *  after the last, then back to the first the short way round (an angle that
+ *  went past 180 doesn't spin back). */
+function played(track: Track, pose: (r: number[], i: number) => Pose, rest: number, slow = (_i: number) => 1): Key[] {
+  const keys: Key[] = track.map((r, i) => ({ pose: pose(r, i), hold: 0, move: slow(i) / TRACK_FPS, ease: 'linear', steps: 2 }));
+  const first = keys[0].pose as unknown as Record<string, unknown>, last = keys[keys.length - 1].pose as unknown as Record<string, unknown>;
+  const back = Object.fromEntries(Object.entries(first).map(([k, v]) => [k, typeof v === 'number' && typeof last[k] === 'number' ? near(v, last[k] as number) : v]));
+  keys[keys.length - 1] = { ...keys[keys.length - 1], hold: rest, move: 0.4, ease: undefined, steps: 8 };
+  keys.push({ pose: back as unknown as Pose, hold: 0, move: 0 });
+  return keys;
+}
+const deepest = (t: Track) => t.reduce((b, r, i) => (r[C.hipY] < t[b][C.hipY] ? i : b), 0);
+const SQ_TOP = SQUAT[0][C.hipY];
+const squatted = (lean: number, depth: number, arms?: (torso: number) => Partial<Pose>) => (r: number[]): Pose => {
+  const torso = 90 - (90 - r[C.torso]) * lean;
+  return {
+    ...stand, torso, neck: r[C.neck] + torso - r[C.torso],
+    ...(arms ? arms(torso) : { uN: r[C.uN], fN: r[C.fN], uF: r[C.uF], fF: r[C.fF] }),
+    anchor: at(102 + (r[C.hipX] - r[C.aNX]) * LEG, FOOT - (SQ_TOP - (SQ_TOP - r[C.hipY]) * depth) * LEG), footN: [102, FOOT],
+  };
+};
+const squatMove = (kit: Kit | undefined, kg: number, lean: number, depth: number, arms?: (torso: number) => Partial<Pose>): Move =>
+  ({ kit, derive: balanced(kg), still: deepest(SQUAT), keys: played(SQUAT, squatted(lean, depth, arms), 0.6) });
+// The lunge as recorded: a step forward with the near leg, down until the back
+// knee nearly brushes the floor, the back heel rising, and a push back to standing.
+// Fitting the recording to our figure, the way motion capture is fitted to any
+// body: the back foot pivots on its toes, which stay where they are (no
+// skating); the stepping foot comes home to where it started, the difference
+// made up while it is in the air; a foot tipped onto its toes stops where they
+// meet the floor (our feet are a touch shorter); and the recording stands with
+// its hips ahead of its ankles (the person's own calibration), so standing, the
+// hips move back until the person balances over their feet (less as the feet
+// part, none in the full stride, where the recorded reach is the person's own).
+const LUNGE_X = 58;
+const ft0 = { N: LUNGE[0][C.ftN], F: LUNGE[0][C.ftF] };
+const toes = (ankleY: number, ft: number) => Math.max(ft, -(Math.asin(Math.min(1, (FLOOR - 2.5 - ankleY) / L.foot)) * 180) / Math.PI);
+const BACK_TOE = LUNGE_X + LUNGE[0][C.aFX] * LEG + L.foot;
+const aloft = (r: number[]) => r[C.aNY] > 0.05;
+const homeBy = (LUNGE[0][C.aNX] - LUNGE[LUNGE.length - 1][C.aNX]) * LEG;
+const lastSwing = LUNGE.map((r, i) => (i > deepest(LUNGE) && aloft(r) ? i : -1)).filter((i) => i >= 0);
+const home = (i: number) => (i <= lastSwing[0] - 1 ? 0 : i > lastSwing[lastSwing.length - 1] ? homeBy : (homeBy * (i - lastSwing[0] + 1)) / (lastSwing.length + 1));
+// The recorded arms swing up to shoulder height and past (that person's own
+// flourish); ours keep a third of it, a natural swing from hanging arms.
+const swing = (u: number, f: number, s: 'N' | 'F') => {
+  const up = -90 + (near(u, -90) + 90) * 0.35;
+  return { [`u${s}`]: up, [`f${s}`]: up + near(f - u, 0) * 0.5 };
+};
+const lungeRaw = (r: number[], i: number, dx = 0): Pose => {
+  const yN = FOOT - r[C.aNY] * LEG, yF = FOOT - r[C.aFY] * LEG, ftF = toes(yF, r[C.ftF] - ft0.F);
+  return {
+    torso: r[C.torso], neck: r[C.neck], ...swing(r[C.uN], r[C.fN], 'N'), ...swing(r[C.uF], r[C.fF], 'F'),
+    anchor: at(LUNGE_X + r[C.hipX] * LEG + dx * Math.max(0, 1 - Math.abs(r[C.aNX] - r[C.aFX]) / 0.4), FOOT - r[C.hipY] * LEG),
+    footN: [LUNGE_X + r[C.aNX] * LEG + home(i), yN], ftN: toes(yN, r[C.ftN] - ft0.N),
+    footF: [BACK_TOE - L.foot * Math.cos((ftF * Math.PI) / 180), yF], ftF,
+  };
+};
+const LUNGE_FIX = balance(lungeRaw(LUNGE[0], 0)).anchor[1] - lungeRaw(LUNGE[0], 0).anchor[1];
+const lunged = (r: number[], i: number) => lungeRaw(r, i, LUNGE_FIX);
+const LUNGE_LANDS = LUNGE.findIndex((r, i) => i > 0 && aloft(LUNGE[i - 1]) && !aloft(r));
+
 export const MOVES: Record<string, Move> = {
-  'goblet-squat': {
-    kit: GOBLET, derive: balanced(16),
-    keys: [
-      { pose: { ...stand, ...goblet(88), torso: 88, neck: 90, anchor: at(101, 94.6), footN: [102, FOOT] }, hold: 0.5, move: 2.0 },
-      { pose: { ...stand, ...goblet(60), torso: 60, neck: 66, anchor: at(83, 138), footN: [102, FOOT] }, hold: 0.35, move: 1.2 },
-    ],
-  },
-  squat: {
-    derive: balanced(),
-    keys: [
-      { pose: { ...stand, torso: 88, uN: -40, fN: -30, uF: -42, fF: -32, anchor: at(101, 94.6), footN: [102, FOOT] }, hold: 0.5, move: 2.0 },
-      { pose: { ...stand, torso: 60, neck: 66, uN: 0, fN: 0, uF: -2, fF: -2, anchor: at(83, 138), footN: [102, FOOT] }, hold: 0.35, move: 1.2 },
-    ],
-  },
+  'goblet-squat': squatMove(GOBLET, 16, 0.75, 0.95, goblet),
+  squat: squatMove(undefined, 0, 1, 1),
   // Dumbbells hang straight down from the shoulders; the hips go back as far as
   // the weight in front needs.
   rdl: {
@@ -78,13 +135,9 @@ export const MOVES: Record<string, Move> = {
       { pose: { ...stand, torso: 40, neck: 44, uN: -150, fN: -95, uF: -152, fF: -97, anchor: at(88, 100), footN: [106, FOOT] }, hold: 0.45, move: 1.7 },
     ],
   },
-  lunge: {
-    derive: balanced(),
-    keys: [
-      { pose: { ...stand, torso: 88, anchor: at(99, 102), footN: [128, FOOT], footF: [60, 168], ftF: -45 }, hold: 0.4, move: 1.9 },
-      { pose: { ...stand, torso: 88, anchor: at(99, 129), footN: [128, FOOT], footF: [60, 168], ftF: -45 }, hold: 0.3, move: 1.2 },
-    ],
-  },
+  // Lowered under control the way it is taught: from the step's landing to the
+  // bottom at 1.4 times the recorded time; the rest at the person's own pace.
+  lunge: { still: deepest(LUNGE), keys: played(LUNGE, lunged, 0.5, (i) => (i >= LUNGE_LANDS && i < deepest(LUNGE) ? 1.4 : 1)) },
   'calf-raise': {
     keys: [
       { pose: { ...stand, tN: -90, sN: -90, tF: -91, sF: -91, footN: undefined, footF: undefined, anchor: ['toeN', 117, 178] }, hold: 0.4, move: 0.8 },
@@ -267,27 +320,9 @@ export const MOVES: Record<string, Move> = {
   },
   // The library, first batch (3 Dec 2026, the owner swapped in a Zercher squat
   // and got no drawing): the same physics as the rest.
-  'zercher-squat': {
-    kit: ZERCHER, derive: balanced(60),
-    keys: [
-      { pose: { ...stand, torso: 88, neck: 90, uN: 88 - 150, fN: 88 - 20, uF: 88 - 148, fF: 88 - 18, anchor: at(101, 94.6), footN: [102, FOOT] }, hold: 0.5, move: 2.0 },
-      { pose: { ...stand, torso: 64, neck: 70, uN: 64 - 150, fN: 64 - 20, uF: 64 - 148, fF: 64 - 18, anchor: at(83, 138), footN: [102, FOOT] }, hold: 0.35, move: 1.2 },
-    ],
-  },
-  'back-squat': {
-    kit: BACK_BAR, derive: balanced(80),
-    keys: [
-      { pose: { ...stand, torso: 88, neck: 90, uN: 88 - 205, fN: 88 - 14, uF: 88 - 203, fF: 88 - 12, anchor: at(101, 94.6), footN: [102, FOOT] }, hold: 0.5, move: 2.0 },
-      { pose: { ...stand, torso: 55, neck: 66, uN: 55 - 205, fN: 55 - 14, uF: 55 - 203, fF: 55 - 12, anchor: at(80, 140), footN: [102, FOOT] }, hold: 0.35, move: 1.2 },
-    ],
-  },
-  'front-squat': {
-    kit: FRONT_BAR, derive: balanced(60),
-    keys: [
-      { pose: { ...stand, torso: 88, neck: 90, uN: 88 - 85, fN: 88 + 88, uF: 88 - 83, fF: 88 + 90, anchor: at(101, 94.6), footN: [102, FOOT] }, hold: 0.5, move: 2.0 },
-      { pose: { ...stand, torso: 72, neck: 76, uN: 72 - 85, fN: 72 + 88, uF: 72 - 83, fF: 72 + 90, anchor: at(88, 140), footN: [102, FOOT] }, hold: 0.35, move: 1.2 },
-    ],
-  },
+  'zercher-squat': squatMove(ZERCHER, 60, 0.6, 0.85, (t) => ({ uN: t - 150, fN: t - 20, uF: t - 148, fF: t - 18 })),
+  'back-squat': squatMove(BACK_BAR, 80, 0.9, 0.8, (t) => ({ uN: t - 205, fN: t - 14, uF: t - 203, fF: t - 12 })),
+  'front-squat': squatMove(FRONT_BAR, 60, 0.45, 0.9, (t) => ({ uN: t - 85, fN: t + 88, uF: t - 83, fF: t + 90 })),
   // The bar hangs from straight arms, so it sits under the shoulders; the hips
   // find the balance, which keeps it over the middle of the feet, close to the
   // legs, from the floor to standing.
@@ -329,7 +364,7 @@ export const MOVES: Record<string, Move> = {
     ],
   },
   'pull-up': {
-    kit: still([line([46, -8], [154, -8], 5, 'ktd')]), top: 22,
+    kit: still([line([46, -8], [154, -8], 5, 'ktd')]), top: 30,
     keys: [
       { pose: { torso: 90, neck: 90, uN: 90, fN: 90, uF: 90, fF: 90, tN: -94, sN: -152, tF: -90, sF: -146, ftN: -120, ftF: -120, anchor: ['wN', 100, -5] }, hold: 0.4, move: 1.1 },
       { pose: { torso: 88, neck: 92, uN: -40, fN: 95, uF: -42, fF: 93, tN: -94, sN: -152, tF: -90, sF: -146, ftN: -120, ftF: -120, anchor: ['wN', 100, -5] }, hold: 0.35, move: 1.9 },

@@ -33,6 +33,8 @@ export interface Pose {
   armReach?: number; legReach?: number;
   /** For a kit to draw: where a thrown coin is between leaving the hand (0) and landing (1); outside that it rests on the hand. */
   flight?: number;
+  /** Lying face down: the body's front is towards the floor. */
+  prone?: boolean;
 }
 export interface Key {
   pose: Pose; hold: number; move: number;
@@ -195,6 +197,25 @@ export function lerpPose(a: Pose, b: Pose, t: number): Pose {
   for (const k of ['handN', 'handF', 'footN', 'footF'] as const) o[k] = lerpPt(a[k], b[k], t);
   o.anchor = [a.anchor[0], ...lerpPt([a.anchor[1], a.anchor[2]], [b.anchor[1], b.anchor[2]], t)!];
   return o as unknown as Pose;
+}
+
+/** How long one loop of a move takes, in seconds. */
+export const loopLength = (m: Move): number => m.keys.reduce((n, k) => n + k.hold + k.move, 0);
+
+/** The pose at any moment of a looping move (the same easing as samples()),
+ *  for drawing every frame instead of a sampled loop. */
+export function poseAt(m: Move, t: number): Pose {
+  const total = loopLength(m);
+  let s = ((t % total) + total) % total;
+  const done = (p: Pose) => (m.derive ? m.derive(p) : p);
+  for (let i = 0; i < m.keys.length; i++) {
+    const k = m.keys[i], next = m.keys[(i + 1) % m.keys.length].pose;
+    if (s < k.hold) return done(k.pose);
+    s -= k.hold;
+    if (s < k.move) return done(lerpPose(k.pose, next, EASE[k.ease ?? 'inout'](s / k.move)));
+    s -= k.move;
+  }
+  return done(m.keys[0].pose);
 }
 
 /** The loop sampled: the start and end of each hold, and eight steps through each move. */
