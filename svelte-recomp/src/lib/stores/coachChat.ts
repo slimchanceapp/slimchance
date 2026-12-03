@@ -44,10 +44,13 @@ export async function talkToCoach(
   let problem: string | undefined;
   for (let attempt = 0; attempt < 2; attempt++) {
     const { data, error } = await supabase.functions.invoke('ask', { body: { ...req, problem }, timeout: 55_000 });
-    if (error || !data?.answer) {
+    if (error) {
       const said = await (error as any)?.context?.json?.().catch(() => null);
-      return { ok: false, why: said?.error ?? data?.error ?? 'Couldn’t reach your coach. Try again in a moment.' };
+      return { ok: false, why: said?.error ?? 'Couldn’t reach your coach. Try again in a moment.' };
     }
+    // A reply with no words (3 Dec 2026: it said "Couldn't reach your coach"
+    // about an answer it had received) is asked for once more, like a refusal.
+    if (!data?.answer) { problem = 'the answer was empty: say something to them'; continue; }
     const checked = checkAnswer(data, facts);
     if (!checked.ok) { console.warn('[coach chat] refused:', checked.why); problem = checked.why; continue; }
     const { actions, dropped } = checkActions(data.actions, week);

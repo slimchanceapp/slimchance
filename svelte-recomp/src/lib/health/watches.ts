@@ -31,6 +31,10 @@ export interface WatchBrand {
   companionApp: string;
   /** Package names that app writes under. Lowercased substring matches. */
   packages: string[];
+  /** The phone app's exact ids, to find it installed and open it (build 26).
+   *  Each must also be listed in AndroidManifest.xml's <queries>, or Android 11+
+   *  hides it. */
+  apps?: string[];
   /** Brand-specific setup, in order. */
   setup: string[];
   /** An honest limitation, shown up front rather than discovered later. */
@@ -44,6 +48,7 @@ export const WATCH_BRANDS: WatchBrand[] = [
     name: 'OnePlus / OPPO Watch',
     companionApp: 'OHealth',
     packages: ['com.oneplus.health', 'com.heytap.health', 'com.oplus.health'],
+    apps: ['com.heytap.health', 'com.oplus.health', 'com.oneplus.health'],
     emoji: '⌚',
     setup: [
       'Open OHealth and make sure your watch has synced recently — it uploads on its own schedule, not instantly.',
@@ -57,7 +62,9 @@ export const WATCH_BRANDS: WatchBrand[] = [
     id: 'samsung',
     name: 'Samsung Galaxy Watch',
     companionApp: 'Samsung Health',
-    packages: ['com.samsung.android.shealth', 'com.samsung.health', 'com.samsung.android.wear'],
+    // com.sec.android.app.shealth is Samsung Health itself (added 3 Dec 2026).
+    packages: ['com.sec.android.app.shealth', 'com.samsung.android.shealth', 'com.samsung.health', 'com.samsung.android.wear'],
+    apps: ['com.sec.android.app.shealth'],
     emoji: '⌚',
     setup: [
       'Open Samsung Health on your phone (not the watch).',
@@ -72,6 +79,7 @@ export const WATCH_BRANDS: WatchBrand[] = [
     name: 'Garmin',
     companionApp: 'Garmin Connect',
     packages: ['com.garmin.android'],
+    apps: ['com.garmin.android.apps.connectmobile'],
     emoji: '⌚',
     setup: [
       'Open Garmin Connect and let it sync with your watch.',
@@ -86,6 +94,7 @@ export const WATCH_BRANDS: WatchBrand[] = [
     name: 'Fitbit / Google Pixel Watch',
     companionApp: 'Fitbit',
     packages: ['com.fitbit'],
+    apps: ['com.fitbit.FitbitMobile'],
     emoji: '⌚',
     setup: [
       'Open the Fitbit app and let it sync.',
@@ -99,7 +108,9 @@ export const WATCH_BRANDS: WatchBrand[] = [
     id: 'xiaomi',
     name: 'Xiaomi / Amazfit / Zepp',
     companionApp: 'Mi Fitness or Zepp',
-    packages: ['com.xiaomi.wearable', 'com.mi.health', 'com.huami', 'com.zepp'],
+    // com.xiaomi.hm.health is Zepp Life, once Mi Fit (added 3 Dec 2026).
+    packages: ['com.xiaomi.wearable', 'com.xiaomi.hm.health', 'com.mi.health', 'com.huami', 'com.zepp'],
+    apps: ['com.xiaomi.wearable', 'com.xiaomi.hm.health', 'com.huami.watch.hmwatchmanager'],
     emoji: '⌚',
     setup: [
       'Open Mi Fitness (or Zepp) and let the watch sync.',
@@ -113,6 +124,7 @@ export const WATCH_BRANDS: WatchBrand[] = [
     name: 'Huawei Watch',
     companionApp: 'Huawei Health',
     packages: ['com.huawei.health'],
+    apps: ['com.huawei.health'],
     emoji: '⌚',
     setup: [
       'Open Huawei Health and let the watch sync.',
@@ -127,6 +139,7 @@ export const WATCH_BRANDS: WatchBrand[] = [
     name: 'WHOOP',
     companionApp: 'WHOOP',
     packages: ['com.whoop'],
+    apps: ['com.whoop.android'],
     emoji: '⌚',
     setup: [
       'Open WHOOP and let the strap sync.',
@@ -141,6 +154,7 @@ export const WATCH_BRANDS: WatchBrand[] = [
     name: 'Polar',
     companionApp: 'Polar Flow',
     packages: ['fi.polar'],
+    apps: ['fi.polar.polarflow'],
     emoji: '⌚',
     setup: [
       'Open Polar Flow and sync your device.',
@@ -154,6 +168,7 @@ export const WATCH_BRANDS: WatchBrand[] = [
     name: 'Withings',
     companionApp: 'Withings Health Mate',
     packages: ['com.withings'],
+    apps: ['com.withings.wiscale2'],
     emoji: '⌚',
     setup: [
       'Open Health Mate and let your device sync.',
@@ -208,6 +223,18 @@ export function isBrandPackage(brand: WatchBrand, pkg: string): boolean {
  */
 export function brandForPackage(pkg: string): WatchBrand | null {
   return WATCH_BRANDS.find((b) => b.packages.length > 0 && isBrandPackage(b, pkg)) ?? null;
+}
+
+/**
+ * The watch apps among a phone's installed packages, in this list's order, so
+ * the setup can name the one in use before it has shared anything. The phone's
+ * own apps (Google Fit) are not watch apps.
+ */
+export function watchAppsFound(installed: string[]): { brand: WatchBrand; pkg: string }[] {
+  return WATCH_BRANDS.flatMap((brand) => {
+    const pkg = (brand.apps ?? []).find((a) => installed.includes(a));
+    return pkg && brand.id !== 'phone' ? [{ brand, pkg }] : [];
+  });
 }
 
 /**

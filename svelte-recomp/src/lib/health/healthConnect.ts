@@ -19,7 +19,7 @@ import { sleepNights, asleepSpans, sleepReadFrom } from './sleep';
 import { hasPlugin, isAndroidApp, isIOSApp } from '$lib/platform';
 import { type RecordType, READ_TYPES, READ_PERMISSION, WRITE_TYPES, canWrite, readTypesKey } from './permissions';
 import { pickOriginByDay, countOrigins, percentile, changedDays, sameSessions } from './dedupe';
-import { preferredSource } from './watches';
+import { WATCH_BRANDS, preferredSource, watchAppsFound, type WatchBrand } from './watches';
 import { scaleDays } from './scaleWeights';
 import { notify } from '$lib/stores/notices';
 
@@ -474,6 +474,38 @@ async function ensurePermissions(HealthConnect: any, prompt: boolean): Promise<P
  * in-app "try again" button can be a no-op forever). The UI offers this whenever
  * a signal reads "not allowed".
  */
+// The watch app on this phone (build 26, WatchAppsPlugin): wrapped in { P }
+// because a bare plugin proxy returned from an async function gets probed for .then.
+async function watchAppsPlugin(): Promise<{ P: any } | null> {
+  const { registerPlugin } = await import('@capacitor/core');
+  return { P: registerPlugin('WatchApps') };
+}
+
+/** The watch apps installed on this phone (OHealth, Samsung Health…), so the
+ *  setup can name the one in use before it has shared anything. Empty on the
+ *  web, on iPhone and on builds before 26, which then show the general steps. */
+export async function installedWatchApps(): Promise<{ brand: WatchBrand; pkg: string }[]> {
+  if (!isAndroidApp() || !hasPlugin('WatchApps')) return [];
+  try {
+    const w = await watchAppsPlugin();
+    const { packages } = await w!.P.installed({ packages: WATCH_BRANDS.flatMap((b) => b.apps ?? []) });
+    return watchAppsFound(Array.isArray(packages) ? packages : []);
+  } catch {
+    return [];
+  }
+}
+
+/** Opens a watch app found by installedWatchApps; false if it can't. */
+export async function openWatchApp(pkg: string): Promise<boolean> {
+  if (!isAndroidApp() || !hasPlugin('WatchApps')) return false;
+  try {
+    await (await watchAppsPlugin())!.P.open({ package: pkg });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function openHealthConnectSettings(): Promise<boolean> {
   const native = await getNative();
   if (!native) return false;

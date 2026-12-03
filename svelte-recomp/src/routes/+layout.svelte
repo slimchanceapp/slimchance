@@ -25,7 +25,7 @@
   import { resetSpoken, speak } from '$lib/stores/toast';
   import Modal from '$lib/components/Modal.svelte';
   import { base } from '$app/paths';
-  import { syncHealthConnect, healthConnect, openHealthConnectSettings } from '$lib/health/healthConnect';
+  import { syncHealthConnect, healthConnect, openHealthConnectSettings, installedWatchApps } from '$lib/health/healthConnect';
   import { brandForPackage } from '$lib/health/watches';
   import { pullToRefresh } from '$lib/actions/pullToRefresh';
   import { refreshAll, refreshing, refreshError, lastRefresh, startClock, stopClock, nowTick } from '$lib/stores/refresh';
@@ -75,7 +75,10 @@
     const s = await syncHealthConnect(uid, { force: true });
     if ((s.grantedPerms ?? []).length) {
       const apps = appsOf(s.sources);
-      speak('watch-on', apps ? `Connected: reading from ${apps}` : 'Connected', { tone: 'good', force: true, body: apps ? undefined : 'Nothing in yet: in your watch app, switch on sharing with Health Connect.' });
+      // Nothing in yet: name the watch app on this phone when there is just one (build 26).
+      const mine = apps ? [] : await installedWatchApps();
+      const where = mine.length === 1 ? mine[0].brand.companionApp : 'your watch app';
+      speak('watch-on', apps ? `Connected: reading from ${apps}` : 'Connected', { tone: 'good', force: true, body: apps ? undefined : `Nothing in yet: in ${where}, switch on sharing with Health Connect.` });
     } else {
       speak('watch-off', 'Android didn’t show the request', { force: true, body: 'Opening Health Connect: allow Slim Chance there.' });
       openHealthConnectSettings();

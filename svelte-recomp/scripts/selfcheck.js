@@ -2867,6 +2867,40 @@ check('the major brands all resolve', () => {
   assert.equal(brandForPackage('com.unknown.app'), null, 'unknown stays unknown, not mislabelled');
 });
 
+check('the setup finds the watch app on the phone and names it, even before it shares anything (build 26)', async () => {
+  // Pact m45, 3 Dec 2026: "Connected, nothing in yet" showed generic steps,
+  // because with sharing off nothing arrives to say which app it is. The phone
+  // can say which watch apps it has; then the steps are that app's own, with a
+  // button to open it. On the way: Samsung Health's real id
+  // (com.sec.android.app.shealth) and Zepp Life's (com.xiaomi.hm.health) were
+  // missing, so their data never counted as a watch's.
+  const { readFileSync } = await import('node:fs');
+  const { watchAppsFound } = await import('../src/lib/health/watches.ts');
+  assert.equal(brandForPackage('com.sec.android.app.shealth')?.id, 'samsung', 'Samsung Health as it really is');
+  assert.equal(brandForPackage('com.xiaomi.hm.health')?.id, 'xiaomi', 'Zepp Life');
+  const watches = WATCH_BRANDS.filter((b) => b.id !== 'phone' && b.id !== 'other');
+  for (const b of watches) {
+    assert.ok(b.apps?.length, `${b.id}: its phone app's id, to find it`);
+    for (const a of b.apps) assert.equal(brandForPackage(a)?.id, b.id, `${a} is recognised as ${b.id} when it writes`);
+  }
+  assert.deepEqual(watchAppsFound(['com.heytap.health', 'com.example.notes']).map((f) => [f.brand.id, f.pkg]), [['oneplus', 'com.heytap.health']]);
+  assert.deepEqual(watchAppsFound(['com.google.android.apps.fitness']), [], 'Google Fit is the phone, not a watch app');
+  assert.equal(watchAppsFound(['com.sec.android.app.shealth', 'com.garmin.android.apps.connectmobile']).length, 2, 'two found: the card asks which');
+  // Android 11+ shows an app only if the manifest names it.
+  const manifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
+  for (const a of watches.flatMap((b) => b.apps)) assert.ok(manifest.includes(`<package android:name="${a}" />`), `the manifest's <queries> names ${a}`);
+  const plugin = readFileSync('android/app/src/main/java/com/toxicminds/recompos/WatchAppsPlugin.java', 'utf8');
+  assert.match(plugin, /@CapacitorPlugin\(name = "WatchApps"\)/);
+  assert.match(plugin, /public void installed\(PluginCall call\)[\s\S]*getPackageInfo/);
+  assert.match(plugin, /public void open\(PluginCall call\)[\s\S]*getLaunchIntentForPackage/);
+  assert.match(readFileSync('android/app/src/main/java/com/toxicminds/recompos/MainActivity.java', 'utf8'), /registerPlugin\(WatchAppsPlugin\.class\);[\s\S]*super\.onCreate/);
+  const hc = readFileSync('src/lib/health/healthConnect.ts', 'utf8');
+  assert.match(hc, /export async function installedWatchApps\(\)[\s\S]*?if \(!isAndroidApp\(\) \|\| !hasPlugin\('WatchApps'\)\) return \[\];/, 'builds before 26 have no WatchApps: the generic steps, as before');
+  const card = readFileSync('src/lib/components/HealthAsk.svelte', 'utf8');
+  assert.match(card, /setupHelp\(chosen\?\.brand\.id \?\? 'other'\)/, 'the steps are the found app\'s');
+  assert.match(card, /openWatchApp\(chosen\.pkg\)/, 'and a button opens it');
+});
+
 check('a watch always beats the phone', () => {
   assert.equal(preferredSource([PHONE_SRC, SAMSUNG]), SAMSUNG);
   assert.equal(preferredSource([PHONE_SRC, ONEPLUS]), ONEPLUS);
@@ -4479,6 +4513,15 @@ check('a coin has heads and tails, and is tossed: it flips over and back up and 
   assert.match(readFileSync('src/routes/+page.svelte', 'utf8'), /\.hero-coins \.coin\.on\{[^}]*animation:coin-toss/, 'Today’s coins are tossed in');
   assert.match(readFileSync('src/lib/components/Readout.svelte', 'utf8'), /\.ro-coins \.coin\.on\{[^}]*animation:coin-toss/, 'and the readout’s');
   assert.match(readFileSync('ios/App/CoinsWidget/CoinsViews.swift', 'utf8'), /struct HeadsS: Shape/, 'the iPhone widget’s coins have heads too');
+  // The Android widget's coins are drawn into the installed app, so they got
+  // the S with build 26 (Pact m45, 3 Dec), the same path moved to each coin.
+  const { coinsXml } = await import('./widget-coins.mjs');
+  const w = coinsXml(3);
+  assert.equal((w.match(/a2\.6,2\.6 0 1,1 -2\.25,3\.9/g) ?? []).length, 10, 'the Android widget’s ten coins have heads');
+  assert.match(w, /M14\.25,8\.1A2\.6,2\.6 0 1,0 12,12a2\.6,2\.6 0 1,1 -2\.25,3\.9/, 'the app’s S, on the first coin');
+  assert.equal((w.match(/android:strokeColor="#9C5C08" android:strokeAlpha="0\.7"/g) ?? []).length, 3, 'lit ones engraved like the app’s');
+  assert.equal((w.match(/@color\/widget_coin_off_mark/g) ?? []).length, 7, 'unlit ones in the widget’s quiet colour');
+  assert.match(readFileSync('android/app/src/main/res/values/widget.xml', 'utf8'), /<color name="widget_coin_off_mark">#998E8BB8<\/color>/, 'the app’s unlit S colour');
 });
 
 check('the boot screen and the tab loader spin the same coin, still for anyone who asked for less motion', async () => {
@@ -6737,6 +6780,22 @@ check('talk to your coach: it proposes changes to your own week, the app checks 
   assert.match(readFileSync('../supabase/functions/ask/agent.ts', 'utf8'), /"actions"/);
   assert.match(readFileSync('static/privacy.html', 'utf8'), /When you talk to your coach/);
   assert.match(readFileSync('src/lib/components/TrainPlan.svelte', 'utf8'), /href="\/coach"/, 'reachable from the week card');
+});
+
+check('the coach answers a one-day change in words, and an empty reply is asked again, never called unreachable', async () => {
+  // 3 Dec 2026, 09:20 CET, the owner: "my badminton is cancelled tomorrow and I
+  // need a gym session in its place". Every try, the coach proposed moving a
+  // session onto Friday, a badminton day every week, which the app must refuse;
+  // asked again, it came back with no words, and the app said "Couldn't reach
+  // your coach" about a reply it had received (the server logged both 200).
+  const { readFileSync } = await import('node:fs');
+  const { chatSystem } = await import('../../supabase/functions/ask/agent.ts');
+  const sys = chatSystem('2026-12-03');
+  assert.match(sys, /A change for one day only[^\n]*is not a card/, 'one day is said in words: cards change every week');
+  assert.match(sys, /which of their own sessions to do that day/, 'naming one of their sessions for a day is the answer');
+  assert.doesNotMatch(sys, /Never a load, sets, reps, a new session/, 'the old wording read as “can’t suggest a session”');
+  const chat = readFileSync('src/lib/stores/coachChat.ts', 'utf8');
+  assert.match(chat, /if \(error\) \{[\s\S]*?Couldn’t reach your coach[\s\S]*?\}\n(?:\s*\/\/.*\n)*\s*if \(!data\?\.answer\) \{ problem = [^;]+; continue; \}/, 'unreachable only when the request failed; an empty reply is asked again');
 });
 
 check('the hero speaks of the chance, never of the body', async () => {

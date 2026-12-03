@@ -57,7 +57,7 @@ export function checkActions(raw: unknown, week: ChatWeek): { actions: CoachActi
       const to = dayIndex(a.to_day);
       if (to === null) { dropped.push(`"${String(a.to_day ?? '')}" isn't a day of the week`); continue; }
       const there = week.days.find((d) => d.dow === to);
-      if (there?.sport) { dropped.push(`${DAY_NAMES[to]} is their ${there.sport} day: never a session on it`); continue; }
+      if (there?.sport) { dropped.push(`${DAY_NAMES[to]} is their ${there.sport} day every week, so no card puts a session there; if it's off just this once, name the session in words, with no card`); continue; }
       if (week.days.some((d) => d.dow === to && d.session && same(d.session, s.name))) { dropped.push(`${s.name} is already on ${DAY_NAMES[to]}`); continue; }
       actions.push({ type: 'move_session', session: s.name, to_day: to });
     } else if (t === 'set_sport') {

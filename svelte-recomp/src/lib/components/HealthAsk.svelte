@@ -9,8 +9,8 @@
   import { user } from '$lib/stores/user';
   import { noteEvent } from '$lib/metrics/events';
   import { isAndroidApp } from '$lib/platform';
-  import { healthConnect, syncHealthConnect, openHealthConnectSettings } from '$lib/health/healthConnect';
-  import { brandForPackage, setupHelp } from '$lib/health/watches';
+  import { healthConnect, syncHealthConnect, openHealthConnectSettings, installedWatchApps, openWatchApp } from '$lib/health/healthConnect';
+  import { brandForPackage, setupHelp, type WatchBrand } from '$lib/health/watches';
   import { notesPermission } from '$lib/moments/nativeAlarms';
   import { speak } from '$lib/stores/toast';
 
@@ -22,7 +22,13 @@
   const none = $derived($healthConnect.native && $healthConnect.available && $healthConnect.grantedPerms != null && !shared);
   const show = $derived(isAndroidApp() && ((none && !later) || step !== 'ask'));
   const brands = $derived([...new Set($healthConnect.sources.map((p) => brandForPackage(p)).filter((b) => b && b.id !== 'phone').map((b) => b!.companionApp))]);
-  const help = $derived(setupHelp('other'));
+  // Nothing in yet: the watch apps on this phone (build 26), so the steps are
+  // that app's own and a button opens it. Two or more: the person says which.
+  let found = $state<{ brand: WatchBrand; pkg: string }[]>([]);
+  let picked = $state<{ brand: WatchBrand; pkg: string } | null>(null);
+  const chosen = $derived(picked ?? (found.length === 1 ? found[0] : null));
+  const help = $derived(setupHelp(chosen?.brand.id ?? 'other'));
+  $effect(() => { if (step === 'done' && shared && !brands.length) installedWatchApps().then((f) => (found = f)); });
 
   const NOTES_KEY = 'recompos.notesAskLater';
   let notesLater = $state((() => { try { return !!localStorage.getItem(NOTES_KEY); } catch { return false; } })());
@@ -106,8 +112,16 @@
       <button class="ha-close" onclick={() => (step = 'ask')}>Close</button>
     {:else}
       <div class="ha-t">Connected, nothing in yet</div>
-      <p class="ha-b">Your watch's app has to share with Health Connect too. Most ship with it off:</p>
-      <ol class="ha-steps">{#each help.steps as s}<li>{s}</li>{/each}</ol>
+      {#if found.length > 1 && !chosen}
+        <p class="ha-b">Your watch's app has to share with Health Connect too. Which one does your watch use?</p>
+        <div class="ha-row">
+          {#each found as f}<button class="ha-btn" data-tap="watch-app-pick" onclick={() => (picked = f)}>{f.brand.companionApp}</button>{/each}
+        </div>
+      {:else}
+        <p class="ha-b">{chosen ? `${chosen.brand.companionApp} has to share with Health Connect too. It usually ships with it off:` : "Your watch's app has to share with Health Connect too. Most ship with it off:"}</p>
+        <ol class="ha-steps">{#each help.steps as s}<li>{s}</li>{/each}</ol>
+        {#if chosen}<div class="ha-row ha-open"><button class="ha-btn ha-yes" data-tap="watch-app-open" onclick={() => openWatchApp(chosen.pkg)}>Open {chosen.brand.companionApp}</button></div>{/if}
+      {/if}
       <button class="ha-close" onclick={() => (step = 'ask')}>Close</button>
     {/if}
   </section>
@@ -121,6 +135,7 @@
   .ha-btn{font:inherit;font-size:0.875rem;font-weight:700;color:var(--text);background:var(--bg3);border:1px solid var(--border2);border-radius:999px;padding:8px 13px;cursor:pointer;transition:transform .15s var(--ease)}
   .ha-yes{background:var(--amber);border-color:var(--amber);color:var(--bg)}
   .ha-btn:active{transform:scale(.96)}
+  .ha-open{margin-bottom:10px}
   .ha-steps{font-size:0.875rem;line-height:1.5;color:var(--text);margin:0 0 10px;padding-left:1.2rem}
   .ha-close{background:none;border:none;font:inherit;font-size:0.8125rem;font-weight:700;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
 </style>

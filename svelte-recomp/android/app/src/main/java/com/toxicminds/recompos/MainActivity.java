@@ -13,6 +13,8 @@ public class MainActivity extends BridgeActivity {
         if (!"play".equals(BuildConfig.FLAVOR)) registerPlugin(ApkInstallerPlugin.class);
         // The morning briefing and the evening hold (MomentsPlugin → MomentReceiver).
         registerPlugin(MomentsPlugin.class);
+        // Which watch app is on this phone, for the Health Connect setup (build 26).
+        registerPlugin(WatchAppsPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

@@ -353,6 +353,7 @@ the chance is honest in the first two weeks too, on quiet and noisy scales alike
 the chance is honest: simulated people with a known truth get odds within about a coin of it
 the check-in nudge lands on that week’s target, inside the floor
 the chips carry the macros from the LATEST time you logged that food
+the coach answers a one-day change in words, and an empty reply is asked again, never called unreachable
 the coach arranges your own sessions over the week: never a new one, never too many, spaced out, easy when your body asks
 the coach brain has no reach: no tools, no one else's data, off until consent, capped, and it can only replace a message
 the coach brain is safe: nothing harmful gets through, whatever the AI was told or tricked into
@@ -403,6 +404,7 @@ the pure core stays pure: no listed module reaches storage, network, browser, da
 the same match written twice collapses to one
 the same watch workouts are not rewritten, whatever the timestamp spelling
 the score is gone from the app, and the glow reads the hero’s tone
+the setup finds the watch app on the phone and names it, even before it shares anything (build 26)
 the stall diagnosis points at the week, never at logging more
 the suite runs on one clock, so GitHub and the laptop agree
 the summary describes what was actually built

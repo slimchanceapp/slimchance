@@ -185,6 +185,23 @@
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
+
+        <!-- Watch companion apps (src/lib/health/watches.ts, apps), so the
+             Health Connect setup can name the one on this phone and open it
+             (WatchAppsPlugin, build 26). Only these are visible; nothing is sent. -->
+        <package android:name="com.heytap.health" />
+        <package android:name="com.oplus.health" />
+        <package android:name="com.oneplus.health" />
+        <package android:name="com.sec.android.app.shealth" />
+        <package android:name="com.garmin.android.apps.connectmobile" />
+        <package android:name="com.fitbit.FitbitMobile" />
+        <package android:name="com.xiaomi.wearable" />
+        <package android:name="com.xiaomi.hm.health" />
+        <package android:name="com.huami.watch.hmwatchmanager" />
+        <package android:name="com.huawei.health" />
+        <package android:name="com.whoop.android" />
+        <package android:name="fi.polar.polarflow" />
+        <package android:name="com.withings.wiscale2" />
     </queries>
 
 </manifest>
