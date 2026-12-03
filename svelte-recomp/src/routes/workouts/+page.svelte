@@ -8,6 +8,7 @@
   import ExerciseMotion from '$lib/components/ExerciseMotion.svelte';
   import CoinFlip from '$lib/components/CoinFlip.svelte';
   import { coachVideo } from '$lib/stores/coachVideo';
+  import { coachVideo as videoFor } from '$lib/training/moves';
   import { userId } from '$lib/stores/user';
   import { upsertRecord, syncStatus } from '$lib/stores/sync';
   import { liveSchedule, liveWorkoutSessions, liveWorkoutLogs, liveSessionCompletions, liveGoalReason, liveActivitySessions, liveProfile } from '$lib/stores/live';
@@ -899,9 +900,13 @@
   {/if}
 {/snippet}
 
-{#snippet coachLink(vid: string | undefined, name: string)}
-  <!-- A coach talking it through, in a window that floats over the app (CoachVideo). -->
-  {#if vid}<button class="coach-link" data-tap="coach-video" onclick={() => coachVideo.set({ vid, name })}>Watch a coach do it ▸</button>{/if}
+{#snippet coachLink(own: string | undefined, name: string)}
+  <!-- A coach talking it through, in a window that floats over the app (CoachVideo):
+       the exercise's own video, else its move's; a name we don't know yet gets a
+       search on YouTube itself rather than nothing (3 Dec 2026). -->
+  {@const vid = videoFor(name, own)}
+  {#if vid}<button class="coach-link" data-tap="coach-video" onclick={() => coachVideo.set({ vid, name })}>Watch a coach do it ▸</button>
+  {:else if name.trim()}<a class="coach-link" href="https://www.youtube.com/results?search_query={encodeURIComponent(`${name} exercise form`)}" target="_blank" rel="noopener noreferrer">Find a coach video ↗</a>{/if}
 {/snippet}
 
 

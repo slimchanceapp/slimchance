@@ -25,6 +25,14 @@ const GOBLET: Kit = (j) => {
   return { mid: [line([w[0] - 1, w[1] - 10], [w[0] - 1, w[1] + 8], 5, 'ktd'), line([w[0] - 8, w[1] - 11], [w[0] + 6, w[1] - 11], 8, 'kt'), line([w[0] - 8, w[1] + 9], [w[0] + 6, w[1] + 9], 8, 'kt')] };
 };
 const BAND: Kit = (j) => ({ front: [line(j.wF, j.wN, 3, 'kb')] });
+// A barbell's plate, end on, where the bar rests: in the elbows (Zercher), on
+// the upper back, or on the front of the shoulders.
+const plateAt = (p: Pt): El[] => [dot(p, 11, 'kt'), dot(p, 3.5, 'ktd')];
+const ZERCHER: Kit = (j) => ({ front: plateAt(j.eN) });
+const BACK_BAR: Kit = (j, p) => ({ mid: plateAt(go(j.sh, p.torso + 95, 7)) });
+const FRONT_BAR: Kit = (j, p) => ({ front: plateAt(go(j.sh, p.torso - 85, 7)) });
+const KB: Kit = (j) => ({ front: [dot([j.wN[0], j.wN[1] + 7], 6.5, 'kt'), dot([j.wN[0], j.wN[1] + 1.5], 2.5, 'ktd')] });
+const EZ: Kit = (j) => ({ front: [dot(j.wN, 5.5, 'kt'), dot(j.wN, 2, 'ktd')] });
 
 const FOOT = 176; // ankle height when standing on the floor
 const stand: Pose = { torso: 89, neck: 90, uN: -88, fN: -88, uF: -92, fF: -92, anchor: ['hip', 100, 94.6], footN: [102, FOOT], footF: [99, FOOT] };
@@ -257,6 +265,118 @@ export const MOVES: Record<string, Move> = {
       { pose: { torso: 90, neck: 90, uN: 90, fN: 90, uF: 90, fF: 90, tN: -96, sN: -158, tF: -92, sF: -150, ftN: -100, ftF: -100, armReach: 0.88, anchor: ['wN', 100, -5] }, hold: 1.0, move: 1.0 },
     ],
   },
+  // The library, first batch (3 Dec 2026, the owner swapped in a Zercher squat
+  // and got no drawing): the same physics as the rest.
+  'zercher-squat': {
+    kit: ZERCHER, derive: balanced(60),
+    keys: [
+      { pose: { ...stand, torso: 88, neck: 90, uN: 88 - 150, fN: 88 - 20, uF: 88 - 148, fF: 88 - 18, anchor: at(101, 94.6), footN: [102, FOOT] }, hold: 0.5, move: 2.0 },
+      { pose: { ...stand, torso: 64, neck: 70, uN: 64 - 150, fN: 64 - 20, uF: 64 - 148, fF: 64 - 18, anchor: at(83, 138), footN: [102, FOOT] }, hold: 0.35, move: 1.2 },
+    ],
+  },
+  'back-squat': {
+    kit: BACK_BAR, derive: balanced(80),
+    keys: [
+      { pose: { ...stand, torso: 88, neck: 90, uN: 88 - 205, fN: 88 - 14, uF: 88 - 203, fF: 88 - 12, anchor: at(101, 94.6), footN: [102, FOOT] }, hold: 0.5, move: 2.0 },
+      { pose: { ...stand, torso: 55, neck: 66, uN: 55 - 205, fN: 55 - 14, uF: 55 - 203, fF: 55 - 12, anchor: at(80, 140), footN: [102, FOOT] }, hold: 0.35, move: 1.2 },
+    ],
+  },
+  'front-squat': {
+    kit: FRONT_BAR, derive: balanced(60),
+    keys: [
+      { pose: { ...stand, torso: 88, neck: 90, uN: 88 - 85, fN: 88 + 88, uF: 88 - 83, fF: 88 + 90, anchor: at(101, 94.6), footN: [102, FOOT] }, hold: 0.5, move: 2.0 },
+      { pose: { ...stand, torso: 72, neck: 76, uN: 72 - 85, fN: 72 + 88, uF: 72 - 83, fF: 72 + 90, anchor: at(88, 140), footN: [102, FOOT] }, hold: 0.35, move: 1.2 },
+    ],
+  },
+  // The bar hangs from straight arms, so it sits under the shoulders; the hips
+  // find the balance, which keeps it over the middle of the feet, close to the
+  // legs, from the floor to standing.
+  deadlift: {
+    kit: PLATE, derive: balanced(60),
+    keys: [
+      { pose: { ...stand, torso: 40, neck: 46, uN: -90, fN: -90, uF: -90, fF: -90, anchor: at(76, 151), footN: [102, FOOT] }, hold: 0.4, move: 1.3 },
+      { pose: { ...stand, torso: 89, neck: 90, uN: -90, fN: -90, uF: -90, fF: -90, anchor: at(100, 94.6), footN: [102, FOOT] }, hold: 0.4, move: 2.0 },
+    ],
+  },
+  'good-morning': {
+    kit: BACK_BAR, derive: balanced(40),
+    keys: [
+      { pose: { ...stand, torso: 88, neck: 90, uN: 88 - 205, fN: 88 - 14, uF: 88 - 203, fF: 88 - 12, anchor: at(101, 94.6), footN: [104, FOOT] }, hold: 0.4, move: 2.0 },
+      { pose: { ...stand, torso: 18, neck: 24, uN: 18 - 205, fN: 18 - 14, uF: 18 - 203, fF: 18 - 12, anchor: at(86, 99), footN: [104, FOOT] }, hold: 0.3, move: 1.3 },
+    ],
+  },
+  // Rear foot on a bench behind; the front leg does the work.
+  'split-squat': {
+    kit: still([pad([24, 154], [70, 154]), post([46, 158], [46, FLOOR])]),
+    keys: [
+      { pose: { ...stand, torso: 86, anchor: at(98, 104), footN: [124, FOOT], footF: [62, 144], ftF: 185 }, hold: 0.4, move: 1.9 },
+      { pose: { ...stand, torso: 84, anchor: at(95, 132), footN: [124, FOOT], footF: [62, 144], ftF: 185 }, hold: 0.3, move: 1.2 },
+    ],
+  },
+  'step-up': {
+    top: 26, kit: still([line([108, 150], [168, 150], 3, 'ktd'), line([108, 150], [108, FLOOR], 3, 'ktd'), line([168, 150], [168, FLOOR], 3, 'ktd')]),
+    keys: [
+      { pose: { ...stand, torso: 84, anchor: at(100, 98), footN: [128, 142], footF: [92, FOOT] }, hold: 0.4, move: 1.3 },
+      { pose: { ...stand, torso: 88, anchor: at(124, 62), footN: [128, 142], footF: [125, 142] }, hold: 0.4, move: 1.7 },
+    ],
+  },
+  // Shoulders on a bench, the bar across the hips.
+  'hip-thrust': {
+    kit: both(still([pad([14, 146], [56, 146]), post([34, 150], [34, FLOOR])]), (j) => ({ front: plateAt([j.hip[0] + 2, j.hip[1] - 14]) })),
+    keys: [
+      { pose: { torso: 150, neck: 150, uN: -40, fN: -60, uF: -42, fF: -62, anchor: ['sh', 54, 136], footN: [146, FOOT] }, hold: 0.3, move: 1.0 },
+      { pose: { torso: 182, neck: 170, uN: -40, fN: -60, uF: -42, fF: -62, anchor: ['sh', 54, 136], footN: [146, FOOT] }, hold: 0.8, move: 1.6 },
+    ],
+  },
+  'pull-up': {
+    kit: still([line([46, -8], [154, -8], 5, 'ktd')]), top: 22,
+    keys: [
+      { pose: { torso: 90, neck: 90, uN: 90, fN: 90, uF: 90, fF: 90, tN: -94, sN: -152, tF: -90, sF: -146, ftN: -120, ftF: -120, anchor: ['wN', 100, -5] }, hold: 0.4, move: 1.1 },
+      { pose: { torso: 88, neck: 92, uN: -40, fN: 95, uF: -42, fF: 93, tN: -94, sN: -152, tF: -90, sF: -146, ftN: -120, ftF: -120, anchor: ['wN', 100, -5] }, hold: 0.35, move: 1.9 },
+    ],
+  },
+  dip: {
+    kit: still([line([74, 82], [126, 82], 5, 'ktd'), line([120, 82], [120, FLOOR], 3, 'ktd')]), top: 20,
+    keys: [
+      { pose: { torso: 86, neck: 88, uN: -90, fN: -90, uF: -90, fF: -90, tN: -112, sN: 168, tF: -108, sF: 172, ftN: -100, ftF: -100, anchor: ['wN', 100, 78] }, hold: 0.4, move: 1.9 },
+      { pose: { torso: 76, neck: 80, uN: 150, fN: -95, uF: 152, fF: -93, tN: -118, sN: 162, tF: -114, sF: 166, ftN: -100, ftF: -100, anchor: ['wN', 100, 78] }, hold: 0.3, move: 1.1 },
+    ],
+  },
+  'skull-crusher': {
+    kit: both(still([pad([30, 150], [124, 150]), post([46, 154], [46, FLOOR]), post([108, 154], [108, FLOOR])]), EZ),
+    keys: [
+      { pose: { torso: 180, neck: 180, uN: 100, fN: 96, uF: 98, fF: 94, anchor: at(104, 133), footN: [150, FOOT] }, hold: 0.4, move: 1.9 },
+      { pose: { torso: 180, neck: 180, uN: 104, fN: 172, uF: 102, fF: 170, anchor: at(104, 133), footN: [150, FOOT] }, hold: 0.3, move: 1.1 },
+    ],
+  },
+  // The hips drive the bell; the arms only hold on.
+  'kb-swing': {
+    kit: KB, derive: balanced(16),
+    keys: [
+      { pose: { ...stand, torso: 34, neck: 40, uN: -104, fN: -104, uF: -106, fF: -106, anchor: at(86, 104), footN: [104, FOOT], footF: [101, FOOT] }, hold: 0.05, move: 0.55, ease: 'out' },
+      { pose: { ...stand, torso: 90, neck: 90, uN: 2, fN: 2, uF: 0, fF: 0, anchor: at(100, 94.6), footN: [104, FOOT], footF: [101, FOOT] }, hold: 0.1, move: 0.6, ease: 'in' },
+    ],
+  },
+  crunch: {
+    keys: [
+      { pose: { torso: 180, neck: 180, handN: [44, 158], elbow: -1, anchor: at(104, 168), footN: [150, FOOT] }, hold: 0.4, move: 1.0 },
+      { pose: { torso: 152, neck: 140, handN: [56, 138], elbow: -1, anchor: at(104, 168), footN: [150, FOOT] }, hold: 0.5, move: 1.6 },
+    ],
+  },
+  'leg-curl': {
+    kit: (j) => ({ back: [pad([44, 152], [158, 152]), post([100, 156], [100, FLOOR])], front: [dot(j.aN, 5, 'kt')] }),
+    keys: [
+      { pose: { torso: 180, neck: 186, uN: 236, fN: 2, uF: 238, fF: 4, tN: 0, sN: 0, tF: 0, sF: 1, ftN: -60, ftF: -60, anchor: at(108, 140) }, hold: 0.3, move: 1.0 },
+      { pose: { torso: 180, neck: 186, uN: 236, fN: 2, uF: 238, fF: 4, tN: 0, sN: 100, tF: 0, sF: 98, ftN: 30, ftF: 30, anchor: at(108, 140) }, hold: 0.5, move: 1.8 },
+    ],
+  },
+  'front-raise': {
+    kit: DB, derive: balanced(12),
+    keys: [
+      { pose: { ...stand, uN: -88, fN: -88, uF: -90, fF: -90 }, hold: 0.3, move: 1.1 },
+      { pose: { ...stand, uN: 0, fN: 0, uF: -2, fF: -2 }, hold: 0.4, move: 1.8 },
+    ],
+  },
 };
 
 // Names, in the order they are tried. The first part of a name decides
@@ -264,30 +384,76 @@ export const MOVES: Record<string, Move> = {
 // shows no figure rather than a wrong one.
 const NAMES: [RegExp, string][] = [
   [/goblet/, 'goblet-squat'], [/leg press/, 'leg-press'], [/leg extension/, 'leg-extension'],
-  [/lunge|split squat/, 'lunge'], [/squat/, 'squat'], [/calf/, 'calf-raise'],
-  [/deadlift|\brdl\b|good morning/, 'rdl'], [/bridge|hip thrust/, 'bridge'],
+  [/zercher/, 'zercher-squat'], [/front squat/, 'front-squat'], [/back squat|barbell squat|high.bar|low.bar/, 'back-squat'],
+  [/bulgarian|split squat/, 'split-squat'], [/lunge/, 'lunge'], [/step.?up/, 'step-up'], [/squat/, 'squat'], [/calf/, 'calf-raise'],
+  [/romanian|\brdl\b|stiff.leg/, 'rdl'], [/good morning/, 'good-morning'], [/deadlift/, 'deadlift'],
+  [/hip thrust/, 'hip-thrust'], [/bridge/, 'bridge'], [/swing/, 'kb-swing'],
   [/incline.*press/, 'incline-press'], [/bench|chest press/, 'bench-press'],
   [/(dumbbell|db).*(shoulder|overhead) press|(shoulder|overhead) press.*(dumbbell|db)/, 'db-press'],
   [/overhead press|shoulder press|military/, 'overhead-press'],
-  [/pulldown|pull-?up|chin-?up/, 'pulldown'], [/seated.*row|cable row$/, 'seated-row'], [/row/, 'bent-row'],
-  [/pushdown|tricep/, 'pushdown'], [/leg curl/, ''], [/curl/, 'curl'],
-  [/fly|flye/, 'fly'], [/lateral raise/, 'lateral-raise'], [/pull-?apart/, 'pull-apart'],
+  [/pulldown/, 'pulldown'], [/pull-?up|chin-?up/, 'pull-up'], [/\bdips?\b/, 'dip'], [/seated.*row|cable row$/, 'seated-row'], [/row/, 'bent-row'],
+  [/skull ?crusher|lying tricep/, 'skull-crusher'], [/pushdown|tricep/, 'pushdown'], [/leg curl|hamstring curl/, 'leg-curl'], [/curl/, 'curl'],
+  [/fly|flye/, 'fly'], [/lateral raise/, 'lateral-raise'], [/front raise/, 'front-raise'], [/pull-?apart/, 'pull-apart'],
   [/arm circle|dislocate/, 'arm-circles'], [/plank/, 'plank'], [/scap/, 'scap-push-up'], [/push-?up|press-?up/, 'push-up'],
-  [/dead bug/, 'dead-bug'], [/bicycle/, 'bicycle'], [/twist/, 'russian-twist'],
+  [/dead bug/, 'dead-bug'], [/bicycle/, 'bicycle'], [/crunch|sit.?up/, 'crunch'], [/twist/, 'russian-twist'],
   // 90/90 hip transfers stay without a figure: the position only reads from
   // above, and from the side or the front it drew as a tangle of legs.
   [/90\/90/, ''], [/greatest stretch/, 'greatest-stretch'], [/child/, 'childs-pose'], [/hang/, 'dead-hang'],
 ];
+
+
+// A coach's video for each move, so an exercise drawn with a move has one even
+// when the exercise itself carries none (a swapped-in name, 3 Dec 2026). The
+// ids are the ones npm run check:videos already checks, wherever they appear.
+export const MOVE_VIDEOS: Array<{ move: string; vid: string }> = [
+  { move: 'goblet-squat', vid: 'lRYBbchqxtI' },
+  { move: 'incline-press', vid: '8fXfwG4ftaQ' },
+  { move: 'pulldown', vid: 'SALxEARiMkw' },
+  { move: 'db-press', vid: '0JfYxMRsUCQ' },
+  { move: 'plank', vid: 'mwlp75MS6Rg' },
+  { move: 'seated-row', vid: 'xQNrFHEMhI4' },
+  { move: 'curl', vid: 'ykJmrZ5v0Oo' },
+  { move: 'pushdown', vid: 'kiuVA0gs3EI' },
+  { move: 'leg-press', vid: 'p5dCqF7wWUw' },
+  { move: 'rdl', vid: '5rIqP63yWFg' },
+  { move: 'lunge', vid: 'DlhojghkaQ0' },
+  { move: 'dead-bug', vid: 'GbSC02oU3To' },
+  { move: 'bicycle', vid: 'HWX93vAoLvw' },
+  { move: 'russian-twist', vid: 'wkD8rjkodUI' },
+  { move: 'greatest-stretch', vid: '-CiWQ2IvY34' },
+  { move: 'bridge', vid: 'bf7MS2rtfIg' },
+  { move: 'leg-extension', vid: 'w72YiHz15CA' },
+  { move: 'dead-hang', vid: 'fq9gDvNZQ2c' },
+  { move: 'childs-pose', vid: 'hvEzdYzEjNw' },
+  { move: 'pull-apart', vid: 'osRimvxXlKQ' },
+  { move: 'arm-circles', vid: 'gXE-gVzYD9w' },
+  { move: 'scap-push-up', vid: 'NKekqeudgWs' },
+  { move: 'bench-press', vid: 'hWbUlkb5Ms4' },
+  { move: 'overhead-press', vid: '4LBVP2Oe7fg' },
+  { move: 'bent-row', vid: 'Nqh7q3zDCoQ' },
+];
+
+/** The video to show for an exercise: its own, else its move's, else none. */
+export function coachVideo(name: string, vid?: string | null): string | null {
+  if (vid) return vid;
+  const id = moveIdFor(name);
+  return MOVE_VIDEOS.find((v) => v.move === id)?.vid ?? null;
+}
 
 function find(s: string): string | null {
   for (const [re, id] of NAMES) if (re.test(s)) return id || null;
   return null;
 }
 
-/** The move for an exercise name, or null when there isn't a right one. */
-export function moveFor(name: string): Move | null {
+/** Which move an exercise name is, or null when there isn't a right one. */
+export function moveIdFor(name: string): string | null {
   const s = name.toLowerCase().replace(/’/g, "'");
   const first = s.replace(/\(.*?\)/g, '').split('+')[0];
-  const id = find(first) ?? find(s);
+  return find(first) ?? find(s);
+}
+
+/** The move for an exercise name, or null when there isn't a right one. */
+export function moveFor(name: string): Move | null {
+  const id = moveIdFor(name);
   return id ? MOVES[id] : null;
 }

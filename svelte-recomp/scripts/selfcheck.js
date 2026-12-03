@@ -1690,7 +1690,7 @@ check('an unlogged workout still counts, and sport always counts', () => {
 check('every video id is a well-formed YouTube id', async () => {
   const { readFileSync } = await import('node:fs');
   const bad = [];
-  for (const f of ['src/lib/training/data/workouts.ts', 'src/lib/training/data/workoutPlanDefaults.ts']) {
+  for (const f of ['src/lib/training/data/workouts.ts', 'src/lib/training/data/workoutPlanDefaults.ts', 'src/lib/training/moves.ts']) {
     const src = readFileSync(f, 'utf8');
     for (const m of src.matchAll(/["']?\b(?:vid|v)["']?\s*:\s*['"]([^'"]*)['"]/g)) {
       if (!/^[A-Za-z0-9_-]{11}$/.test(m[1])) bad.push(`${f}  "${m[1]}"`);
@@ -1715,7 +1715,16 @@ check('every exercise the app suggests has the figure doing it, and an unknown n
   const missing = [...new Set(names)].filter((n) => !moveFor(n) && !/90\/90/.test(n));
   assert.deepEqual(missing, [], 'draw these (src/lib/training/moves.ts)');
   assert.equal(moveFor('Underwater basket weaving'), null, 'a name nobody knows shows nothing, not a wrong move');
-  assert.equal(moveFor('Lying Leg Curl'), null, 'a leg curl is not a biceps curl');
+  assert.equal(moveFor('Lying Leg Curl'), MOVES['leg-curl'], 'a leg curl is its own move, not a biceps curl');
+  assert.equal(moveFor('Zercher Squat'), MOVES['zercher-squat'], 'the owner’s swap, 3 Dec');
+  // Every move the app suggests has a coach's video, and a swapped-in name gets
+  // its move's; a name we don't know yet gets a YouTube search, never nothing.
+  const { readFileSync } = await import('node:fs');
+  const { coachVideo, MOVE_VIDEOS } = await import('../src/lib/training/moves.ts');
+  assert.equal(coachVideo('Goblet Squat', 'abcdefghijk'), 'abcdefghijk', 'an exercise’s own video first');
+  assert.equal(coachVideo('Barbell Romanian Deadlift'), MOVE_VIDEOS.find((v) => v.move === 'rdl').vid, 'else its move’s');
+  assert.equal(coachVideo('Underwater basket weaving'), null);
+  assert.match(readFileSync('src/routes/workouts/+page.svelte', 'utf8'), /href="https:\/\/www\.youtube\.com\/results\?search_query=\{encodeURIComponent\(`\$\{name\} exercise form`\)\}" target="_blank" rel="noopener noreferrer">Find a coach video/);
   assert.equal(moveFor('Lat Pulldown + Lateral Raise (superset)'), MOVES.pulldown, 'the first part of a superset decides');
   assert.equal(moveFor('Leg Extension (superset w/ Calf Raise)'), MOVES['leg-extension']);
   assert.equal(moveFor('Barbell/Cable Row (superset w/ Curl + Pushdown)'), MOVES['bent-row']);
