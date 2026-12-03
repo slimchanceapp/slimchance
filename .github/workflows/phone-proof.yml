@@ -210,6 +210,9 @@ jobs:
             # the shell only (Chrome passes, even drawing on the GPU; build 21's
             # APK too). Run last because it takes the emulator down; reported,
             # not gating, until it heals (memory: android-proof-stall).
+            # The runner's side while it runs: memory each second, and the
+            # emulator's own size, so a host that kills it shows why.
+            (while true; do echo "$(date +%T) $(free -m | awk 'NR==2{print "used="$3"MB free="$4"MB avail="$7"MB"}') qemu_rss=$(ps -C qemu-system-x86_64 -o rss= | awk '{s+=$1} END{print int(s/1024)"MB"}')"; sleep 1; done) > proof/host-memory.txt 2>&1 &
             timeout 300 maestro test e2e/first-run.yaml || echo "::warning::The Android shell's first run still stalls after Start now (known since 12 Nov)."
           fi
           timeout 30 adb exec-out screencap -p > proof/android-screen.png || true
@@ -236,6 +239,15 @@ jobs:
           ram-size: 4096M
           cores: 4
           script: sh android-proof.sh
+
+      - name: What the runner saw (kernel messages, the emulator's crash reports)
+        if: always()
+        run: |
+          mkdir -p svelte-recomp/proof
+          sudo dmesg -T > svelte-recomp/proof/host-dmesg.txt 2>&1 || true
+          grep -i -E "segfault|oom|killed process|out of memory|qemu|trap|general protection" svelte-recomp/proof/host-dmesg.txt | tail -30 || true
+          ls -la /tmp/android-runner/ 2>/dev/null || true
+          cp -r /tmp/android-runner svelte-recomp/proof/emulator-crash 2>/dev/null || true
 
       - name: Keep the proof
         if: always()
