@@ -199,6 +199,17 @@ export const MOVES: Record<string, Move> = {
       { pose: { ...all4, tN: -174, sN: 96, ftN: 6 }, hold: 0.4, move: 1.2 },
     ],
   },
+  // A rope on a cable at face height, pulled to the face, elbows high and out to
+  // the sides (so from the side the upper arm looks short, the elbow just above
+  // the shoulder).
+  'face-pull': {
+    kit: (j) => ({ back: [cable(j.wN, [196, 46]), line([194, 40], [194, 52], 4, 'ktd')], front: [line([j.wN[0], j.wN[1] - 4], [j.wN[0] + 1, j.wN[1] + 5], 3, 'kb')] }),
+    derive: balanced(),
+    keys: [
+      { pose: { ...stand, torso: 88, neck: 90, handN: [153, 47], elbow: 1, footN: [104, FOOT] }, hold: 0.3, move: 0.9 },
+      { pose: { ...stand, torso: 88, neck: 92, handN: [117, 40], elbow: 1, armReach: 0.6, footN: [104, FOOT] }, hold: 0.5, move: 1.4 },
+    ],
+  },
   // Face down, arms reaching forward in a slight Y (so from the side they look a
   // little shorter); chest, arms and legs lift together and hold.
   superman: {
@@ -498,7 +509,7 @@ export const MOVES: Record<string, Move> = {
 // shows no figure rather than a wrong one.
 const NAMES: [RegExp, string][] = [
   [/goblet/, 'goblet-squat'], [/leg press/, 'leg-press'], [/leg extension/, 'leg-extension'],
-  [/jumping jack|star jump/, 'jumping-jack'], [/wall sit/, 'wall-sit'], [/bird.?dog/, 'bird-dog'], [/glute kick ?back|donkey kick/, 'glute-kickback'], [/mountain climber/, 'mountain-climber'], [/superman/, 'superman'], [/zercher/, 'zercher-squat'], [/front squat/, 'front-squat'], [/back squat|barbell squat|high.bar|low.bar/, 'back-squat'],
+  [/jumping jack|star jump/, 'jumping-jack'], [/wall sit/, 'wall-sit'], [/bird.?dog/, 'bird-dog'], [/glute kick ?back|donkey kick/, 'glute-kickback'], [/mountain climber/, 'mountain-climber'], [/superman/, 'superman'], [/face ?pull/, 'face-pull'], [/zercher/, 'zercher-squat'], [/front squat/, 'front-squat'], [/back squat|barbell squat|high.bar|low.bar/, 'back-squat'],
   [/bulgarian|split squat/, 'split-squat'], [/lunge/, 'lunge'], [/step.?up/, 'step-up'], [/squat/, 'squat'], [/calf/, 'calf-raise'],
   [/romanian|\brdl\b|stiff.leg/, 'rdl'], [/good morning/, 'good-morning'], [/deadlift/, 'deadlift'],
   [/hip thrust/, 'hip-thrust'], [/bridge/, 'bridge'], [/swing/, 'kb-swing'],
@@ -573,6 +584,7 @@ export const MOVE_VIDEOS: Array<{ move: string; vid: string }> = [
   { move: 'glute-kickback', vid: 'SJ1Xuz9D-ZQ' },
   { move: 'mountain-climber', vid: 'hq_0YlyfqGM' },
   { move: 'superman', vid: 'hhq86gJvrvo' },
+  { move: 'face-pull', vid: '0Po47vvj9g4' },
 ];
 
 /** The video to show for an exercise: its own, else its move's, else none. */
