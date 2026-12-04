@@ -4729,7 +4729,13 @@ check('the opening screen, a slow tab and pull-to-refresh show the person flippi
   for (const [name, still] of Object.entries(FILES)) {
     assert.equal(readFileSync(`static/figures/${name}`, 'utf8'), figureFile(still), `static/figures/${name} is what scripts/figure-files.mjs writes`);
   }
-  assert.match(figureFile(false), /<animate /); assert.doesNotMatch(figureFile(true), /<animate /, 'still means still');
+  // 4 Dec, the owner: "one image and then another": the files are now drawn by
+  // the animation's own renderer, the first frame of the flip, so the animation
+  // takes over from the picture without a visible change.
+  assert.ok(/class="f-skin"/.test(figureFile(false)) && /<linearGradient/.test(figureFile(false)), 'drawn by the renderer: shaped, shaded');
+  assert.doesNotMatch(figureFile(false), /<animate /, 'a frame, not a second animation');
+  assert.notEqual(figureFile(false), figureFile(true), 'the still is the caught coin, not the first frame');
+  assert.match(readFileSync('scripts/figure-files.mjs', 'utf8'), /: poseAt\(move, 0\);/, 'the file is the flip at 0 seconds');
   assert.match(figureFile(false), /@media \(prefers-color-scheme:light\)/, 'both themes inside the file');
   const still = /<source media="\(prefers-reduced-motion: reduce\)" srcset="\/figures\/coin-flip-still\.svg"\s*\/?>\s*<img src="\/figures\/coin-flip\.svg"/;
   const html = readFileSync('src/app.html', 'utf8');
@@ -4742,14 +4748,19 @@ check('the opening screen, a slow tab and pull-to-refresh show the person flippi
   // screen stays as it was), its throw on the clock the drawing file started.
   // (Only figureCanvas is imported lazily: a lazy import of figure.ts itself
   // would bring all of it, the SVG writer only scripts use included: +4.5 KB.)
-  assert.match(cf, /import\('#lib\/figureCanvas\.ts'\)\.then\(\(fc\) =>/);
+  assert.match(cf, /loading \?\?= import\('#lib\/figureCanvas\.ts'\)/, 'loaded once, lazily, for every flip');
   assert.doesNotMatch(cf, /import\(\s*'#lib\/figure\.ts'\s*\)|^\s*import [^(]*from '#lib\/figure(Canvas)?\.ts'/m, 'no static import, and figure.ts never lazily whole');
-  assert.match(cf, /fc\.flipCoin\(canvas, t0\)/, 'the throw keeps its time');
-  assert.match(cf, /if \(matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches\) return;/, 'less motion keeps the still drawing');
+  assert.match(cf, /else flip\.play\(wound \? f\.COIN_THROW_AT : 0\);/, 'from the first frame, or from the wind-up into the throw');
+  assert.match(cf, /flip\.hold\(Math\.max\(0, Math\.min\(1, windup\)\) \* f\.COIN_THROW_AT\)/, 'winding up as far as the finger pulled');
+  assert.match(cf, /onMount\(\(\) => \{\s*if \(still\) return;/, 'less motion keeps the still drawing');
+  const fc = readFileSync('src/lib/figureCanvas.ts', 'utf8');
+  assert.match(fc, /export function animateBoot\(\)[\s\S]*?pic\.replaceWith\(c\);\s*coinFlip\(c\)\.play\(0\);/, 'the opening screen\'s person starts moving from the frame it shows');
   const layout = readFileSync('src/routes/+layout.svelte', 'utf8');
-  assert.match(layout, /<div class="nav-wait"[^>]*><div class="nav-coin"><CoinFlip height=\{120\} \/><\/div><\/div>/, 'a tab that takes a moment');
+  assert.match(layout, /<div class="nav-wait"[^>]*out:fade=\{\{ duration: 200 \}\}><div class="nav-coin"><CoinFlip height=\{120\} \/><\/div><\/div>/, 'a tab that takes a moment, fading out when it arrives');
   assert.match(layout, /\.nav-wait\{[^}]*animation:nav-in \.2s ease \.3s forwards/, 'only after 300 ms: a quick tab never shows it');
-  assert.match(layout, /\{#if flipping\}<CoinFlip height=\{92\} \/>/, 'pull-to-refresh');
+  assert.match(layout, /\{#if flipping \|\| pull > 0\}<span class="ptr-fig" out:fade=\{\{ duration: 250 \}\}><CoinFlip height=\{flipping \? 92 : [^}]+\} windup=\{flipping \? undefined : pullPct\} \/><\/span>\{\/if\}/, 'pull-to-refresh: one person winding up, throwing, fading away');
+  assert.doesNotMatch(layout, /ptr-spin|↻/, 'no arrow first and a person after');
+  assert.match(layout, /loadFigure\(\)\.then\(\(f\) => f\.animateBoot\(\)\)/, 'the drawing code comes early and takes over the opening screen');
   // A refresh done in 80 ms flashed it for a blink: it stays one whole throw,
   // with the new data already showing underneath.
   assert.match(layout, /const ONE_THROW_MS = 1700;[\s\S]*?if \(\$refreshing\) \{ flipping = true; flipUntil = Date\.now\(\) \+ ONE_THROW_MS; return; \}/);

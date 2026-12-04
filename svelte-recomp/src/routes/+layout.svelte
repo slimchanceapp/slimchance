@@ -3,7 +3,8 @@
   import BottomNav, { TABS } from '#lib/components/BottomNav.svelte';
   import { swipeTabs } from '#lib/actions/swipeTabs.ts';
   import { coachVideo } from '#lib/stores/coachVideo.ts';
-  import CoinFlip from '#lib/components/CoinFlip.svelte';
+  import CoinFlip, { loadFigure } from '#lib/components/CoinFlip.svelte';
+  import { fade } from 'svelte/transition';
   import { navigating, page } from '$app/state';
   import type { Component } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
@@ -187,6 +188,9 @@
   // blink (3 Dec 2026). The pull area stays open for one whole throw; the new
   // data is already on screen underneath, so nobody waits for it.
   const ONE_THROW_MS = 1700;
+  // The drawing code, early: the opening screen's person starts flipping from the
+  // frame it already shows, and every later flip has it at hand (no file first).
+  loadFigure().then((f) => f.animateBoot()).catch(() => {});
   let flipping = $state(false);
   let flipUntil = 0;
   $effect(() => {
@@ -828,9 +832,12 @@
   </Modal>
 
   <!-- Refreshing: the person flipping the coin, in room enough to see it (Pact m51). -->
-  <div id="ptr" style="height:{flipping ? Math.max(pull, 104) : pull}px" class:active={flipping}>
+  <div id="ptr" style="height:{flipping ? Math.max(pull, 104) : pull}px" class:active={flipping} class:dragging={pull > 0 && !flipping}>
     <div class="ptr-inner" style="opacity:{flipping ? 1 : Math.min(1, pull / 24)}">
-      {#if flipping}<CoinFlip height={92} />{:else}<span class="ptr-spin" style="transform:rotate({pullPct * 270}deg)">↻</span>{/if}
+      <!-- One person throughout (4 Dec, the owner: "one image and then another"): as the
+           finger pulls they wind up for the flick, on release the coin goes up, and
+           when the refresh is done they fade away. -->
+      {#if flipping || pull > 0}<span class="ptr-fig" out:fade={{ duration: 250 }}><CoinFlip height={flipping ? 92 : Math.max(24, Math.min(92, pull * 1.25))} windup={flipping ? undefined : pullPct} /></span>{/if}
       <span class="ptr-text">{refreshLabel()}</span>
     </div>
   </div>
@@ -914,7 +921,7 @@
 
 <!-- A tab that takes a moment: the coin spins, after 300 ms, so a quick one never flashes it. -->
 {#if navigating.to}
-  <div class="nav-wait" role="status" aria-label="Loading"><div class="nav-coin"><CoinFlip height={120} /></div></div>
+  <div class="nav-wait" role="status" aria-label="Loading" out:fade={{ duration: 200 }}><div class="nav-coin"><CoinFlip height={120} /></div></div>
 {/if}
 
 <style>
@@ -962,7 +969,8 @@ main#pages{flex:1}
   #ptr{flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--bg2);transition:height .25s var(--ease)}
   #ptr.active{transition:none}
   .ptr-inner{display:flex;align-items:center;gap:8px;font-size:0.7188rem;font-weight:700;color:var(--amber);white-space:nowrap}
-  .ptr-spin{display:inline-block;font-size:0.9375rem;line-height:1}
+  .ptr-inner{transition:opacity .25s var(--ease)}
+  #ptr.dragging .ptr-inner{transition:none}
   .ptr-text{letter-spacing:.2px}
   #app{display:flex;flex-direction:column;height:100vh;height:calc(100dvh + var(--ios-gap,0px))}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}

@@ -316,3 +316,6 @@ export const COIN_FLIP: Move = {
     { pose: { ...ready, flight: 1 }, hold: 0, move: 0 },
   ],
 };
+/** Seconds into the coin flip where the throw begins (the dip before the
+ *  flick): pull-to-refresh winds up to here as the finger pulls, and lets go from here. */
+export const COIN_THROW_AT = COIN_FLIP.keys.slice(0, 2).reduce((t, k) => t + k.hold + k.move, 0);
