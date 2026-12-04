@@ -6,8 +6,8 @@
 // let the feet reach the floor, so the feet stay planted while the body moves.
 // `npm run figures` draws every move to one sheet for checking by eye; the
 // self-checks hold each one inside its frame and resting on the floor.
-import { FLOOR, L, balance, dot, go, line, mid, type El, type Key, type Kit, type Move, type Pose, type Pt } from '../figure.ts';
-import { COL as C, HINGE, LUNGE, SQUAT, TRACK_FPS, type Track } from './tracks.ts';
+import { FLOOR, L, balance, dot, go, joints, line, mid, type El, type Key, type Kit, type Move, type Pose, type Pt } from '../figure.ts';
+import { COL as C, FCOL as F, HINGE, JACKS, LUNGE, SQUAT, TRACK_FPS, type Track } from './tracks.ts';
 
 const pad = (a: Pt, b: Pt) => line(a, b, 9, 'ktd');
 const post = (a: Pt, b: Pt) => line(a, b, 4, 'ktd');
@@ -142,6 +142,18 @@ const hinged = hingedAt(DL_DEPTH);
 // each lift's own bottom), the head in line with the back, the knees soft (the
 // hips drop a little as the torso folds), and the hips slide back until the
 // load balances.
+// Jumping jacks as recorded (subject 13), seen from the front: the arms sweep
+// up to meet overhead as the feet jump apart, and back. The feet land on the
+// floor when the recorded feet did and leave it by the recorded hop; a knee
+// bent towards us on landing shows as a shorter leg, as it would.
+const jacked = (r: number[]): Pose => {
+  const p: Pose = {
+    front: true, torso: r[F.torso], neck: r[F.neck], uN: r[F.uN], fN: r[F.fN], uF: r[F.uF], fF: r[F.fF],
+    tN: r[F.tN], sN: r[F.sN], tF: r[F.tF], sF: r[F.sF], armReach: r[F.armReach], legReach: r[F.legReach], anchor: ['hip', 100, 0],
+  };
+  const j = joints(p);
+  return { ...p, anchor: ['hip', 100, FOOT - r[F.air] * LEG - Math.max(j.aN[1], j.aF[1])] };
+};
 const T_LOW = Math.min(...HINGE.map((r) => r[C.torso]));
 const hingeTimed = (bottom: number, drop: number, arms: (torso: number) => Partial<Pose>, footX: number) => (r: number[]): Pose => {
   const torso = 90 - ((90 - r[C.torso]) * (90 - bottom)) / (90 - T_LOW);
@@ -152,6 +164,7 @@ const hingeTimed = (bottom: number, drop: number, arms: (torso: number) => Parti
 };
 
 export const MOVES: Record<string, Move> = {
+  'jumping-jack': { top: 30, still: JACKS.reduce((b, r, i) => (r[F.uN] > JACKS[b][F.uN] ? i : b), 0), keys: played(JACKS, jacked, 0.3) },
   'goblet-squat': squatMove(GOBLET, 16, 0.75, 0.95, goblet),
   squat: squatMove(undefined, 0, 1, 1),
   // Dumbbells hang straight down from the shoulders; the hips go back as far as
@@ -200,7 +213,7 @@ export const MOVES: Record<string, Move> = {
     kit: both(still([pad([62, 152], [98, 152]), pad([62, 150], [24, 108]), post([80, 156], [80, FLOOR])]), DB),
     // The dumbbells go straight up from the upper chest to over the shoulders.
     keys: [
-      { pose: { torso: 135, neck: 130, handN: [55, 106], elbowSide: 'down', anchor: at(78, 140), footN: [136, FOOT] }, hold: 0.3, move: 1.1 },
+      { pose: { torso: 135, neck: 130, handN: [55, 106], elbowSide: 'down', anchor: at(78, 140), footN: [136, FOOT] }, hold: 0.3, move: 1.1, ease: 'press' },
       { pose: { torso: 135, neck: 130, handN: [45, 55], elbowSide: 'down', anchor: at(78, 140), footN: [136, FOOT] }, hold: 0.4, move: 1.9 },
     ],
   },
@@ -209,7 +222,7 @@ export const MOVES: Record<string, Move> = {
     // The bar's path: from the lower chest, up and a little back to over the
     // shoulders, in a straight line (and the same way down, slower).
     keys: [
-      { pose: { torso: 180, neck: 180, handN: [68, 117], elbowSide: 'down', anchor: at(104, 133), footN: [150, FOOT] }, hold: 0.35, move: 1.1 },
+      { pose: { torso: 180, neck: 180, handN: [68, 117], elbowSide: 'down', anchor: at(104, 133), footN: [150, FOOT] }, hold: 0.35, move: 1.1, ease: 'press' },
       { pose: { torso: 180, neck: 180, handN: [56, 82], elbowSide: 'down', anchor: at(104, 133), footN: [150, FOOT] }, hold: 0.4, move: 1.9 },
     ],
   },
@@ -218,14 +231,14 @@ export const MOVES: Record<string, Move> = {
   'overhead-press': {
     kit: PLATE, top: 22, derive: balanced(40),
     keys: [
-      { pose: { ...stand, neck: 101, handN: [BAR_X, 47], elbowSide: 'front' }, hold: 0.35, move: 1.1 },
+      { pose: { ...stand, neck: 101, handN: [BAR_X, 47], elbowSide: 'front' }, hold: 0.35, move: 1.1, ease: 'press' },
       { pose: { ...stand, neck: 91, handN: [BAR_X - 1, -4], elbowSide: 'front' }, hold: 0.4, move: 1.8 },
     ],
   },
   'db-press': {
     kit: DB, top: 18, derive: balanced(28),
     keys: [
-      { pose: { ...stand, neck: 96, handN: [BAR_X - 2, 47], elbowSide: 'front' }, hold: 0.35, move: 1.1 },
+      { pose: { ...stand, neck: 96, handN: [BAR_X - 2, 47], elbowSide: 'front' }, hold: 0.35, move: 1.1, ease: 'press' },
       { pose: { ...stand, neck: 90, handN: [BAR_X - 3, -4], elbowSide: 'front' }, hold: 0.4, move: 1.8 },
     ],
   },
@@ -433,7 +446,7 @@ export const MOVES: Record<string, Move> = {
 // shows no figure rather than a wrong one.
 const NAMES: [RegExp, string][] = [
   [/goblet/, 'goblet-squat'], [/leg press/, 'leg-press'], [/leg extension/, 'leg-extension'],
-  [/zercher/, 'zercher-squat'], [/front squat/, 'front-squat'], [/back squat|barbell squat|high.bar|low.bar/, 'back-squat'],
+  [/jumping jack|star jump/, 'jumping-jack'], [/zercher/, 'zercher-squat'], [/front squat/, 'front-squat'], [/back squat|barbell squat|high.bar|low.bar/, 'back-squat'],
   [/bulgarian|split squat/, 'split-squat'], [/lunge/, 'lunge'], [/step.?up/, 'step-up'], [/squat/, 'squat'], [/calf/, 'calf-raise'],
   [/romanian|\brdl\b|stiff.leg/, 'rdl'], [/good morning/, 'good-morning'], [/deadlift/, 'deadlift'],
   [/hip thrust/, 'hip-thrust'], [/bridge/, 'bridge'], [/swing/, 'kb-swing'],
@@ -502,6 +515,7 @@ export const MOVE_VIDEOS: Array<{ move: string; vid: string }> = [
   { move: 'fly', vid: 'ETtXO4FW1EU' },
   { move: 'lateral-raise', vid: 'XPPfnSEATJA' },
   { move: 'push-up', vid: 'zF0jbubK_jU' },
+  { move: 'jumping-jack', vid: 'nGaXj3kkmrU' },
 ];
 
 /** The video to show for an exercise: its own, else its move's, else none. */

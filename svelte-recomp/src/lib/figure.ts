@@ -38,8 +38,8 @@ export interface Pose {
 }
 export interface Key {
   pose: Pose; hold: number; move: number;
-  /** How the move runs (default eases in and out). 'linear' for a thrown coin's time, 'in' to start slow, 'out' to settle. A move of 0 is a cut. */
-  ease?: 'linear' | 'in' | 'out';
+  /** How the move runs (default eases in and out). 'linear' for a thrown coin's time, 'in' to start slow, 'out' to settle, 'press' to slow through a lift's sticking point. A move of 0 is a cut. */
+  ease?: 'linear' | 'in' | 'out' | 'press';
   /** samples through this move, overriding the move's */
   steps?: number;
 }
@@ -183,7 +183,13 @@ export function parts(p: Pose, kit?: Kit): El[] {
   ];
 }
 
-const EASE = { inout: (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t), linear: (t: number) => t, in: (t: number) => t * t, out: (t: number) => 1 - (1 - t) * (1 - t) };
+const inout = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
+// A press's sticking point (Pact m53): off the chest fast, slowest about 40% of
+// the way up, where the muscles are worst placed, then quick to lockout. Eases
+// in and out like the rest; k sets how much it slows (under 1, so it never stops).
+const STICK = { at: 0.4, k: 0.6 };
+const press = (t: number) => { const u = inout(t); return u - (STICK.k * (Math.sin(2 * Math.PI * (u - STICK.at)) + Math.sin(2 * Math.PI * STICK.at))) / (2 * Math.PI); };
+export const EASE = { inout, linear: (t: number) => t, in: (t: number) => t * t, out: (t: number) => 1 - (1 - t) * (1 - t), press };
 const lerpPt = (a: Pt | undefined, b: Pt | undefined, t: number) => (a && b ? mid(a, b, t) : a);
 export function lerpPose(a: Pose, b: Pose, t: number): Pose {
   // A number one pose leaves out takes its default (full reach, the head in
