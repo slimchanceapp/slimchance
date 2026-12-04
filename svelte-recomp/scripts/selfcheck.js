@@ -5425,7 +5425,7 @@ check('one place says which phone this is, and Android-only parts ask for Androi
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
     if (f !== join('src', 'lib', 'platform.ts')) {
-      assert.doesNotMatch(src, /isNativePlatform|getPlatform\(/, `${f} asks the platform itself; use $lib/platform`);
+      assert.doesNotMatch(src, /isNativePlatform|getPlatform\(/, `${f} asks the platform itself; use #lib/platform.ts`);
     }
     if (src.includes("import('@kiwi-health/capacitor-health-connect')")) {
       assert.match(src, /if \(!isAndroidApp\(\)( \|\| !hasPlugin\('HealthConnect'\))?\) return/, `${f} reaches Health Connect without asking for Android`);
@@ -6271,7 +6271,7 @@ check('any AI assistant can ask Slim Chance for the trend and the chance over MC
   // Nothing stored, no account, no AI on our side: the module reaches no store or network.
   const { readFileSync } = await import('node:fs');
   const src = readFileSync('src/lib/mcp.ts', 'utf8');
-  assert.doesNotMatch(src, /from '\$lib\/stores|supabase|dexie|fetch\(/i);
+  assert.doesNotMatch(src, /from '[#$]lib\/stores|supabase|dexie|fetch\(/i);
   assert.match(readFileSync('src/routes/mcp/+server.ts', 'utf8'), /export const prerender = false;/);
 });
 
@@ -6553,7 +6553,7 @@ check('the pure core stays pure: no listed module reaches storage, network, brow
   const { readFileSync, readdirSync, statSync, existsSync } = await import('node:fs');
   const { join, dirname, resolve } = await import('node:path');
   const root = resolve('src/lib');
-  const IMPURE = /^(svelte|svelte\/|\$env|\$app|@supabase|dexie|@capacitor|\$lib\/(stores|db|components)\b)/;
+  const IMPURE = /^(svelte|svelte\/|\$env|\$app|@supabase|dexie|@capacitor|[#$]lib\/(stores|db|components)\b)/;
   const GLOBALS = /\b(fetch|window|navigator|document|localStorage|sessionStorage|indexedDB|Capacitor|matchMedia|setTimeout|setInterval|Notification)\b/;
   const memo = new Map();
   const why = (f, seen = new Set()) => {
@@ -6569,7 +6569,7 @@ check('the pure core stays pure: no listed module reaches storage, network, brow
       if (reason) break;
       const spec = m[1];
       if (IMPURE.test(spec)) { reason = `${f} imports ${spec}`; break; }
-      const base = spec.startsWith('.') ? resolve(dirname(f), spec) : spec.startsWith('$lib/') ? resolve(root, spec.slice(5)) : null;
+      const base = spec.startsWith('.') ? resolve(dirname(f), spec) : spec === '#lib' ? resolve(root, 'index.ts') : /^[#$]lib\//.test(spec) ? resolve(root, spec.slice(5)) : null;
       const target = base && [base, `${base}.ts`, `${base}/index.ts`].find((c) => existsSync(c) && statSync(c).isFile());
       if (target) reason = why(target, seen);
     }
@@ -6715,7 +6715,9 @@ async function areaBorder(area, { doors, uses = [], shell = {} }) {
   const { readFileSync } = await import('node:fs');
   const { posix } = await import('node:path');
   const home = `src/lib/${area}`;
-  const target = (f, spec) => spec.startsWith('$lib/') ? `src/lib/${spec.slice(5)}`
+  // #lib since SvelteKit 3 (4 Dec, Pact m47: reading only $lib let every check
+  // here pass while seeing no imports at all); $lib kept for old branches.
+  const target = (f, spec) => spec === '#lib' ? 'src/lib/index' : /^[#$]lib\//.test(spec) ? `src/lib/${spec.slice(5)}`
     : spec.startsWith('.') ? posix.normalize(posix.join(posix.dirname(f), spec)) : null;
   const imports = (f) => [...readFileSync(f, 'utf8').matchAll(/^\s*import\s+(?:type\s+)?(?:[^'";]*?from\s+)?['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]\s*\)/gm)]
     .map((m) => target(f, m[1] ?? m[2])).filter(Boolean).map((t) => t.replace(/\.ts$/, ''));
@@ -6726,7 +6728,7 @@ async function areaBorder(area, { doors, uses = [], shell = {} }) {
     const inside = f.startsWith(`${home}/`);
     for (const t of imports(f)) {
       if (!inside) {
-        if (t === home || t.startsWith(`${home}/`)) assert.ok(open.includes(t), `${f} reaches past ${area}'s door into ${t}: import it from $lib/${area}`);
+        if (t === home || t.startsWith(`${home}/`)) assert.ok(open.includes(t), `${f} reaches past ${area}'s door into ${t}: import it from #lib/${area}`);
       } else {
         const ok = t.startsWith(`${home}/`) || KERNEL.includes(t)
           || uses.some((u) => t === `src/lib/${u}` || t === `src/lib/${u}/index`)
