@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { playMoment } from '#lib/stores/moment.ts';
   import SwipeViews from '#lib/components/SwipeViews.svelte';
   import { sportOf } from '#lib/moments/index.ts';
   import { buildGroups } from '#lib/training/index.ts';
@@ -83,6 +84,7 @@
       await logManualActivity({
         uid, exerciseType: logActType, durationMin: logActMins, date: logActDate,
       });
+      playMoment('train', `${EXERCISE_TYPES[logActType]?.label || 'Workout'} logged.`);
 
       // Publish it back to Health Connect so the user's own workout history
       // agrees with itself whichever app they open. Never allowed to fail the
@@ -122,6 +124,7 @@
         user_id: uid, date: today, type: key,
         created_at: new Date().toISOString(),
       });
+      playMoment('train', 'Session done.');
     } catch (e) { console.error('Mark complete failed:', e);
     } finally { markingComplete = false; }
   }

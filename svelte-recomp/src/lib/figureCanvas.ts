@@ -5,6 +5,7 @@
 // profile with jaw, nose, ear and hair, hands, shoes with soles, clothes over
 // skin, light from the upper left with shade on the far side of every part,
 // and a soft shadow on the floor under the body's weight.
+import { MOMENTS, type MomentKind } from './figureMoments.ts';
 import { centreOfMass, COIN_FLIP, COIN_THROW_AT, FLOOR, joints, loopLength, poseAt, viewBox, type El, type Joints, type Move, type Pose, type Pt } from './figure.ts';
 
 export type Palette = Record<'skin' | 'skin2' | 'top' | 'top2' | 'legs' | 'legs2' | 'shoe' | 'shoe2' | 'hair' | 'kit' | 'kit2' | 'band' | 'floor', string>;
@@ -250,7 +251,7 @@ export function drawPose(ctx: Ctx, move: Move, p: Pose, pal: Palette, w: number,
 // One clock for every figure on the page: about 30 frames a second, only the
 // figures on screen, nothing while the app is in the background (the browser
 // stops animation frames there), and a still pose for people who turn motion off.
-interface Live { canvas: HTMLCanvasElement; move: Move; still: boolean; seen: boolean; t0: number; drawn: boolean; at?: number }
+interface Live { canvas: HTMLCanvasElement; move: Move; still: boolean; seen: boolean; t0: number; drawn: boolean; at?: number; once?: boolean }
 const live = new Set<Live>();
 let raf = 0, last = 0;
 const FRAME_MS = 1000 / 30;
@@ -265,6 +266,7 @@ function paint(f: Live, pal: Palette, now: number) {
   const ctx = f.canvas.getContext('2d');
   if (!ctx) return;
   const m = f.move;
+  if (f.once && !f.still && (now - f.t0) / 1000 >= loopLength(m) - 0.001) { f.still = true; f.at = loopLength(m) - 0.001; } // played once: rest on the last frame
   const p = f.at !== undefined ? poseAt(m, f.at) : f.still ? (m.derive ?? ((q: Pose) => q))(m.keys[(m.still ?? 1) % m.keys.length].pose) : poseAt(m, (now - f.t0) / 1000);
   drawPose(ctx, m, p, pal, w, h, dpr);
   f.drawn = true;
@@ -300,15 +302,25 @@ export function animate(canvas: HTMLCanvasElement, move: Move, still = false, t0
  *  the moment t seconds into the flip and stays there (pull-to-refresh winding
  *  up with the finger), `play(t)` runs on from t seconds, `stop()` ends it. */
 export function coinFlip(canvas: HTMLCanvasElement) {
-  const f: Live = { canvas, move: COIN_FLIP, still: true, seen: true, t0: 0, drawn: false, at: 0 };
+  return figure(canvas, COIN_FLIP);
+}
+
+/** A move on a canvas under control: `hold(t)`, `play(from, once)` (once: rest
+ *  on the last frame instead of looping), `stop()`. */
+export function figure(canvas: HTMLCanvasElement, move: Move) {
+  const f: Live = { canvas, move, still: true, seen: true, t0: 0, drawn: false, at: 0 };
   live.add(f);
   seenBy?.observe(canvas);
   return {
     hold(t: number) { f.still = true; f.at = t; paint(f, paletteNow(), performance.now()); },
-    play(from = 0) { f.still = false; f.at = undefined; f.t0 = performance.now() - from * 1000; paint(f, paletteNow(), performance.now()); wake(); },
+    play(from = 0, once = false) { f.still = false; f.once = once; f.at = undefined; f.t0 = performance.now() - from * 1000; paint(f, paletteNow(), performance.now()); wake(); },
     stop() { live.delete(f); seenBy?.unobserve(canvas); },
+    length: loopLength(move),
   };
 }
+
+/** One of the app's moments (figureMoments.ts) on a canvas. */
+export const moment = (canvas: HTMLCanvasElement, kind: MomentKind) => figure(canvas, MOMENTS[kind]);
 
 /** The opening screen (src/app.html) shows the flip's first frame as a file
  *  until any script runs; once this module is here, the same person starts

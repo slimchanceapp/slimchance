@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { playMoment } from '#lib/stores/moment.ts';
   // The coach plans the next days of the week (2026-10-31, the owner asked for
   // it): only for people who turned the coach on, since it asks Gemini. The
   // AI picks foods and grams from the table; src/lib/mealPlan.ts works out
@@ -68,7 +69,7 @@
     const uid = $userId;
     if (!uid || eating) return;
     eating = m.time;
-    try { await saveFoods(uid, today, mealAsFoods(m, ($_logs as any[]) ?? [])); }
+    try { await saveFoods(uid, today, mealAsFoods(m, ($_logs as any[]) ?? [])); playMoment('eat', 'Meal logged.'); }
     catch (e) { console.error('Eaten failed:', e); }
     finally { eating = null; }
   }

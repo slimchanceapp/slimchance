@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { playMoment } from '#lib/stores/moment.ts';
   // TODAY answers one question: what do I do today? (the design review,
   // 2026-10-31). The weigh-in, then at most one next thing, then today's plan.
   // The scoreboard (the big number, the odds coins, the pace, the goal chips)
@@ -160,6 +161,7 @@
         });
         weightKg = null;
         confirmKg = null;
+        playMoment('weigh', 'Weighed in.');
       }
     } catch (e: any) {
       if (e instanceof NeedsConfirm) { confirmKg = weightKg; saveMsg = e.message; return; }
@@ -218,7 +220,7 @@
   async function eat(m: PlanMeal) {
     if (!uid || eating) return;
     eating = m.time;
-    try { await saveFoods(uid, today, mealAsFoods(m, ($_food as any[]) ?? [])); }
+    try { await saveFoods(uid, today, mealAsFoods(m, ($_food as any[]) ?? [])); playMoment('eat', 'Meal logged.'); }
     catch (e) { console.error('Eaten failed:', e); }
     finally { eating = null; }
   }

@@ -1763,6 +1763,63 @@ check('the figure stays in its frame, never sinks into the floor, and reaches wh
   }
 });
 
+check('the moments (a weigh-in, a meal, a session, the coach thinking) stay in their frame, off the floor, and reach where they are put', async () => {
+  // 4 Dec 2026, the owner: "Log a food - animate it. Log a workout - animate it.
+  // Log your weight - animate it." Held to the exercises' standard.
+  const { joints, samples, FLOOR } = await import('../src/lib/figure.ts');
+  const { MOMENTS } = await import('../src/lib/figureMoments.ts');
+  assert.deepEqual(Object.keys(MOMENTS).sort(), ['eat', 'think', 'train', 'weigh']);
+  for (const [id, m] of Object.entries(MOMENTS)) {
+    const [x0, x1] = m.x ?? [0, 200];
+    for (const { pose } of samples(m.keys, m.steps)) {
+      const j = joints(pose);
+      for (const [k, [x, y]] of Object.entries(j)) assert.ok(x >= x0 && x <= x1 && y >= -(m.top ?? 0) + 6 && y <= FLOOR - 2, `${id}: ${k} at ${x.toFixed(1)},${y.toFixed(1)} leaves the frame or sinks into the floor`);
+      for (const [t, jn] of [['footN', 'aN'], ['footF', 'aF'], ['handN', 'wN'], ['handF', 'wF']]) {
+        if (pose[t]) assert.ok(Math.hypot(j[jn][0] - pose[t][0], j[jn][1] - pose[t][1]) < 1.5, `${id}: ${t} is out of reach`);
+      }
+    }
+  }
+  // The scale stepped on shows no number: its display is a plain bar.
+  const src = (await import('node:fs')).readFileSync('src/lib/figureMoments.ts', 'utf8');
+  assert.doesNotMatch(src.slice(src.indexOf('const SCALE'), src.indexOf('const BOWL')), /text|digit|number/i);
+});
+
+check('a weigh-in, a meal and a session are marked by the drawn person, with kind words, never a number', async () => {
+  // 4 Dec 2026, the owner: "Log a food - animate it. Log a workout - animate it.
+  // Log your weight - animate it." Played only once a save has gone through.
+  const { readFileSync } = await import('node:fs');
+  const sites = [
+    ['src/routes/+page.svelte', /playMoment\('weigh', 'Weighed in\.'\);\s*\}\s*\} catch/, 'Today\'s weigh-in'],
+    ['src/lib/components/BodyGoals.svelte', /confirmKg = null;\s*playMoment\('weigh', 'Weighed in\.'\);/, 'the goals weigh-in'],
+    ['src/routes/recipes/+page.svelte', /await saveFoods\(uid, todayStr, foods\);\s*playMoment\('eat', foods\.length > 1 \? 'Meal logged\.' : 'Logged\.'\);/, 'the food logger'],
+    ['src/routes/recipes/+page.svelte', /source: 'recipe' \}\]\);\s*playMoment\('eat', 'Logged\.'\);/, 'a recipe portion'],
+    ['src/routes/+page.svelte', /await saveFoods\(uid, today, mealAsFoods\([^;]+\); playMoment\('eat', 'Meal logged\.'\); \}/, 'a planned meal on Today'],
+    ['src/lib/components/CoachPlan.svelte', /await saveFoods\(uid, today, mealAsFoods\([^;]+\); playMoment\('eat', 'Meal logged\.'\); \}/, 'a meal from the coach\'s plan'],
+    ['src/routes/workouts/+page.svelte', /created_at: new Date\(\)\.toISOString\(\),\s*\}\);\s*playMoment\('train', 'Session done\.'\);/, 'a session marked done'],
+    ['src/routes/workouts/+page.svelte', /durationMin: logActMins, date: logActDate,\s*\}\);\s*playMoment\('train', /, 'an activity logged'],
+  ];
+  for (const [f, re, what] of sites) assert.match(readFileSync(f, 'utf8'), re, `${what}: marked after the save`);
+  for (const f of ['src/routes/+page.svelte', 'src/lib/components/BodyGoals.svelte', 'src/routes/recipes/+page.svelte', 'src/lib/components/CoachPlan.svelte', 'src/routes/workouts/+page.svelte']) {
+    for (const [, line] of readFileSync(f, 'utf8').matchAll(/playMoment\('[a-z]+', ([^)]*)\)/g)) {
+      const words = [...line.matchAll(/(['`])([^'`]*)\1/g)].map((m) => m[2]).join(' ');
+      assert.doesNotMatch(words, /kg|lb|weight|kcal|\d/i, `${f}: kind words, never a number (${line})`);
+    }
+  }
+  assert.match(readFileSync('src/routes/+layout.svelte', 'utf8'), /<FigureMoment \/>/, 'the card lives in the layout');
+  const card = readFileSync('src/lib/components/FigureMoment.svelte', 'utf8');
+  assert.match(card, /pointer-events:none/, 'never in the way of a tap');
+  // Saves often happen inside a sheet (a session's Mark Complete): the card was
+  // first drawn under the sheet's overlay (.moverlay, 200), as the coach video was.
+  const zc = +/\.moment\{[^}]*z-index:(\d+)/.exec(card)[1], zs = +/\.moverlay\{[^}]*z-index:(\d+)/.exec(readFileSync('src/app.css', 'utf8'))[1];
+  assert.ok(zc > zs, `the card (${zc}) shows above any sheet (${zs})`);
+  const { MOMENTS } = await import('../src/lib/figureMoments.ts');
+  const { loopLength } = await import('../src/lib/figure.ts');
+  const stay = Object.fromEntries([...card.match(/STAY_MS = \{([^}]+)\}/)[1].matchAll(/(\w+): (\d+)/g)].map((m) => [m[1], +m[2]]));
+  for (const k of ['weigh', 'eat', 'train']) assert.ok(stay[k] >= loopLength(MOMENTS[k]) * 1000 + 400, `${k}: the card stays until the move has played, and a beat to read`);
+  // The coach thinking, while it writes.
+  assert.match(readFileSync('src/routes/coach/+page.svelte', 'utf8'), /\{#if busy\}<div class="cc-msg coach cc-wait"><FigureMove kind="think"/);
+});
+
 check('the figure moves by real physics: balanced over its feet, weights hanging straight, bars on straight lines, lowered slower than lifted', async () => {
   // 3 Dec 2026, the owner: "let's get real physics in" the workout drawings.
   // Measured before: the deadlift's bottom and the row's start were 7 units
@@ -4748,7 +4805,8 @@ check('the opening screen, a slow tab and pull-to-refresh show the person flippi
   // screen stays as it was), its throw on the clock the drawing file started.
   // (Only figureCanvas is imported lazily: a lazy import of figure.ts itself
   // would bring all of it, the SVG writer only scripts use included: +4.5 KB.)
-  assert.match(cf, /loading \?\?= import\('#lib\/figureCanvas\.ts'\)/, 'loaded once, lazily, for every flip');
+  assert.match(readFileSync('src/lib/figureLoad.ts', 'utf8'), /loading \?\?= import\('\.\/figureCanvas\.ts'\)/, 'loaded once, lazily, for every drawn person');
+  assert.match(cf, /import \{ figureNow, loadFigure \} from '#lib\/figureLoad\.ts';/);
   assert.doesNotMatch(cf, /import\(\s*'#lib\/figure\.ts'\s*\)|^\s*import [^(]*from '#lib\/figure(Canvas)?\.ts'/m, 'no static import, and figure.ts never lazily whole');
   assert.match(cf, /else flip\.play\(wound \? f\.COIN_THROW_AT : 0\);/, 'from the first frame, or from the wind-up into the throw');
   assert.match(cf, /flip\.hold\(Math\.max\(0, Math\.min\(1, windup\)\) \* f\.COIN_THROW_AT\)/, 'winding up as far as the finger pulled');

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FigureMove from '#lib/components/FigureMove.svelte';
   // Talk to your coach (Pact m49, his ask 19 Nov: "you should be able to talk to
   // the coach just like I am with you, no?"). A conversation with the coach,
   // which sees his Train week (each day's session or sport, his sessions and
@@ -135,7 +136,7 @@
           </div>
         {/each}
       {/each}
-      {#if busy}<div class="cc-msg coach cc-wait">Your coach is thinking…</div>{/if}
+      {#if busy}<div class="cc-msg coach cc-wait"><FigureMove kind="think" height={56} /><span>Your coach is thinking…</span></div>{/if}
     </div>
 
     {#if err}<p class="cc-err" role="alert">{err}</p>{/if}
@@ -167,7 +168,7 @@
   .cc-msg{max-width:86%;padding:10px 12px;border-radius:14px;font-size:0.9375rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
   .cc-msg.coach{align-self:flex-start;background:var(--bg2);border:1px solid var(--border);color:var(--text);border-bottom-left-radius:4px}
   .cc-msg.user{align-self:flex-end;background:var(--amber);color:var(--bg);border-bottom-right-radius:4px}
-  .cc-wait{color:var(--muted)}
+  .cc-wait{display:flex;align-items:center;gap:8px;color:var(--muted)}
   .cc-src{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;font-size:0.75rem}
   .cc-src a{color:var(--amber)}
   .cc-card{align-self:flex-start;max-width:86%;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:10px 12px;display:grid;gap:8px}

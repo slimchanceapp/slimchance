@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { playMoment } from '#lib/stores/moment.ts';
   import { userId } from '#lib/stores/user.ts';
   import CoachPlan from '#lib/components/CoachPlan.svelte';
   import { upsertRecord, syncStatus } from '#lib/stores/sync.ts';
@@ -173,6 +174,7 @@
   async function logFoods(foods: NewFood[], _what: string) {
     const before = { kcal: todayTotals.kcal, protein: todayTotals.protein };
     await saveFoods(uid, todayStr, foods);
+    playMoment('eat', foods.length > 1 ? 'Meal logged.' : 'Logged.');
     announceFood(before, {
       kcal: foods.reduce((s, f) => s + f.kcal, 0),
       protein: foods.reduce((s, f) => s + f.protein_g, 0),
@@ -356,6 +358,7 @@
     try {
       const before = { kcal: todayTotals.kcal, protein: todayTotals.protein };
       await saveFoods(uid, todayStr, [{ name: `${r.name} (1 portion)`, kcal: r.k, protein_g: r.p, carbs_g: r.c, fat_g: r.f, source: 'recipe' }]);
+      playMoment('eat', 'Logged.');
       announceFood(before, { kcal: r.k, protein: r.p });
       selected = null;
     } catch (e: any) {

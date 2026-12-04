@@ -1,15 +1,3 @@
-<script lang="ts" module>
-  // The drawing code loads after the first screen, once, for every coin flip on
-  // the page (the layout asks for it early, so it is usually here before anyone
-  // needs it, and the opening screen's person starts moving with it).
-  type Fig = typeof import('#lib/figureCanvas.ts');
-  let fig: Fig | null = null;
-  let loading: Promise<Fig> | null = null;
-  export function loadFigure(): Promise<Fig> {
-    return (loading ??= import('#lib/figureCanvas.ts').then((m) => (fig = m)));
-  }
-</script>
-
 <script lang="ts">
   // The person flipping the coin (Pact m51), the same drawn person as the
   // exercises (Pact m53). One drawing everywhere: the file shown before the
@@ -21,6 +9,8 @@
   // the same person, never a second picture. Still for anyone who asked for
   // less motion.
   import { onMount } from 'svelte';
+  import { figureNow, loadFigure } from '#lib/figureLoad.ts';
+  type Fig = typeof import('#lib/figureCanvas.ts');
   let { height = 110, windup }: { height?: number; windup?: number } = $props();
   const width = $derived(Math.round((height * 108) / 190));
   let canvas = $state<HTMLCanvasElement>();
@@ -42,7 +32,8 @@
   }
   onMount(() => {
     if (still) return;
-    if (fig) show(fig);
+    const now = figureNow();
+    if (now) show(now);
     else loadFigure().then(show).catch(() => {});
     return () => { flip?.stop(); flip = null; };
   });
@@ -50,6 +41,7 @@
   let last: number | undefined = undefined;
   $effect(() => {
     const w = windup;
+    const fig = figureNow();
     if (!fig || !flip) return;
     if (w === undefined && last === undefined) return;
     last = w;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { playMoment } from '#lib/stores/moment.ts';
   import { todayYmd } from '#lib/date.ts';
   import { userId } from '#lib/stores/user.ts';
   import { upsertRecord } from '#lib/stores/sync.ts';
@@ -47,6 +48,7 @@
       });
       weightKg = null;
       confirmKg = null;
+      playMoment('weigh', 'Weighed in.');
     } catch (e: any) {
       if (e instanceof NeedsConfirm) { confirmKg = kg; weightMsg = e.message; }
       else { console.error('Weight save failed:', e); weightMsg = 'Save failed: ' + (e?.message || String(e)).slice(0, 120); }

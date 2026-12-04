@@ -3,7 +3,9 @@
   import BottomNav, { TABS } from '#lib/components/BottomNav.svelte';
   import { swipeTabs } from '#lib/actions/swipeTabs.ts';
   import { coachVideo } from '#lib/stores/coachVideo.ts';
-  import CoinFlip, { loadFigure } from '#lib/components/CoinFlip.svelte';
+  import CoinFlip from '#lib/components/CoinFlip.svelte';
+  import FigureMoment from '#lib/components/FigureMoment.svelte';
+  import { loadFigure } from '#lib/figureLoad.ts';
   import { fade } from 'svelte/transition';
   import { navigating, page } from '$app/state';
   import type { Component } from 'svelte';
@@ -916,6 +918,7 @@
   <!-- The coach's video window loads with the first video, not the first screen. -->
   {#if $coachVideo}{#await import('#lib/components/CoachVideo.svelte') then m}<m.default />{/await}{/if}
   <NativeUpdateBanner />
+  <FigureMoment />
   {/if}
 </div>
 
