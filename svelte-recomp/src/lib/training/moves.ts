@@ -199,6 +199,14 @@ export const MOVES: Record<string, Move> = {
       { pose: { ...all4, tN: -174, sN: 96, ftN: 6 }, hold: 0.4, move: 1.2 },
     ],
   },
+  // Face down, arms reaching forward in a slight Y (so from the side they look a
+  // little shorter); chest, arms and legs lift together and hold.
+  superman: {
+    keys: [
+      { pose: { prone: true, torso: 0, neck: 0, uN: 4, fN: 4, uF: 2, fF: 2, tN: 180, sN: 180, tF: 182, sF: 182, ftN: 200, ftF: 200, armReach: 0.85, anchor: at(100, 172) }, hold: 0.5, move: 1.0 },
+      { pose: { prone: true, torso: 10, neck: 12, uN: 18, fN: 18, uF: 16, fF: 16, tN: 168, sN: 168, tF: 170, sF: 170, ftN: 190, ftF: 190, armReach: 0.85, anchor: at(100, 172) }, hold: 1.2, move: 1.2 },
+    ],
+  },
   // Knees driven to the chest in turn from a high plank, quick.
   'mountain-climber': {
     keys: [
@@ -490,7 +498,7 @@ export const MOVES: Record<string, Move> = {
 // shows no figure rather than a wrong one.
 const NAMES: [RegExp, string][] = [
   [/goblet/, 'goblet-squat'], [/leg press/, 'leg-press'], [/leg extension/, 'leg-extension'],
-  [/jumping jack|star jump/, 'jumping-jack'], [/wall sit/, 'wall-sit'], [/bird.?dog/, 'bird-dog'], [/glute kick ?back|donkey kick/, 'glute-kickback'], [/mountain climber/, 'mountain-climber'], [/zercher/, 'zercher-squat'], [/front squat/, 'front-squat'], [/back squat|barbell squat|high.bar|low.bar/, 'back-squat'],
+  [/jumping jack|star jump/, 'jumping-jack'], [/wall sit/, 'wall-sit'], [/bird.?dog/, 'bird-dog'], [/glute kick ?back|donkey kick/, 'glute-kickback'], [/mountain climber/, 'mountain-climber'], [/superman/, 'superman'], [/zercher/, 'zercher-squat'], [/front squat/, 'front-squat'], [/back squat|barbell squat|high.bar|low.bar/, 'back-squat'],
   [/bulgarian|split squat/, 'split-squat'], [/lunge/, 'lunge'], [/step.?up/, 'step-up'], [/squat/, 'squat'], [/calf/, 'calf-raise'],
   [/romanian|\brdl\b|stiff.leg/, 'rdl'], [/good morning/, 'good-morning'], [/deadlift/, 'deadlift'],
   [/hip thrust/, 'hip-thrust'], [/bridge/, 'bridge'], [/swing/, 'kb-swing'],
@@ -564,6 +572,7 @@ export const MOVE_VIDEOS: Array<{ move: string; vid: string }> = [
   { move: 'bird-dog', vid: 'ww-6lRXvI9Y' },
   { move: 'glute-kickback', vid: 'SJ1Xuz9D-ZQ' },
   { move: 'mountain-climber', vid: 'hq_0YlyfqGM' },
+  { move: 'superman', vid: 'hhq86gJvrvo' },
 ];
 
 /** The video to show for an exercise: its own, else its move's, else none. */
