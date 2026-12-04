@@ -27,7 +27,13 @@ const BOWL: Kit = (j) => {
   };
 };
 
-export const MOMENTS: Record<'weigh' | 'eat' | 'train' | 'think', Move> = {
+// A notepad in the far hand and a pen in the near one.
+const NOTEPAD: Kit = (j) => ({
+  mid: [line([j.wF[0] + 1, j.wF[1] - 8], [j.wF[0] + 4, j.wF[1] + 3], 9, 'kt')],
+  front: [line([j.wN[0] + 1, j.wN[1] - 1], [j.wN[0] + 4, j.wN[1] - 6], 1.8, 'ktd')],
+});
+
+export const MOMENTS: Record<'weigh' | 'eat' | 'train' | 'think' | 'plan', Move> = {
   // Steps onto the scale, near foot then far, settles, looks down at it, and
   // looks up again: done for today.
   weigh: {
@@ -58,6 +64,18 @@ export const MOMENTS: Record<'weigh' | 'eat' | 'train' | 'think', Move> = {
       { pose: stand(100), hold: 0.2, move: 0.7 },
       { pose: stand(100, { torso: 91, neck: 100, uN: 92, fN: 94, uF: 88, fF: 86 }), hold: 0.7, move: 0.6 },
       { pose: stand(100, { torso: 89, neck: 88, uN: -84, fN: -82, uF: -96, fF: -98 }), hold: 0.6, move: 0 },
+    ],
+  },
+  // A plan written down: a few strokes on the notepad, then a look up, settled.
+  plan: {
+    kit: NOTEPAD, x: [36, 160], still: 1,
+    keys: [
+      { pose: stand(100, { neck: 72, handN: [110, 68], handF: [113, 72], elbowSide: 'down' }), hold: 0.15, move: 0.22 },
+      { pose: stand(100, { neck: 72, handN: [113, 66], handF: [113, 72], elbowSide: 'down' }), hold: 0, move: 0.22 },
+      { pose: stand(100, { neck: 72, handN: [110, 70], handF: [113, 72], elbowSide: 'down' }), hold: 0, move: 0.22 },
+      { pose: stand(100, { neck: 73, handN: [113, 68], handF: [113, 72], elbowSide: 'down' }), hold: 0, move: 0.22 },
+      { pose: stand(100, { neck: 72, handN: [110, 71], handF: [113, 72], elbowSide: 'down' }), hold: 0.2, move: 0.5 },
+      { pose: stand(100, { neck: 92, handN: [109, 72], handF: [113, 74], elbowSide: 'down' }), hold: 0.9, move: 0 },
     ],
   },
   // Thinking it over: a hand at the chin, the other arm across, eyes up now and then.

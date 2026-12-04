@@ -8,7 +8,7 @@
   import FigureMove from './FigureMove.svelte';
 
   // How long each plays (the moves' own length, figureMoments.ts) plus a beat to read.
-  const STAY_MS = { weigh: 4100, eat: 3500, train: 3300 } as const;
+  const STAY_MS = { weigh: 4100, eat: 3500, train: 3300, plan: 3200 } as const;
   let shown = $state<NonNullable<typeof $moment>>();
   $effect(() => {
     const m = $moment;

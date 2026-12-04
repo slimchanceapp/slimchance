@@ -1768,7 +1768,7 @@ check('the moments (a weigh-in, a meal, a session, the coach thinking) stay in t
   // Log your weight - animate it." Held to the exercises' standard.
   const { joints, samples, FLOOR } = await import('../src/lib/figure.ts');
   const { MOMENTS } = await import('../src/lib/figureMoments.ts');
-  assert.deepEqual(Object.keys(MOMENTS).sort(), ['eat', 'think', 'train', 'weigh']);
+  assert.deepEqual(Object.keys(MOMENTS).sort(), ['eat', 'plan', 'think', 'train', 'weigh']);
   for (const [id, m] of Object.entries(MOMENTS)) {
     const [x0, x1] = m.x ?? [0, 200];
     for (const { pose } of samples(m.keys, m.steps)) {
@@ -1797,9 +1797,10 @@ check('a weigh-in, a meal and a session are marked by the drawn person, with kin
     ['src/lib/components/CoachPlan.svelte', /await saveFoods\(uid, today, mealAsFoods\([^;]+\); playMoment\('eat', 'Meal logged\.'\); \}/, 'a meal from the coach\'s plan'],
     ['src/routes/workouts/+page.svelte', /created_at: new Date\(\)\.toISOString\(\),\s*\}\);\s*playMoment\('train', 'Session done\.'\);/, 'a session marked done'],
     ['src/routes/workouts/+page.svelte', /durationMin: logActMins, date: logActDate,\s*\}\);\s*playMoment\('train', /, 'an activity logged'],
+    ['src/lib/components/Commitments.svelte', /await saveWhy\(whyDraft\);\s*playMoment\('plan', 'Plan saved\.'\);/, 'plans for the hard moments'],
   ];
   for (const [f, re, what] of sites) assert.match(readFileSync(f, 'utf8'), re, `${what}: marked after the save`);
-  for (const f of ['src/routes/+page.svelte', 'src/lib/components/BodyGoals.svelte', 'src/routes/recipes/+page.svelte', 'src/lib/components/CoachPlan.svelte', 'src/routes/workouts/+page.svelte']) {
+  for (const f of ['src/routes/+page.svelte', 'src/lib/components/BodyGoals.svelte', 'src/routes/recipes/+page.svelte', 'src/lib/components/CoachPlan.svelte', 'src/routes/workouts/+page.svelte', 'src/lib/components/Commitments.svelte']) {
     for (const [, line] of readFileSync(f, 'utf8').matchAll(/playMoment\('[a-z]+', ([^)]*)\)/g)) {
       const words = [...line.matchAll(/(['`])([^'`]*)\1/g)].map((m) => m[2]).join(' ');
       assert.doesNotMatch(words, /kg|lb|weight|kcal|\d/i, `${f}: kind words, never a number (${line})`);
@@ -1815,7 +1816,7 @@ check('a weigh-in, a meal and a session are marked by the drawn person, with kin
   const { MOMENTS } = await import('../src/lib/figureMoments.ts');
   const { loopLength } = await import('../src/lib/figure.ts');
   const stay = Object.fromEntries([...card.match(/STAY_MS = \{([^}]+)\}/)[1].matchAll(/(\w+): (\d+)/g)].map((m) => [m[1], +m[2]]));
-  for (const k of ['weigh', 'eat', 'train']) assert.ok(stay[k] >= loopLength(MOMENTS[k]) * 1000 + 400, `${k}: the card stays until the move has played, and a beat to read`);
+  for (const k of ['weigh', 'eat', 'train', 'plan']) assert.ok(stay[k] >= loopLength(MOMENTS[k]) * 1000 + 400, `${k}: the card stays until the move has played, and a beat to read`);
   // The coach thinking, while it writes.
   assert.match(readFileSync('src/routes/coach/+page.svelte', 'utf8'), /\{#if busy\}<div class="cc-msg coach cc-wait"><FigureMove kind="think"/);
 });

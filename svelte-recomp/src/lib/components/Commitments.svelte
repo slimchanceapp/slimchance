@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { playMoment } from '#lib/stores/moment.ts';
   // The editors for what the user commits to: the next stop below them, the
   // ceiling above them, and the plans (with the reason behind them). Mounted
   // once on Today; opened from the commitments row, the alerts or the plan
@@ -98,6 +99,7 @@
   const keepPlans = () => run(async () => {
     await savePlans(draft);
     if (whyDraft.trim() !== ((($_profile as any)?.why ?? '').trim())) await saveWhy(whyDraft);
+    playMoment('plan', 'Plan saved.');
   });
 </script>
 
