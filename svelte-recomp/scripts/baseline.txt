@@ -165,6 +165,7 @@ each goes out at the first unlock inside its window (MomentClock.java)
 each person’s first link tag is counted with the setup numbers, by tag, never by person
 entries logged together become one re-loggable meal
 equipment is inferred from the exercise name
+every CI job runs a Node the framework supports
 every brand has usable setup steps and a Health Connect mention
 every call the app makes on the Moments plugin exists in the APK
 every exercise the app suggests has the figure doing it, and an unknown name shows none

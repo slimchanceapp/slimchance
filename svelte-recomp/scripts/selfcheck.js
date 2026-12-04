@@ -1852,6 +1852,21 @@ check('the figure moves by real physics: balanced over its feet, weights hanging
   for (const id of liftThenLower) assert.ok(MOVES[id].keys[1].move > MOVES[id].keys[0].move, `${id}: lowered slower than lifted`);
 });
 
+check('every CI job runs a Node the framework supports', async () => {
+  // 4 Dec 2026 (Pact m47): the iPhone proof failed on SvelteKit 3 because CI
+  // still installed Node 20; SvelteKit 3 needs 22.17+. Read from its own
+  // engines field, so the next upgrade is held to it too.
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const need = JSON.parse(readFileSync('node_modules/@sveltejs/kit/package.json', 'utf8')).engines.node.match(/(\d+)(?:\.(\d+))?/);
+  const [nMaj, nMin] = [+need[1], +(need[2] ?? 0)];
+  for (const f of readdirSync('../.github/workflows').filter((f) => /\.ya?ml$/.test(f))) {
+    for (const [, v] of readFileSync(`../.github/workflows/${f}`, 'utf8').matchAll(/node-version:\s*['"]?(\d+)(?:\.(\d+))?/g)) {
+      const [maj, min = '99'] = v.split('.');
+      assert.ok(+maj > nMaj || (+maj === nMaj && +min >= nMin), `${f} runs Node ${v}; SvelteKit needs ${need[0]}`);
+    }
+  }
+});
+
 check('no script reads an app file that is gone', async () => {
   // 4 Dec 2026: npm run check:videos had crashed since the Back Rebuild program
   // retired (ec553d5): it still imported src/lib/data/backRebuild.ts, so no new
