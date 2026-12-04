@@ -4767,6 +4767,13 @@ check('the opening screen, a slow tab and pull-to-refresh show the person flippi
   assert.match(layout, /if \(!\$authReady\) return;\s*const boot = document\.getElementById\('boot'\)/, 'the opening screen goes once the app is ready');
   assert.match(readFileSync('src/lib/components/AuthGate.svelte', 'utf8'), /<CoinFlip height=\{150\} \/>/, 'the welcome door');
   assert.match(readFileSync('static/about/index.html', 'utf8'), still, 'the About page');
+  // 4 Dec, the owner: "let's have a script": the About page's person flips too,
+  // the app's own renderer bundled into one file that takes the picture over
+  // from the frame it shows, loaded after the page (defer), nothing if less motion.
+  const { flipScript } = await import('./figure-files.mjs');
+  assert.equal(readFileSync('static/figures/flip.js', 'utf8'), await flipScript(), 'static/figures/flip.js is what scripts/figure-files.mjs writes');
+  assert.match(readFileSync('static/about/index.html', 'utf8'), /<script src="\/figures\/flip\.js" defer><\/script>/, 'the About page loads it after the page');
+  assert.doesNotMatch(readFileSync('static/figures/flip.js', 'utf8'), /\/home\/|\/Users\//, 'no path from the machine that built it');
   assert.ok(!existsSync('src/lib/components/CoinSpin.svelte'), 'one loader, not two');
   // And the screens with nothing to show yet: the weight line before two
   // mornings, the training log before anything is logged.
