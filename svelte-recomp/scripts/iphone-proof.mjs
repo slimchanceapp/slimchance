@@ -7,7 +7,7 @@
 import { webkit, devices } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
-const SITE = 'https://slimchance.app';
+const SITE = process.env.SITE ?? 'https://slimchance.app'; // SITE=http://localhost:4317 runs it on a local build
 const out = (process.argv[2] ?? 'proof').replace(/\/$/, '');
 mkdirSync(out, { recursive: true });
 
