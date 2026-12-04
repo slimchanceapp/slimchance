@@ -6,7 +6,7 @@
 // and heights the moves are built from, measured in leg lengths so they fit our
 // figure. The recordings themselves stay out of the repo (tens of MB).
 //
-//   node scripts/mocap-tracks.mjs [folder with 13.asf, 13_29.amc, 144.asf, 144_17.amc]
+//   node scripts/mocap-tracks.mjs [folder with 13.asf, 13_29.amc, 144.asf, 144_17.amc, 26.asf, 26_10.amc]
 //
 // Each recording is a skeleton (.asf: bones, their directions and lengths) and
 // motion (.amc: every bone's rotation, 120 frames a second).
@@ -126,6 +126,8 @@ const TRACKS = {
   SQUAT: track('13', '13_29', 3790, 4140, 'l'),
   // Subject 144, trial 17: a forward lunge, stepping out with the right leg and back.
   LUNGE: track('144', '144_17', 700, 1000, 'r'),
+  // Subject 26, trial 10: bending to lift something from the floor and standing up with it.
+  HINGE: track('26', '26_10', 60, 480, 'l'),
 };
 
 const body = Object.entries(TRACKS).map(([k, rows]) => `export const ${k}: Track = [\n${rows.map((r) => `  [${r.join(', ')}],`).join('\n')}\n];`).join('\n\n');

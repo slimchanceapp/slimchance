@@ -7,7 +7,7 @@
 // `npm run figures` draws every move to one sheet for checking by eye; the
 // self-checks hold each one inside its frame and resting on the floor.
 import { FLOOR, L, balance, dot, go, line, mid, type El, type Key, type Kit, type Move, type Pose, type Pt } from '../figure.ts';
-import { COL as C, LUNGE, SQUAT, TRACK_FPS, type Track } from './tracks.ts';
+import { COL as C, HINGE, LUNGE, SQUAT, TRACK_FPS, type Track } from './tracks.ts';
 
 const pad = (a: Pt, b: Pt) => line(a, b, 9, 'ktd');
 const post = (a: Pt, b: Pt) => line(a, b, 4, 'ktd');
@@ -115,6 +115,28 @@ const lungeRaw = (r: number[], i: number, dx = 0): Pose => {
 const LUNGE_FIX = balance(lungeRaw(LUNGE[0], 0)).anchor[1] - lungeRaw(LUNGE[0], 0).anchor[1];
 const lunged = (r: number[], i: number) => lungeRaw(r, i, LUNGE_FIX);
 const LUNGE_LANDS = LUNGE.findIndex((r, i) => i > 0 && aloft(LUNGE[i - 1]) && !aloft(r));
+// The deadlift as a recorded lift from the floor (subject 26 bending to pick
+// something up and standing with it): the hips follow the recorded hips and the
+// torso the recorded torso (leaning a tenth less: the chest a little higher than
+// a pick-up), the arms hang straight, so the bar goes where straight arms take
+// it, and the hips slide back until the load balances. How deep the hips go is
+// solved so the plate (full size, as a real bar starts about 20 cm up) just
+// touches the floor at the bottom.
+const DL_R = 20, GRIP = 4.5, H_TOP = HINGE[0][C.hipY];
+const hingedAt = (d: number) => (r: number[]): Pose => {
+  const torso = 90 - (90 - r[C.torso]) * 0.9;
+  return {
+    ...stand, torso, neck: r[C.neck] + torso - r[C.torso], uN: -90, fN: -90, uF: -90, fF: -90,
+    anchor: at(102 + (r[C.hipX] - r[C.aNX]) * LEG, FOOT - (H_TOP - (H_TOP - r[C.hipY]) * d) * LEG), footN: [102, FOOT],
+  };
+};
+const barY = (p: Pose) => p.anchor[2] - L.torso * Math.sin((p.torso * Math.PI) / 180) + L.upper + L.fore + GRIP;
+const DL_DEPTH = (() => {
+  let lo = 0.3, hi = 1.5;
+  for (let i = 0; i < 40; i++) { const d = (lo + hi) / 2; if (Math.max(...HINGE.map((r) => barY(hingedAt(d)(r)))) < FLOOR - DL_R) lo = d; else hi = d; }
+  return (lo + hi) / 2;
+})();
+const hinged = hingedAt(DL_DEPTH);
 
 export const MOVES: Record<string, Move> = {
   'goblet-squat': squatMove(GOBLET, 16, 0.75, 0.95, goblet),
@@ -323,16 +345,7 @@ export const MOVES: Record<string, Move> = {
   'zercher-squat': squatMove(ZERCHER, 60, 0.6, 0.85, (t) => ({ uN: t - 150, fN: t - 20, uF: t - 148, fF: t - 18 })),
   'back-squat': squatMove(BACK_BAR, 80, 0.9, 0.8, (t) => ({ uN: t - 205, fN: t - 14, uF: t - 203, fF: t - 12 })),
   'front-squat': squatMove(FRONT_BAR, 60, 0.45, 0.9, (t) => ({ uN: t - 85, fN: t + 88, uF: t - 83, fF: t + 90 })),
-  // The bar hangs from straight arms, so it sits under the shoulders; the hips
-  // find the balance, which keeps it over the middle of the feet, close to the
-  // legs, from the floor to standing.
-  deadlift: {
-    kit: PLATE, derive: balanced(60),
-    keys: [
-      { pose: { ...stand, torso: 40, neck: 46, uN: -90, fN: -90, uF: -90, fF: -90, anchor: at(76, 151), footN: [102, FOOT] }, hold: 0.4, move: 1.3 },
-      { pose: { ...stand, torso: 89, neck: 90, uN: -90, fN: -90, uF: -90, fF: -90, anchor: at(100, 94.6), footN: [102, FOOT] }, hold: 0.4, move: 2.0 },
-    ],
-  },
+  deadlift: { kit: (j) => ({ front: [dot([j.wN[0], j.wN[1] + GRIP], DL_R, 'kt'), dot([j.wN[0], j.wN[1] + GRIP], 4, 'ktd')] }), derive: balanced(60), still: HINGE.reduce((b, r, i) => (barY(hinged(r)) > barY(hinged(HINGE[b])) ? i : b), 0), keys: played(HINGE, hinged, 0.5) },
   'good-morning': {
     kit: BACK_BAR, derive: balanced(40),
     keys: [
