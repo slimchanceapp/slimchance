@@ -4678,7 +4678,17 @@ check('the opening screen, a slow tab and pull-to-refresh show the person flippi
   const html = readFileSync('src/app.html', 'utf8');
   assert.match(html, new RegExp(`<div id="boot"[^>]*><picture>${still.source}`), 'the opening screen');
   assert.match(html, /<link rel="preload" as="image" href="\/figures\/coin-flip\.svg"/, 'fetched first');
-  assert.match(readFileSync('src/lib/components/CoinFlip.svelte', 'utf8'), still);
+  const cf = readFileSync('src/lib/components/CoinFlip.svelte', 'utf8');
+  assert.match(cf, still);
+  // Pact m53 (4 Dec): in the app the same drawn person as the exercises takes
+  // over, loaded after the screen is up (never a static import: the first
+  // screen stays as it was), its throw on the clock the drawing file started.
+  // (Only figureCanvas is imported lazily: a lazy import of figure.ts itself
+  // would bring all of it, the SVG writer only scripts use included: +4.5 KB.)
+  assert.match(cf, /import\('\$lib\/figureCanvas'\)\.then\(\(fc\) =>/);
+  assert.doesNotMatch(cf, /import\(\s*'\$lib\/figure'\s*\)|^\s*import [^(]*from '\$lib\/figure(Canvas)?'/m, 'no static import, and figure.ts never lazily whole');
+  assert.match(cf, /fc\.flipCoin\(canvas, t0\)/, 'the throw keeps its time');
+  assert.match(cf, /if \(matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches\) return;/, 'less motion keeps the still drawing');
   const layout = readFileSync('src/routes/+layout.svelte', 'utf8');
   assert.match(layout, /<div class="nav-wait"[^>]*><div class="nav-coin"><CoinFlip height=\{120\} \/><\/div><\/div>/, 'a tab that takes a moment');
   assert.match(layout, /\.nav-wait\{[^}]*animation:nav-in \.2s ease \.3s forwards/, 'only after 300 ms: a quick tab never shows it');

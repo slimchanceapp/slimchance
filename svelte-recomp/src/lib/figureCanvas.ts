@@ -5,7 +5,7 @@
 // profile with jaw, nose, ear and hair, hands, shoes with soles, clothes over
 // skin, light from the upper left with shade on the far side of every part,
 // and a soft shadow on the floor under the body's weight.
-import { centreOfMass, FLOOR, joints, loopLength, poseAt, viewBox, type El, type Joints, type Move, type Pose, type Pt } from './figure.ts';
+import { centreOfMass, COIN_FLIP, FLOOR, joints, loopLength, poseAt, viewBox, type El, type Joints, type Move, type Pose, type Pt } from './figure.ts';
 
 export type Palette = Record<'skin' | 'skin2' | 'top' | 'top2' | 'legs' | 'legs2' | 'shoe' | 'shoe2' | 'hair' | 'kit' | 'kit2' | 'band' | 'floor', string>;
 
@@ -283,12 +283,18 @@ function tick(now: number) {
 }
 function wake() { if (!raf) raf = requestAnimationFrame(tick); }
 
-/** Show a move on a canvas until the returned function is called. */
-export function animate(canvas: HTMLCanvasElement, move: Move, still = false): () => void {
-  // Each figure starts somewhere in its loop, so a list of them never moves in step.
-  const f: Live = { canvas, move, still, seen: !seenBy, t0: performance.now() - Math.random() * loopLength(move) * 1000, drawn: false };
+/** Show a move on a canvas until the returned function is called. `t0` is when
+ *  its loop began (default: somewhere in it, so a list of figures never moves
+ *  in step). The first frame is drawn at once, so it can replace a picture
+ *  without a blank moment. */
+export function animate(canvas: HTMLCanvasElement, move: Move, still = false, t0 = performance.now() - Math.random() * loopLength(move) * 1000): () => void {
+  const f: Live = { canvas, move, still, seen: true, t0, drawn: false };
   live.add(f);
   seenBy?.observe(canvas);
+  paint(f, paletteNow(), performance.now());
   wake();
   return () => { live.delete(f); seenBy?.unobserve(canvas); };
 }
+
+/** The person flipping the coin, its throw starting at `t0` (CoinFlip.svelte). */
+export const flipCoin = (canvas: HTMLCanvasElement, t0: number) => animate(canvas, COIN_FLIP, false, t0);
