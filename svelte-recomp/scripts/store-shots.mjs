@@ -14,7 +14,7 @@
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
 
-const SITE = 'https://slimchance.app';
+const SITE = process.env.SITE ?? 'https://slimchance.app'; // SITE=http://localhost:4317 photographs a local build (before/after a refactor)
 const SUPA = 'https://jerbhsasccvjelkkphgu.supabase.co';
 const ANON = 'sb_publishable_H8G1aDyFJFLmgxrTc8qKeA_kxyXRLyk'; // public, as in the app
 const [outArg = 'shots', kind = 'apple', cdp = 'http://127.0.0.1:9334'] = process.argv.slice(2);
