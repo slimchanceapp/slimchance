@@ -3495,6 +3495,13 @@ check('every public guide is findable: canonical, description, structured data, 
   const llms = readFileSync('static/llms.txt', 'utf8');
   const pages = [...readdirSync('static/guides', { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `guides/${d.name}`), 'weight-trend-calculator'];
   assert.ok(pages.includes('guides/weight-loss-plateau'), 'the plateau guide');
+  // Pact m43 (4 Dec): the question everyone on a weekly injection asks, answered
+  // from the trials, never a dosing tip, and never a promise the app tracks medicine.
+  assert.ok(pages.includes('guides/stalled-on-semaglutide-or-mounjaro'), 'the injection stall guide');
+  const glp = readFileSync('static/guides/stalled-on-semaglutide-or-mounjaro/index.html', 'utf8');
+  assert.match(glp, /Never change your dose on your own/);
+  assert.match(glp, /It doesn't track doses and gives no medical advice/);
+  assert.match(glp, /STEP 1[\s\S]*1,961[\s\S]*SURMOUNT-1[\s\S]*2,539/, 'the sample sizes are given');
   for (const p of pages) {
     const file = `static/${p}/index.html`;
     assert.ok(existsSync(file), file);
