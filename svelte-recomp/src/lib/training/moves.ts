@@ -137,19 +137,26 @@ const DL_DEPTH = (() => {
   return (lo + hi) / 2;
 })();
 const hinged = hingedAt(DL_DEPTH);
+// The Romanian deadlift and the good morning hinge on the same recording's
+// timing: the torso folds and rises as the recorded person's did (scaled to
+// each lift's own bottom), the head in line with the back, the knees soft (the
+// hips drop a little as the torso folds), and the hips slide back until the
+// load balances.
+const T_LOW = Math.min(...HINGE.map((r) => r[C.torso]));
+const hingeTimed = (bottom: number, drop: number, arms: (torso: number) => Partial<Pose>, footX: number) => (r: number[]): Pose => {
+  const torso = 90 - ((90 - r[C.torso]) * (90 - bottom)) / (90 - T_LOW);
+  return {
+    ...stand, torso, neck: torso + 4, ...arms(torso),
+    anchor: at(footX - 2, stand.anchor[2] + (drop * Math.max(0, 90 - torso)) / (90 - bottom)), footN: [footX, FOOT],
+  };
+};
 
 export const MOVES: Record<string, Move> = {
   'goblet-squat': squatMove(GOBLET, 16, 0.75, 0.95, goblet),
   squat: squatMove(undefined, 0, 1, 1),
   // Dumbbells hang straight down from the shoulders; the hips go back as far as
   // the weight in front needs.
-  rdl: {
-    kit: DB, derive: balanced(24),
-    keys: [
-      { pose: { ...stand, uN: -90, fN: -90, uF: -90, fF: -90, anchor: at(104, 94.6), footN: [106, FOOT] }, hold: 0.5, move: 2.2 },
-      { pose: { ...stand, torso: 28, neck: 32, uN: -90, fN: -90, uF: -90, fF: -90, anchor: at(86, 101), footN: [106, FOOT] }, hold: 0.3, move: 1.4 },
-    ],
-  },
+  rdl: { kit: DB, derive: balanced(24), still: deepest(HINGE), keys: played(HINGE, hingeTimed(28, 6.4, () => ({ uN: -90, fN: -90, uF: -90, fF: -90 }), 106), 0.5) },
   'bent-row': {
     kit: PLATE, derive: balanced(40),
     keys: [
@@ -346,13 +353,7 @@ export const MOVES: Record<string, Move> = {
   'back-squat': squatMove(BACK_BAR, 80, 0.9, 0.8, (t) => ({ uN: t - 205, fN: t - 14, uF: t - 203, fF: t - 12 })),
   'front-squat': squatMove(FRONT_BAR, 60, 0.45, 0.9, (t) => ({ uN: t - 85, fN: t + 88, uF: t - 83, fF: t + 90 })),
   deadlift: { kit: (j) => ({ front: [dot([j.wN[0], j.wN[1] + GRIP], DL_R, 'kt'), dot([j.wN[0], j.wN[1] + GRIP], 4, 'ktd')] }), derive: balanced(60), still: HINGE.reduce((b, r, i) => (barY(hinged(r)) > barY(hinged(HINGE[b])) ? i : b), 0), keys: played(HINGE, hinged, 0.5) },
-  'good-morning': {
-    kit: BACK_BAR, derive: balanced(40),
-    keys: [
-      { pose: { ...stand, torso: 88, neck: 90, uN: 88 - 205, fN: 88 - 14, uF: 88 - 203, fF: 88 - 12, anchor: at(101, 94.6), footN: [104, FOOT] }, hold: 0.4, move: 2.0 },
-      { pose: { ...stand, torso: 18, neck: 24, uN: 18 - 205, fN: 18 - 14, uF: 18 - 203, fF: 18 - 12, anchor: at(86, 99), footN: [104, FOOT] }, hold: 0.3, move: 1.3 },
-    ],
-  },
+  'good-morning': { kit: BACK_BAR, derive: balanced(40), still: deepest(HINGE), keys: played(HINGE, hingeTimed(18, 7, (t) => ({ uN: t - 205, fN: t - 14, uF: t - 203, fF: t - 12 }), 104), 0.5) },
   // Rear foot on a bench behind; the front leg does the work.
   'split-squat': {
     kit: still([pad([24, 154], [70, 154]), post([46, 158], [46, FLOOR])]),
