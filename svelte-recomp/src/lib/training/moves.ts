@@ -163,7 +163,51 @@ const hingeTimed = (bottom: number, drop: number, arms: (torso: number) => Parti
   };
 };
 
+// On all fours (bird dog, glute kickback): knees under the hips, hands under
+// the shoulders, the back flat; arms are longer than thighs, so the shoulders
+// sit a little higher than the hips.
+// Plain angles, not hand targets, so a reaching arm swings rather than snaps:
+// at this tilt the shoulders sit one arm's length above the floor.
+const all4: Pose = { torso: 12.7, neck: 12.7, uN: -90, fN: -90, uF: -90, fF: -90, tN: -90, sN: 180, ftN: 180, tF: -90, sF: 180, ftF: 180, anchor: ['hip', 86, 136] };
+// High plank for mountain climbers: hands under the shoulders, the body a line.
+// The feet swap with a small hop, both off the floor for a moment, as people do.
+const CLIMB = { drive: [108, 160] as Pt, back: [15, 165] as Pt, hopN: [80, 163] as Pt, hopF: [76, 163] as Pt };
+const climbAt = (footN: Pt, footF: Pt, ftN: number, ftF: number): Pose =>
+  ({ torso: 12, neck: 10, ftN, ftF, anchor: ['sh', 140, 128], handN: [146, 178], handF: [143, 178], elbowSide: 'front', footN, footF, knee: 1 });
 export const MOVES: Record<string, Move> = {
+  // Back flat against a wall, thighs level, held: the burn is the point.
+  'wall-sit': {
+    kit: still([line([60, 10], [60, FLOOR], 4, 'ktd')]),
+    keys: [
+      { pose: { torso: 90, neck: 90, uN: -86, fN: -86, uF: -88, fF: -88, tN: 0, sN: -90, tF: -2, sF: -91, anchor: ['hip', 72, 136] }, hold: 1.6, move: 1.6 },
+      { pose: { torso: 90.6, neck: 91, uN: -85, fN: -85, uF: -87, fF: -87, tN: 0, sN: -90, tF: -2, sF: -91, anchor: ['hip', 72, 136.4] }, hold: 1.6, move: 1.6 },
+    ],
+  },
+  // One arm forward and the opposite leg back, level with the back, then the other pair.
+  'bird-dog': {
+    keys: [
+      { pose: all4, hold: 0.3, move: 0.9 },
+      { pose: { ...all4, uN: 4, fN: 4, tF: -182, sF: 180, ftF: 270 }, hold: 1.0, move: 0.9 },
+      { pose: all4, hold: 0.3, move: 0.9 },
+      { pose: { ...all4, uF: 4, fF: 4, tN: -182, sN: 180, ftN: 270 }, hold: 1.0, move: 0.9 },
+    ],
+  },
+  // The knee bent, the heel driven up behind until the thigh is level with the back.
+  'glute-kickback': {
+    keys: [
+      { pose: all4, hold: 0.3, move: 0.7 },
+      { pose: { ...all4, tN: -174, sN: 96, ftN: 6 }, hold: 0.4, move: 1.2 },
+    ],
+  },
+  // Knees driven to the chest in turn from a high plank, quick.
+  'mountain-climber': {
+    keys: [
+      { pose: climbAt(CLIMB.drive, CLIMB.back, -40, -95), hold: 0.06, move: 0.16 },
+      { pose: climbAt(CLIMB.hopN, CLIMB.hopF, -70, -70), hold: 0, move: 0.16 },
+      { pose: climbAt(CLIMB.back, CLIMB.drive, -95, -40), hold: 0.06, move: 0.16 },
+      { pose: climbAt(CLIMB.hopF, CLIMB.hopN, -70, -70), hold: 0, move: 0.16 },
+    ],
+  },
   'jumping-jack': { top: 30, still: JACKS.reduce((b, r, i) => (r[F.uN] > JACKS[b][F.uN] ? i : b), 0), keys: played(JACKS, jacked, 0.3) },
   'goblet-squat': squatMove(GOBLET, 16, 0.75, 0.95, goblet),
   squat: squatMove(undefined, 0, 1, 1),
@@ -446,7 +490,7 @@ export const MOVES: Record<string, Move> = {
 // shows no figure rather than a wrong one.
 const NAMES: [RegExp, string][] = [
   [/goblet/, 'goblet-squat'], [/leg press/, 'leg-press'], [/leg extension/, 'leg-extension'],
-  [/jumping jack|star jump/, 'jumping-jack'], [/zercher/, 'zercher-squat'], [/front squat/, 'front-squat'], [/back squat|barbell squat|high.bar|low.bar/, 'back-squat'],
+  [/jumping jack|star jump/, 'jumping-jack'], [/wall sit/, 'wall-sit'], [/bird.?dog/, 'bird-dog'], [/glute kick ?back|donkey kick/, 'glute-kickback'], [/mountain climber/, 'mountain-climber'], [/zercher/, 'zercher-squat'], [/front squat/, 'front-squat'], [/back squat|barbell squat|high.bar|low.bar/, 'back-squat'],
   [/bulgarian|split squat/, 'split-squat'], [/lunge/, 'lunge'], [/step.?up/, 'step-up'], [/squat/, 'squat'], [/calf/, 'calf-raise'],
   [/romanian|\brdl\b|stiff.leg/, 'rdl'], [/good morning/, 'good-morning'], [/deadlift/, 'deadlift'],
   [/hip thrust/, 'hip-thrust'], [/bridge/, 'bridge'], [/swing/, 'kb-swing'],
@@ -516,6 +560,10 @@ export const MOVE_VIDEOS: Array<{ move: string; vid: string }> = [
   { move: 'lateral-raise', vid: 'XPPfnSEATJA' },
   { move: 'push-up', vid: 'zF0jbubK_jU' },
   { move: 'jumping-jack', vid: 'nGaXj3kkmrU' },
+  { move: 'wall-sit', vid: 'cWTZ8Am1Ee0' },
+  { move: 'bird-dog', vid: 'ww-6lRXvI9Y' },
+  { move: 'glute-kickback', vid: 'SJ1Xuz9D-ZQ' },
+  { move: 'mountain-climber', vid: 'hq_0YlyfqGM' },
 ];
 
 /** The video to show for an exercise: its own, else its move's, else none. */

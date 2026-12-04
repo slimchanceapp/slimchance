@@ -1719,6 +1719,9 @@ check('every exercise the app suggests has the figure doing it, and an unknown n
   assert.equal(moveFor('Zercher Squat'), MOVES['zercher-squat'], 'the owner’s swap, 3 Dec');
   assert.equal(moveFor('Jumping Jacks'), MOVES['jumping-jack'], 'a recorded jumping jack (Pact m53)');
   assert.equal(moveFor('Star jumps'), MOVES['jumping-jack']);
+  // Pact m52 (4 Dec): common names that fell through to a search link.
+  for (const [n, id] of [['Wall Sit', 'wall-sit'], ['Bird Dog', 'bird-dog'], ['Bird-dogs', 'bird-dog'], ['Glute Kickbacks', 'glute-kickback'], ['Donkey kicks', 'glute-kickback'], ['Mountain Climbers', 'mountain-climber']]) assert.equal(moveFor(n), MOVES[id], n);
+  assert.notEqual(moveFor('Tricep Kickback'), MOVES['glute-kickback'], 'a triceps kickback is not a glute one');
   // Every move the app suggests has a coach's video, and a swapped-in name gets
   // its move's; a name we don't know yet gets a YouTube search, never nothing.
   const { readFileSync } = await import('node:fs');
