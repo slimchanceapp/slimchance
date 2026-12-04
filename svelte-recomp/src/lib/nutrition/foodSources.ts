@@ -9,7 +9,7 @@
 //   describe  estimate-food (Gemini -> Kilo -> Pollinations, server side) ->
 //             the offline estimator in $lib/food
 
-import { supabase } from '$lib/db/client';
+import { supabase } from '#lib/db/client.ts';
 import { rankProducts, offCandidate, usdaCandidate, type Candidate, type Macros } from './food';
 
 export type AiItem = Macros & { name: string; grams: number | null };

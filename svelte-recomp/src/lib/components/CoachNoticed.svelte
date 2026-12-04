@@ -2,8 +2,8 @@
   // The coach brain's one "noticed" line for today (stores/brain): a pattern
   // from the last two weeks with its evidence and one small thing to try.
   // Only when the coach is on and wrote one; "Got it" hides it for the day.
-  import { brainToday } from '$lib/stores/brain';
-  import { body } from '$lib/stores/body';
+  import { brainToday } from '#lib/stores/brain.ts';
+  import { body } from '#lib/stores/body.ts';
 
   const KEY = 'recompos.noticedSeen';
   let seen = $state((() => { try { return localStorage.getItem(KEY); } catch { return null; } })());

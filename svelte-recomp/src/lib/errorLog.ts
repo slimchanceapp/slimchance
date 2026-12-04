@@ -18,10 +18,10 @@
  *   3. It must not become an exfiltration path. Messages are truncated and
  *      stacks are stripped to app frames.
  */
-import { supabase } from '$lib/db/client';
-import { platform } from '$lib/platform';
+import { supabase } from '#lib/db/client.ts';
+import { platform } from '#lib/platform.ts';
 // The deployed commit (ship passes APP_VERSION, svelte.config.js names the build with it).
-import { version } from '$app/environment';
+import { version } from '$app/env';
 
 /** Errors sent to the server this session. Bounds the blast radius of a loop. */
 const MAX_PER_SESSION = 25;

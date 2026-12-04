@@ -1,7 +1,7 @@
 // The morning weigh-in reminder for a browser that can't take a push: setup
 // leaves the chosen time here, and Today offers it as a daily event in the
 // person's own calendar (supabase/functions/reminder-ics).
-import { PUBLIC_SUPABASE_URL } from '$env/static/public';
+import { PUBLIC_SUPABASE_URL } from '$app/env/public';
 
 export const CALENDAR_KEY = 'recompos.reminder.calendar';
 

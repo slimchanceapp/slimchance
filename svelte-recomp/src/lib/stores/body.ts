@@ -11,26 +11,26 @@
 //
 // The calorie target is the WEEK's: set from data up to last Sunday, so it holds
 // still for seven days and the week's budget is a number you can plan against.
-import { trainedDates } from '$lib/training';
+import { trainedDates } from '#lib/training/index.ts';
 import { derived, type Readable } from 'svelte/store';
 import { liveWeights, liveGoal, liveFoodLogs, liveDailyLogs, liveProfile, liveTracks, liveGoalReason, liveWorkoutLogs, liveActivitySessions, liveSessionCompletions, liveBiometrics, liveDailySteps } from './live';
 import { todayDate } from './refresh';
-import { weightVerdict, paceVsPlan, diagnoseStall, type WeightVerdict, type Pace, type StallDiagnosis } from '$lib/body';
-import { weeklyMaintenance, type AdaptiveTdee } from '$lib/nutrition';
-import { resolveCalorieTarget, burnFloor, calcTdee, type LiveTargetResult, type ActivityLevel } from '$lib/nutrition';
-import { proteinTargetG, ageFrom } from '$lib/profile';
-import { parseCalorieTarget } from '$lib/nutrition';
-import { mondayOf, shiftYmd } from '$lib/date';
-import { signalTrend, watchBrief, type WatchFact } from '$lib/health';
-import { weekBudget, weekShape, type WeekBudget, type WeekShape } from '$lib/nutrition';
-import { LINE_MARGIN_KG, lineState, type LineState } from '$lib/body';
-import { heldUnder, milestoneState, type MilestoneState } from '$lib/body';
-import { pulse, type KeepInput, type Pulse } from '$lib/body';
-import { explainUp, type UpExplained } from '$lib/body';
-import { sinceStart, type SinceStart } from '$lib/sinceStart';
-import { cycleInfo, cycleNote } from '$lib/cycle';
-import { fitness as fitnessOf, type Fitness } from '$lib/health';
-import { strengthTrend } from '$lib/training';
+import { weightVerdict, paceVsPlan, diagnoseStall, type WeightVerdict, type Pace, type StallDiagnosis } from '#lib/body/index.ts';
+import { weeklyMaintenance, type AdaptiveTdee } from '#lib/nutrition/index.ts';
+import { resolveCalorieTarget, burnFloor, calcTdee, type LiveTargetResult, type ActivityLevel } from '#lib/nutrition/index.ts';
+import { proteinTargetG, ageFrom } from '#lib/profile.ts';
+import { parseCalorieTarget } from '#lib/nutrition/index.ts';
+import { mondayOf, shiftYmd } from '#lib/date.ts';
+import { signalTrend, watchBrief, type WatchFact } from '#lib/health/index.ts';
+import { weekBudget, weekShape, type WeekBudget, type WeekShape } from '#lib/nutrition/index.ts';
+import { LINE_MARGIN_KG, lineState, type LineState } from '#lib/body/index.ts';
+import { heldUnder, milestoneState, type MilestoneState } from '#lib/body/index.ts';
+import { pulse, type KeepInput, type Pulse } from '#lib/body/index.ts';
+import { explainUp, type UpExplained } from '#lib/body/index.ts';
+import { sinceStart, type SinceStart } from '#lib/sinceStart.ts';
+import { cycleInfo, cycleNote } from '#lib/cycle.ts';
+import { fitness as fitnessOf, type Fitness } from '#lib/health/index.ts';
+import { strengthTrend } from '#lib/training/index.ts';
 
 export interface DayIntake { kcal: number; protein: number; carbs: number; fat: number; items: number }
 

@@ -4,10 +4,10 @@
   // panel, one segmented column per day, because it is the same kind of thing
   // as the hero readout — a number about you, lit up. The weekend's columns
   // light amber only when they really run over the weekdays.
-  import { shape as weekShape } from '$lib/stores/body';
+  import { shape as weekShape } from '#lib/stores/body.ts';
 
   const shape = $derived($weekShape);
-  import { changeWord, dwtNum } from '$lib/units';
+  import { changeWord, dwtNum } from '#lib/units.ts';
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 

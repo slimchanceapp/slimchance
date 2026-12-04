@@ -3,47 +3,46 @@
   // 2026-10-31). The weigh-in, then at most one next thing, then today's plan.
   // The scoreboard (the big number, the odds coins, the pace, the goal chips)
   // lives on Progress, so each number is said once.
-  import { liveWeights, liveSchedule, liveWorkoutSessions, liveSessionCompletions, liveDailySteps, liveWorkoutLogs, liveActivitySessions, liveDailyLogs, liveFoodLogs, liveBiometrics } from '$lib/stores/live';
-  import { readyToday } from '$lib/health';
-  import { shiftYmd } from '$lib/date';
-  import { upsertRecord } from '$lib/stores/sync';
-  import { userId, user, isTrial } from '$lib/stores/user';
-  import { noteEvent } from '$lib/metrics/events';
-  import { CALENDAR_KEY, calendarUrl } from '$lib/reminder';
-  import { saveAccountOpen, importOpen } from '$lib/stores/notices';
-  import { liveProfile } from '$lib/stores/live';
-  import { DEFAULT_SESSIONS } from '$lib/training';
-  import { base } from '$app/paths';
+  import { liveWeights, liveSchedule, liveWorkoutSessions, liveSessionCompletions, liveDailySteps, liveWorkoutLogs, liveActivitySessions, liveDailyLogs, liveFoodLogs, liveBiometrics } from '#lib/stores/live.ts';
+  import { readyToday } from '#lib/health/index.ts';
+  import { shiftYmd } from '#lib/date.ts';
+  import { upsertRecord } from '#lib/stores/sync.ts';
+  import { userId, user, isTrial } from '#lib/stores/user.ts';
+  import { noteEvent } from '#lib/metrics/events.ts';
+  import { CALENDAR_KEY, calendarUrl } from '#lib/reminder.ts';
+  import { saveAccountOpen, importOpen } from '#lib/stores/notices.ts';
+  import { liveProfile } from '#lib/stores/live.ts';
+  import { DEFAULT_SESSIONS } from '#lib/training/index.ts';
   import { goto } from '$app/navigation';
-  import { cardNav } from '$lib/actions/cardNav';
-  import { morningsThisWeek, slimming, chanceSentence, chanceHint, coinsLit } from '$lib/body';
-  import { saveWeighIn, NeedsConfirm } from '$lib/body/weighIn';
-  import { body, stall, line, scaleUp, todayPulse } from '$lib/stores/body';
-  import { dayOne } from '$lib/stores/dayOne';
-  import { coachOn } from '$lib/stores/brain';
-  import { coachPlan } from '$lib/stores/coachPlan';
-  import { todaysMeals, mealAsFoods, type PlanMeal } from '$lib/nutrition';
-  import { saveFoods } from '$lib/nutrition/foodLog';
-  import { kindWord } from '$lib/moments';
-  import { cheerFor } from '$lib/moments';
-  import { CUT_FLOOR } from '$lib/nutrition';
-  import { lessonFor } from '$lib/moments';
-  import { editing } from '$lib/moments/commitments';
-  import { sportOf } from '$lib/moments';
-  import CommitmentAlerts from '$lib/components/CommitmentAlerts.svelte';
-  import { isAndroidApp } from '$lib/platform';
-  import MilestoneMoment from '$lib/components/MilestoneMoment.svelte';
-  import GoalMoment from '$lib/components/GoalMoment.svelte';
-  import MonthLetter from '$lib/components/MonthLetter.svelte';
-  import CoachNoticed from '$lib/components/CoachNoticed.svelte';
-  import Commitments from '$lib/components/Commitments.svelte';
-  import CoinFlip from '$lib/components/CoinFlip.svelte';
-  import FitAsk from '$lib/components/FitAsk.svelte';
-  import { primaryActivity, trainedDates } from '$lib/training';
-  import WeekCheckIn from '$lib/components/WeekCheckIn.svelte';
-  import { nowTick, todayDate } from '$lib/stores/refresh';
-  import WeightInput from '$lib/components/WeightInput.svelte';
-  import { wtNum, unitWord } from '$lib/units';
+  import { cardNav } from '#lib/actions/cardNav.ts';
+  import { morningsThisWeek, slimming, chanceSentence, chanceHint, coinsLit } from '#lib/body/index.ts';
+  import { saveWeighIn, NeedsConfirm } from '#lib/body/weighIn.ts';
+  import { body, stall, line, scaleUp, todayPulse } from '#lib/stores/body.ts';
+  import { dayOne } from '#lib/stores/dayOne.ts';
+  import { coachOn } from '#lib/stores/brain.ts';
+  import { coachPlan } from '#lib/stores/coachPlan.ts';
+  import { todaysMeals, mealAsFoods, type PlanMeal } from '#lib/nutrition/index.ts';
+  import { saveFoods } from '#lib/nutrition/foodLog.ts';
+  import { kindWord } from '#lib/moments/index.ts';
+  import { cheerFor } from '#lib/moments/index.ts';
+  import { CUT_FLOOR } from '#lib/nutrition/index.ts';
+  import { lessonFor } from '#lib/moments/index.ts';
+  import { editing } from '#lib/moments/commitments.ts';
+  import { sportOf } from '#lib/moments/index.ts';
+  import CommitmentAlerts from '#lib/components/CommitmentAlerts.svelte';
+  import { isAndroidApp } from '#lib/platform.ts';
+  import MilestoneMoment from '#lib/components/MilestoneMoment.svelte';
+  import GoalMoment from '#lib/components/GoalMoment.svelte';
+  import MonthLetter from '#lib/components/MonthLetter.svelte';
+  import CoachNoticed from '#lib/components/CoachNoticed.svelte';
+  import Commitments from '#lib/components/Commitments.svelte';
+  import CoinFlip from '#lib/components/CoinFlip.svelte';
+  import FitAsk from '#lib/components/FitAsk.svelte';
+  import { primaryActivity, trainedDates } from '#lib/training/index.ts';
+  import WeekCheckIn from '#lib/components/WeekCheckIn.svelte';
+  import { nowTick, todayDate } from '#lib/stores/refresh.ts';
+  import WeightInput from '#lib/components/WeightInput.svelte';
+  import { wtNum, unitWord } from '#lib/units.ts';
 
   const dayIdx = $derived(new Date($nowTick).getDay());
   const today = $derived($todayDate);
@@ -353,7 +352,7 @@
   <!-- Sun/Mon/Tue, once a week: the one moment the app asks instead of reports. -->
   <WeekCheckIn />
   <!-- The goal held for three days: keep it here, or aim lower (on Progress). -->
-  <GoalMoment onAimLower={() => goto(`${base}/progress#goal`)} />
+  <GoalMoment onAimLower={() => goto(`/progress#goal`)} />
   <!-- A next stop held for three days: shown once, then the next one is chosen. -->
   <MilestoneMoment />
   <!-- The 1st to the 3rd: last month, told back. -->
@@ -365,7 +364,7 @@
       <div class="ls-t">{lesson.title}</div>
       <p class="ls-b">{lesson.body}</p>
       <div class="sv-row">
-        {#if lesson.href}<a class="btn bp bsm" href={base + lesson.href}>{lesson.cta}</a>{/if}
+        {#if lesson.href}<a class="btn bp bsm" href={lesson.href}>{lesson.cta}</a>{/if}
         <button class="sv-later" onclick={() => gotIt(lesson.id)}>Got it</button>
       </div>
     </div>
@@ -373,7 +372,7 @@
   <!-- Days 3 to 7, once: is it for them, and what's in the way (lib/fit). -->
   <FitAsk />
   <!-- Android app only, so the web's first screen doesn't carry it. -->
-  {#if isAndroidApp()}{#await import('$lib/components/HealthAsk.svelte') then { default: HealthAsk }}<HealthAsk />{/await}{/if}
+  {#if isAndroidApp()}{#await import('#lib/components/HealthAsk.svelte') then { default: HealthAsk }}<HealthAsk />{/await}{/if}
   {#if askToSave}
     <div class="card sv">
       <p class="sv-t"><b>Keep what you've started.</b> This trial lives on this device only. Save it with an email and it's yours on any phone.</p>
@@ -396,7 +395,7 @@
         <!-- The plans editor lives on this page: open it, don't navigate. -->
         <button type="button" class="ns-step" onclick={() => editing.set('plans')}><b>{step.label}</b><em>{step.hint}</em></button>
       {:else if step}
-        <a class="ns-step" href={base + step.href}><b>{step.label}</b><em>{step.hint}</em></a>
+        <a class="ns-step" href={step.href}><b>{step.label}</b><em>{step.hint}</em></a>
       {/if}
     </div>
   {/if}
@@ -407,7 +406,7 @@
      you'd act on it. Water and the goal's reasoning live under Progress → Body
      & Goals; steps come from the watch. -->
 <div class="card td">
-  <div class="td-row" use:cardNav={`${base}/recipes`}>
+  <div class="td-row" use:cardNav={`/recipes`}>
     <span class="td-k">Food</span>
     <span class="td-v">
       {#if planKcal ?? todayShare}<b>{Math.round(coachTodayKcal ?? 0).toLocaleString()}</b>{' '}of {(planKcal ?? todayShare)!.toLocaleString()} kcal{:else if coachTodayKcal}<b>{Math.round(coachTodayKcal).toLocaleString()}</b>{' '}kcal{:else}Nothing logged yet{/if}
@@ -424,16 +423,16 @@
       {/each}
     </ul>
   {:else if $coachOn && !planAhead}
-    <a class="td-plan" href={`${base}/recipes`}>Let your coach plan the rest of your week ›</a>
+    <a class="td-plan" href={`/recipes`}>Let your coach plan the rest of your week ›</a>
   {/if}
   {#if ready}
-    <div class="td-row" use:cardNav={`${base}/workouts`}>
+    <div class="td-row" use:cardNav={`/workouts`}>
       <span class="td-k">Body</span>
       <span class="td-v"><b class="rd rd-{ready.tone}">{ready.word}.</b> {ready.advice}</span>
     </div>
     <div class="td-sub">{ready.detail}</div>
   {/if}
-  <div class="td-row" use:cardNav={`${base}/workouts`}>
+  <div class="td-row" use:cardNav={`/workouts`}>
     <span class="td-k">{dayInfo.kind === 'gym' ? 'Gym' : dayInfo.kind === 'active' ? dayInfo.label : $_schedule.length ? 'Rest' : 'Move'}</span>
     <span class="td-v">
       {#if todaySession}{todaySession.name}{:else if dayInfo.kind === 'active'}{todaySchedule?.time ? `at ${todaySchedule.time}` : 'today'}{:else}A walk counts{/if}{#if trainedToday}{' '}<span class="td-done">✓ done</span>{/if}

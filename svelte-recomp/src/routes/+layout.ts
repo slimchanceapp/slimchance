@@ -1,4 +1,4 @@
-import { restoreRememberedUnit } from '$lib/stores/units';
+import { restoreRememberedUnit } from '#lib/stores/units.ts';
 
 export const prerender = true;
 export const ssr = false;

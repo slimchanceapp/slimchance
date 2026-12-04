@@ -9,8 +9,8 @@
   // stay), and you can SWIPE it away in either direction — a flick, not a hunt
   // for a tiny x. Tapping still dismisses. A haptic already fired when it spoke
   // (see stores/toast); dismissing gives a light tick back.
-  import { toasts, dismissToast } from '$lib/stores/toast';
-  import { haptic } from '$lib/haptics';
+  import { toasts, dismissToast } from '#lib/stores/toast.ts';
+  import { haptic } from '#lib/haptics.ts';
   import { onDestroy } from 'svelte';
 
   // One timer per toast id, cleared on dismiss/destroy so nothing leaks.

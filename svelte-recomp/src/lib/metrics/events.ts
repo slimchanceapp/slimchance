@@ -7,7 +7,7 @@
 // name not on its list.
 // owner_metrics turns them into the Numbers page. Never throws, never waits:
 // counting must not slow the screen it counts.
-import { supabase } from '$lib/db/client';
+import { supabase } from '#lib/db/client.ts';
 
 /** Keep equal to the list in note_event (selfcheck holds them together). */
 export const APP_EVENTS = ['open', 'setup_1', 'setup_2', 'setup_3', 'setup_done', 'reminder_push', 'reminder_failed', 'reminder_calendar', 'plus_yes', 'plus_no', 'fit_yes', 'fit_unsure', 'fit_no', 'why_logging', 'why_scale', 'why_plan', 'why_confusing', 'why_broken', 'why_other', 'play_open', 'health_yes', 'health_later', 'brief_shown', 'brief_tap', 'evening_shown', 'evening_tap'] as const;

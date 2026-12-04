@@ -7,8 +7,8 @@
   // and starts a trial in one tap (an anonymous account: everything works,
   // nothing to type), with consent still explicit. "I have an account" opens
   // the login.
-  import { signIn, signUp, startTrial } from '$lib/stores/user';
-  import { isNativeApp } from '$lib/platform';
+  import { signIn, signUp, startTrial } from '#lib/stores/user.ts';
+  import { isNativeApp } from '#lib/platform.ts';
 
   // Each store's page, set the day the app is public there (null: not yet).
   const PLAY_URL: string | null = null;

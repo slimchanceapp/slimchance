@@ -1,9 +1,16 @@
-/// <reference types="@sveltejs/kit" />
-import { build, files, prerendered, version } from '$service-worker';
+import { self } from '$app/service-worker';
+import { version } from '$app/env';
+import { assets, immutable, prerendered } from '$app/manifest';
 
 const CACHE = `recompos-${version}`;
 const base = '';
-const ASSETS = [...build, ...files, ...prerendered];
+// The build's own files, everything in static/, and the prerendered pages, as
+// absolute paths (SvelteKit 3 gives them relative to the base path, which is
+// where this worker's scope starts).
+const ASSETS = [...immutable, ...assets, ...prerendered].map((f) => new URL(f.path, self.registration.scope).pathname);
+// Chrome's notification options include a vibration pattern and action buttons;
+// the worker types don't.
+type Notify = NotificationOptions & { vibrate?: number[]; actions?: { action: string; title: string }[] };
 
 self.addEventListener('install', (event) => {
   // Pre-cache the new build's assets, but DO NOT skipWaiting here.
@@ -87,7 +94,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-const localTimers = new Map<string, number>();
+const localTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
@@ -119,7 +126,7 @@ self.addEventListener('message', (event) => {
           vibrate: [400, 150, 400, 150, 400, 150, 400],
           tag: `local-${alarm.id}`,
           requireInteraction: true
-        });
+        } satisfies Notify as NotificationOptions);
         const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
         for (const client of clients) client.postMessage({ type: 'PLAY_ALARM_SOUND', title: alarm.title, body: alarm.msg });
       } catch {}
@@ -148,7 +155,7 @@ self.addEventListener('push', (event) => {
           { action: 'open', title: 'Open app' },
           { action: 'dismiss', title: 'Dismiss' }
         ]
-      }),
+      } satisfies Notify as NotificationOptions),
       // If the app is already open (foreground or a backgrounded tab),
       // also tell it to play the alarm melody -- the system notification
       // sound alone is a short, generic ping; this gives a fuller,

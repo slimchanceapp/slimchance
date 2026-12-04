@@ -3,7 +3,7 @@
   // place (same data, nothing moves), so it survives a lost phone and works on
   // a second device.
   import Modal from './Modal.svelte';
-  import { saveAccount } from '$lib/stores/user';
+  import { saveAccount } from '#lib/stores/user.ts';
 
   let { open = false, onclose }: { open?: boolean; onclose: () => void } = $props();
   let email = $state('');

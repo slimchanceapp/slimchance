@@ -2,10 +2,10 @@
 // reason behind them — and the one place each is saved. Today shows them as one
 // row; the line alert and the plan strip open the same editors.
 import { writable, get } from 'svelte/store';
-import { upsertRecord } from '$lib/stores/sync';
-import { userId } from '$lib/stores/user';
-import { cleanPlans, type Plans } from '$lib/moments/plans';
-import { nextMilestone, type MilestoneSetting } from '$lib/body';
+import { upsertRecord } from '#lib/stores/sync.ts';
+import { userId } from '#lib/stores/user.ts';
+import { cleanPlans, type Plans } from '#lib/moments/plans.ts';
+import { nextMilestone, type MilestoneSetting } from '#lib/body/index.ts';
 
 /** Which editor is open, wherever it was opened from. */
 export const editing = writable<'line' | 'plans' | 'next' | null>(null);

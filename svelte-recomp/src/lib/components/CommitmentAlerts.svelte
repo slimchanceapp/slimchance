@@ -3,12 +3,12 @@
   // and a plan whose moment has come round (Friday evening, the weekend, home
   // from badminton…). Renders nothing the rest of the time — silence on the
   // ordinary days is what makes these worth reading.
-  import { line } from '$lib/stores/body';
-  import { liveProfile } from '$lib/stores/live';
-  import { editing, saveMilestone, saveLine } from '$lib/moments/commitments';
-  import { todayDate } from '$lib/stores/refresh';
-  import { changeWord, dwtNum, wt, wtNum, wtShortU } from '$lib/units';
-  import { activePlan, cleanPlans, type PlanMoment } from '$lib/moments';
+  import { line } from '#lib/stores/body.ts';
+  import { liveProfile } from '#lib/stores/live.ts';
+  import { editing, saveMilestone, saveLine } from '#lib/moments/commitments.ts';
+  import { todayDate } from '#lib/stores/refresh.ts';
+  import { changeWord, dwtNum, wt, wtNum, wtShortU } from '#lib/units.ts';
+  import { activePlan, cleanPlans, type PlanMoment } from '#lib/moments/index.ts';
 
   let { moment }: { moment: Omit<PlanMoment, 'overLine'> } = $props();
 

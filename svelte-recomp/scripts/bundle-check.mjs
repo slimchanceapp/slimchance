@@ -15,8 +15,9 @@ const size = (f) => statSync(`${OUT}/${f}`).size;
 const total = readdirSync(`${OUT}/_app/immutable`, { recursive: true })
   .filter((f) => f.endsWith('.js')).reduce((s, f) => s + size(`_app/immutable/${f}`), 0);
 // Matched by how the key ends: where node_modules sits (a link, a CI runner) changes the start.
-const FIRST = ['@sveltejs/kit/src/runtime/client/entry.js', '.svelte-kit/generated/client-optimized/app.js',
-  '.svelte-kit/generated/client-optimized/nodes/0.js', '.svelte-kit/generated/client-optimized/nodes/2.js'];
+// (SvelteKit 3 writes them under .svelte-kit/generated/build/, so match the tail.)
+const FIRST = ['@sveltejs/kit/src/runtime/client/entry.js', 'client-optimized/app.js',
+  'client-optimized/nodes/0.js', 'client-optimized/nodes/2.js'];
 const files = new Set();
 const walk = (k) => { const e = m[k]; if (!e || files.has(e.file)) return; files.add(e.file); for (const i of e.imports ?? []) walk(i); };
 for (const end of FIRST) {

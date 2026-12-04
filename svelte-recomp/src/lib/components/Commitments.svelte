@@ -10,16 +10,16 @@
   // next stop instead of being saved as a ceiling you're already 8 kg over.
   import { untrack } from 'svelte';
   import Modal from './Modal.svelte';
-  import { editing, saveLine, savePlans, saveWhy, saveMilestone } from '$lib/moments/commitments';
-  import { CUES, cleanPlans, type Plans } from '$lib/moments';
-  import { suggestLine } from '$lib/body';
-  import { suggestStops, milestoneState, type MilestoneSetting } from '$lib/body';
-  import { line, body } from '$lib/stores/body';
-  import { liveProfile } from '$lib/stores/live';
-  import { todayDate } from '$lib/stores/refresh';
-  import { haptic } from '$lib/haptics';
+  import { editing, saveLine, savePlans, saveWhy, saveMilestone } from '#lib/moments/commitments.ts';
+  import { CUES, cleanPlans, type Plans } from '#lib/moments/index.ts';
+  import { suggestLine } from '#lib/body/index.ts';
+  import { suggestStops, milestoneState, type MilestoneSetting } from '#lib/body/index.ts';
+  import { line, body } from '#lib/stores/body.ts';
+  import { liveProfile } from '#lib/stores/live.ts';
+  import { todayDate } from '#lib/stores/refresh.ts';
+  import { haptic } from '#lib/haptics.ts';
   import WeightInput from './WeightInput.svelte';
-  import { dwt, unitWord, weightUnit, wt, wtShort, wtShortU } from '$lib/units';
+  import { dwt, unitWord, weightUnit, wt, wtShort, wtShortU } from '#lib/units.ts';
 
   // "Next stop, kg"; in stone the boxes say st and lb themselves.
   const inUnit = weightUnit() === 'st' ? '' : `, ${unitWord()}`;

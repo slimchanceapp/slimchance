@@ -9,17 +9,17 @@ import { body, todayPulse } from './body';
 import { liveDailyLogs, liveFoodLogs, liveProfile, liveSchedule, liveWeights, liveWorkoutSessions } from './live';
 import { upsertRecord } from './sync';
 import { userId } from './user';
-import { composeBriefing, type Briefing, type DayForecast } from '$lib/moments';
-import { composeHold, holdAfter, HOLD_UNTIL } from '$lib/moments';
-import { cleanPlans, sportOf } from '$lib/moments';
-import { usualBreakfast, weekDays, type QuickFood } from '$lib/nutrition';
-import { shiftYmd } from '$lib/date';
-import { lastMonth, monthLetter } from '$lib/moments';
-import { forecastHere } from '$lib/moments/weather';
-import type { WidgetLines } from '$lib/moments/nativeAlarms';
-import { OFF_TREND_KG, chanceSentence, chanceHint, slimming, coinsLit } from '$lib/body';
-import { toUnit, weightUnit, type WeightUnit } from '$lib/units';
-import { eveningFrom } from '$lib/coach';
+import { composeBriefing, type Briefing, type DayForecast } from '#lib/moments/index.ts';
+import { composeHold, holdAfter, HOLD_UNTIL } from '#lib/moments/index.ts';
+import { cleanPlans, sportOf } from '#lib/moments/index.ts';
+import { usualBreakfast, weekDays, type QuickFood } from '#lib/nutrition/index.ts';
+import { shiftYmd } from '#lib/date.ts';
+import { lastMonth, monthLetter } from '#lib/moments/index.ts';
+import { forecastHere } from '#lib/moments/weather.ts';
+import type { WidgetLines } from '#lib/moments/nativeAlarms.ts';
+import { OFF_TREND_KG, chanceSentence, chanceHint, slimming, coinsLit } from '#lib/body/index.ts';
+import { toUnit, weightUnit, type WeightUnit } from '#lib/units.ts';
+import { eveningFrom } from '#lib/coach/index.ts';
 import { brainToday } from './brain';
 
 /** user_settings.briefing: the morning switch and time, and the evening's. */

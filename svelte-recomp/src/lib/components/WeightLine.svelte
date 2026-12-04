@@ -4,9 +4,9 @@
   // the trend through them as the line (the same fit as every other screen,
   // stores/body.ts), the goal when it's in reach of the picture, then how far
   // along the way you are. The odds and the pace are the hero's, above.
-  import { body, trendSeries } from '$lib/stores/body';
-  import { changeWord, toUnit, unitWord, wtNum, wtShort, wtShortU, dwt } from '$lib/units';
-  import { shiftYmd } from '$lib/date';
+  import { body, trendSeries } from '#lib/stores/body.ts';
+  import { changeWord, toUnit, unitWord, wtNum, wtShort, wtShortU, dwt } from '#lib/units.ts';
+  import { shiftYmd } from '#lib/date.ts';
 
   let range = $state<'90' | 'all'>('90');
 

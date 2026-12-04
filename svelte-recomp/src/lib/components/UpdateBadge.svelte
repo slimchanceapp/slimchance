@@ -4,9 +4,9 @@
   // only the web build, so it said
   // "Up to date" while the phone app itself was mid-update (the banner below
   // was downloading build 10 at that moment). Up to date now means both.
-  import { updateAvailable, checkingUpdate, swVersion, applyUpdate, checkForUpdate } from '$lib/stores/appUpdate';
-  import { updateState, checkForNativeUpdate, installNativeUpdate } from '$lib/stores/nativeUpdate';
-  import { syncStatus } from '$lib/stores/sync';
+  import { updateAvailable, checkingUpdate, swVersion, applyUpdate, checkForUpdate } from '#lib/stores/appUpdate.ts';
+  import { updateState, checkForNativeUpdate, installNativeUpdate } from '#lib/stores/nativeUpdate.ts';
+  import { syncStatus } from '#lib/stores/sync.ts';
 
   /** The installed app is behind and can update in place. */
   const appBehind = $derived($updateState.available && $updateState.mode === 'inplace');

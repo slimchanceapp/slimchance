@@ -1,9 +1,9 @@
 import { writable, get } from 'svelte/store';
-import { supabase } from '$lib/db/client';
-import db from '$lib/db/dexie';
+import { supabase } from '#lib/db/client.ts';
+import db from '#lib/db/dexie.ts';
 import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js';
 import { notify } from './notices';
-import { pageAll } from '$lib/paging';
+import { pageAll } from '#lib/paging.ts';
 import { userId } from './user';
 
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error';

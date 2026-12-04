@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { userId } from '$lib/stores/user';
-  import { upsertRecord, syncStatus } from '$lib/stores/sync';
-  import { liveAlarms } from '$lib/stores/live';
-  import Modal from '$lib/components/Modal.svelte';
-  import { swipeActions } from '$lib/actions/swipe';
-  import { scheduleNativeAlarms, type AlarmRow } from '$lib/moments/nativeAlarms';
-  import db from '$lib/db/dexie';
-  import Moments from '$lib/components/Moments.svelte';
+  import { userId } from '#lib/stores/user.ts';
+  import { upsertRecord, syncStatus } from '#lib/stores/sync.ts';
+  import { liveAlarms } from '#lib/stores/live.ts';
+  import Modal from '#lib/components/Modal.svelte';
+  import { swipeActions } from '#lib/actions/swipe.ts';
+  import { scheduleNativeAlarms, type AlarmRow } from '#lib/moments/nativeAlarms.ts';
+  import db from '#lib/db/dexie.ts';
+  import Moments from '#lib/components/Moments.svelte';
 
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const DAYS_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -97,7 +97,7 @@
   async function deleteAlarm(alarm: any) {
     await db.table('alarms').delete(alarm.id);
     syncStatus.set('syncing');
-    const { error } = await (await import('$lib/db/client')).supabase
+    const { error } = await (await import('#lib/db/client.ts')).supabase
       .from('alarms').delete().eq('id', alarm.id).eq('user_id', uid);
     if (error) console.error('Delete failed:', error);
     syncStatus.set('synced');
@@ -111,7 +111,7 @@
     webPushState = Notification.permission === 'granted' ? 'on' : Notification.permission === 'denied' ? 'blocked' : 'ask';
   });
   async function allowWebPush() {
-    const { subscribeWebPush } = await import('$lib/push');
+    const { subscribeWebPush } = await import('#lib/push.ts');
     await subscribeWebPush(uid);
     webPushState = Notification.permission === 'granted' ? 'on' : Notification.permission === 'denied' ? 'blocked' : 'ask';
   }

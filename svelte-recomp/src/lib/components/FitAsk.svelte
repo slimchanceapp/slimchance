@@ -2,12 +2,12 @@
   // "Is Slim Chance for you?" on days 3 to 7, once (src/lib/fit.ts). One tap,
   // then one tap for what's in the way; words go to hello@. Asked once even
   // if the reason is skipped: a question that comes back is a nag.
-  import { user } from '$lib/stores/user';
-  import { liveProfile } from '$lib/stores/live';
-  import { todayDate } from '$lib/stores/refresh';
-  import { noteEvent } from '$lib/metrics/events';
-  import { ymd } from '$lib/date';
-  import { FIT_ANSWERS, FIT_REASONS, fitAskDue } from '$lib/metrics';
+  import { user } from '#lib/stores/user.ts';
+  import { liveProfile } from '#lib/stores/live.ts';
+  import { todayDate } from '#lib/stores/refresh.ts';
+  import { noteEvent } from '#lib/metrics/events.ts';
+  import { ymd } from '#lib/date.ts';
+  import { FIT_ANSWERS, FIT_REASONS, fitAskDue } from '#lib/metrics/index.ts';
 
   const KEY = 'recompos.fitAsked';
   const _p = liveProfile();

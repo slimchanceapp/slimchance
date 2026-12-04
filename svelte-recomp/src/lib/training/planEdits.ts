@@ -6,7 +6,7 @@
 // Each change writes the whole week (or every session) in one request, all or
 // nothing (upsertRecords): until someone has saved their own, the app shows a
 // default week, and saving one day alone would leave the others behind.
-import { upsertRecords } from '$lib/stores/sync';
+import { upsertRecords } from '#lib/stores/sync.ts';
 import type { PlanDay, PlanSession } from './data/workoutPlanDefaults';
 
 const stamp = () => new Date().toISOString();

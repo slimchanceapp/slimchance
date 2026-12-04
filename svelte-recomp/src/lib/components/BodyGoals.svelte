@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { todayYmd } from '$lib/date';
-  import { userId } from '$lib/stores/user';
-  import { upsertRecord } from '$lib/stores/sync';
-  import { liveWeights, liveGoal, liveLog, liveGoalReason, liveTracks, liveProfile } from '$lib/stores/live';
-  import { ageFrom } from '$lib/profile';
-  import { projectGoal, projectGoalWithTdee, ACTIVITY_LABELS, type ActivityLevel } from '$lib/nutrition';
-  import { waterTargetLitres } from '$lib/nutrition';
-  import { body } from '$lib/stores/body';
-  import { saveWeighIn, NeedsConfirm } from '$lib/body/weighIn';
-  import MiniChart from '$lib/components/MiniChart.svelte';
-  import WeightInput from '$lib/components/WeightInput.svelte';
-  import { dwt, unitWord, wt as fmtW, wtShortU } from '$lib/units';
+  import { todayYmd } from '#lib/date.ts';
+  import { userId } from '#lib/stores/user.ts';
+  import { upsertRecord } from '#lib/stores/sync.ts';
+  import { liveWeights, liveGoal, liveLog, liveGoalReason, liveTracks, liveProfile } from '#lib/stores/live.ts';
+  import { ageFrom } from '#lib/profile.ts';
+  import { projectGoal, projectGoalWithTdee, ACTIVITY_LABELS, type ActivityLevel } from '#lib/nutrition/index.ts';
+  import { waterTargetLitres } from '#lib/nutrition/index.ts';
+  import { body } from '#lib/stores/body.ts';
+  import { saveWeighIn, NeedsConfirm } from '#lib/body/weighIn.ts';
+  import MiniChart from '#lib/components/MiniChart.svelte';
+  import WeightInput from '#lib/components/WeightInput.svelte';
+  import { dwt, unitWord, wt as fmtW, wtShortU } from '#lib/units.ts';
 
   let uid = $state('');
   userId.subscribe((v) => { if (v) uid = v; });

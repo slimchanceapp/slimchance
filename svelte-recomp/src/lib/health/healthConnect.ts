@@ -11,17 +11,17 @@
  * build is completely unaffected.
  */
 import { writable } from 'svelte/store';
-import db from '$lib/db/dexie';
-import { supabase } from '$lib/db/client';
-import { upsertRecords } from '$lib/stores/sync';
+import db from '#lib/db/dexie.ts';
+import { supabase } from '#lib/db/client.ts';
+import { upsertRecords } from '#lib/stores/sync.ts';
 import { buildActivitySessions } from '../training/index';
 import { sleepNights, asleepSpans, sleepReadFrom } from './sleep';
-import { hasPlugin, isAndroidApp, isIOSApp } from '$lib/platform';
+import { hasPlugin, isAndroidApp, isIOSApp } from '#lib/platform.ts';
 import { type RecordType, READ_TYPES, READ_PERMISSION, WRITE_TYPES, canWrite, readTypesKey } from './permissions';
 import { pickOriginByDay, countOrigins, percentile, changedDays, sameSessions } from './dedupe';
 import { WATCH_BRANDS, preferredSource, watchAppsFound, type WatchBrand } from './watches';
 import { scaleDays } from './scaleWeights';
-import { notify } from '$lib/stores/notices';
+import { notify } from '#lib/stores/notices.ts';
 
 
 // Set by aggregate(), read by the sync that calls it, so the per-source step

@@ -1175,7 +1175,7 @@ check('one definition of "trained today", and the watch counts', async () => {
   assert.ok(!trainedDates([], [], [{ date: 'f', sets: [{ reps: 0 }] }]).size, 'an empty template row does not');
   const { readFileSync } = await import('node:fs');
   for (const f of ['src/routes/+page.svelte', 'src/routes/+layout.svelte', 'src/routes/workouts/+page.svelte', 'src/lib/stores/body.ts', 'src/lib/stores/review.ts']) {
-    assert.match(readFileSync(f, 'utf8'), /import \{[^}]*\btrainedDates\b[^}]*\} from '\$lib\/training'/, `${f} asks the one definition`);
+    assert.match(readFileSync(f, 'utf8'), /import \{[^}]*\btrainedDates\b[^}]*\} from '#lib\/training\/index\.ts'/, `${f} asks the one definition`);
   }
   assert.match(readFileSync('src/routes/+layout.svelte', 'utf8'), /workoutLoggedToday: trainedDates\(/);
   assert.match(readFileSync('src/routes/+layout.svelte', 'utf8'), /watchTrains: \(\(\$_nudgeActivity as any\[\]\) \|\| \[\]\)\.some\(\(a\) => a\.source === 'watch'/);
@@ -1375,7 +1375,7 @@ check('every notification wears the Slim Chance mark: the coin, in the app’s y
     const ln = JSON.parse(readFileSync(f, 'utf8')).plugins?.LocalNotifications;
     assert.deepEqual(ln, { smallIcon: 'ic_stat_moderly', iconColor: '#FCC419' }, f);
   }
-  const sw = readFileSync('src/service-worker.ts', 'utf8');
+  const sw = readFileSync('src/service-worker/index.ts', 'utf8');
   assert.ok(!/badge: base \+ '\/icon\.svg'/.test(sw) && existsSync('static/badge-96.png'), 'a monochrome PNG badge, not the colour SVG');
 });
 
@@ -1498,7 +1498,7 @@ check('a sideways swipe on a main screen moves to the next tab, and never steals
   assert.match(st, /slide\(next, landed \? null : restingAt/);
   assert.match(st, /slide\(cur, null\);\s*still_\(cur\);/, 'a swipe let go short puts the tab back unmoved');
   assert.doesNotMatch(st, /await new Promise\(requestAnimationFrame\)/, 'no waiting on a frame mid-gesture');
-  assert.match(readFileSync('src/lib/components/BottomNav.svelte', 'utf8'), /if \(currentPath === base \+ tabId\) document\.getElementById\('pages'\)/, "tapping another tab keeps this tab's place; tapping the tab you're on goes to its top");
+  assert.match(readFileSync('src/lib/components/BottomNav.svelte', 'utf8'), /if \(currentPath === tabId\) document\.getElementById\('pages'\)/, "tapping another tab keeps this tab's place; tapping the tab you're on goes to its top");
   // A page's own tabs are a strip too, every view built once and kept.
   const sv = readFileSync('src/lib/components/SwipeViews.svelte', 'utf8');
   assert.match(sv, /inert=\{i !== index\}/);
@@ -1926,7 +1926,7 @@ check('the figure is a drawn person that moves only on screen and holds still wh
   assert.match(cv, /href="https:\/\/www\.youtube\.com\/watch\?v=\{\$coachVideo\.vid\}" target="_blank" rel="noopener noreferrer"/, 'YouTube itself, when the embed won\'t play');
   assert.match(cv, /navigator\.onLine[\s\S]*The drawing on the card works offline/, 'offline, it says so');
   assert.match(readFileSync('src/routes/workouts/+page.svelte', 'utf8'), /onclick=\{\(\) => coachVideo\.set\(\{ vid, name \}\)\}>Watch a coach do it/, 'opened only by a tap');
-  assert.match(readFileSync('src/routes/+layout.svelte', 'utf8'), /\{#if \$coachVideo\}\{#await import\('\$lib\/components\/CoachVideo\.svelte'\)/, 'loaded with the first video, not the first screen');
+  assert.match(readFileSync('src/routes/+layout.svelte', 'utf8'), /\{#if \$coachVideo\}\{#await import\('#lib\/components\/CoachVideo\.svelte'\)/, 'loaded with the first video, not the first screen');
   assert.ok(!existsSync('static/exercises'), 'the borrowed photos are gone (536 KB less to download for offline)');
 });
 
@@ -3816,7 +3816,7 @@ check('food search knows where you shop: your country first, names in your langu
   assert.match(src, /body: \{ q, country: await myCountry\(\), lang \}/, 'the app says where it is and what language it reads');
   assert.match(src, /rankProducts\(data\?\.hits \?\? \[\], q, 12, data\?\.market, lang\)/);
   assert.match(readFileSync('src/routes/where/+server.ts', 'utf8'), /request\.headers\.get\('x-vercel-ip-country'\)/, 'the country comes from where the request came from');
-  assert.match(readFileSync('src/service-worker.ts', 'utf8'), /if \(url\.pathname === '\/where'\) return;/, 'the service worker never answers /where from its cache: a traveller is where they are now');
+  assert.match(readFileSync('src/service-worker/index.ts', 'utf8'), /if \(url\.pathname === '\/where'\) return;/, 'the service worker never answers /where from its cache: a traveller is where they are now');
   assert.doesNotMatch(readFileSync('src/lib/components/FoodLogger.svelte', 'utf8'), /SK\/CZ/, 'no country is built into the labels');
 });
 
@@ -4575,8 +4575,8 @@ check('the build is stamped with its commit only when ship gives one', async () 
   // 2026-10-30: a version name made up in svelte.config.js differed between
   // `vite build` and `vite preview`, and the local preview crashed on start.
   const { readFileSync } = await import('node:fs');
-  const cfg = readFileSync('svelte.config.js', 'utf8');
-  assert.match(cfg, /\.\.\.\(process\.env\.APP_VERSION \? \{ version: \{ name: process\.env\.APP_VERSION \} \} : \{\}\)/);
+  const cfg = readFileSync('vite.config.ts', 'utf8'); // svelte.config.js until SvelteKit 3 (Pact m47)
+  assert.match(cfg, /version: \{ \.\.\.\(process\.env\.APP_VERSION \? \{ name: process\.env\.APP_VERSION \} : \{\}\), pollInterval: 0 \}/);
   assert.match(readFileSync('scripts/ship.sh', 'utf8'), /--build-env APP_VERSION="\$SHA"/);
   assert.match(readFileSync('scripts/smoke.mjs', 'utf8'), /page\.on\('pageerror'/, 'the live check runs the first screen, not only its HTML');
 });
@@ -4722,8 +4722,8 @@ check('the opening screen, a slow tab and pull-to-refresh show the person flippi
   // screen stays as it was), its throw on the clock the drawing file started.
   // (Only figureCanvas is imported lazily: a lazy import of figure.ts itself
   // would bring all of it, the SVG writer only scripts use included: +4.5 KB.)
-  assert.match(cf, /import\('\$lib\/figureCanvas'\)\.then\(\(fc\) =>/);
-  assert.doesNotMatch(cf, /import\(\s*'\$lib\/figure'\s*\)|^\s*import [^(]*from '\$lib\/figure(Canvas)?'/m, 'no static import, and figure.ts never lazily whole');
+  assert.match(cf, /import\('#lib\/figureCanvas\.ts'\)\.then\(\(fc\) =>/);
+  assert.doesNotMatch(cf, /import\(\s*'#lib\/figure\.ts'\s*\)|^\s*import [^(]*from '#lib\/figure(Canvas)?\.ts'/m, 'no static import, and figure.ts never lazily whole');
   assert.match(cf, /fc\.flipCoin\(canvas, t0\)/, 'the throw keeps its time');
   assert.match(cf, /if \(matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches\) return;/, 'less motion keeps the still drawing');
   const layout = readFileSync('src/routes/+layout.svelte', 'utf8');
@@ -5575,10 +5575,10 @@ check('the widget fits every size from 2x1 to 4x2, opens the food logger ready, 
   const links = readFileSync('src/lib/moments/widgetLinks.ts', 'utf8');
   assert.match(links, /App\.getLaunchUrl\(\)[\s\S]*?sessionStorage\.getItem\('widget-launch'\) !== launch[\s\S]*?App\.addListener\('appUrlOpen', \(e\) => open\(e\.url\)\)/, 'the launch link once, then each link while open');
   const layout = readFileSync('src/routes/+layout.svelte', 'utf8');
-  assert.match(layout, /import\('\$lib\/moments\/widgetLinks'\)/, 'loaded when needed, never on the first screen');
+  assert.match(layout, /import\('#lib\/moments\/widgetLinks\.ts'\)/, 'loaded when needed, never on the first screen');
   assert.doesNotMatch(layout, /^\s*import [^;]*moments\/widgetLinks/m);
   const food = readFileSync('src/routes/recipes/+page.svelte', 'utf8');
-  assert.match(food, /if \(add === 'scan'\) logger\.startScan\(\);\s*else logger\.askPhoto\(\);[\s\S]*?goto\(`\$\{base\}\/recipes`, \{ replaceState: true, noScroll: true, keepFocus: true \}\);/);
+  assert.match(food, /if \(add === 'scan'\) logger\.startScan\(\);\s*else logger\.askPhoto\(\);[\s\S]*?goto\(`\/recipes`, \{ replace: true, reset: false \}\);/);
   const fl = readFileSync('src/lib/components/FoodLogger.svelte', 'utf8');
   assert.match(fl, /export function startScan\(\) \{ notice = ''; photoAsk = false; scanning = true; \}/);
   assert.match(fl, /export function askPhoto\(\)/);
@@ -5693,10 +5693,10 @@ check('an error report says which build it came from', async () => {
   // name is SvelteKit's version, which ship sets to the commit.
   const { readFileSync } = await import('node:fs');
   const log = readFileSync('src/lib/errorLog.ts', 'utf8');
-  assert.match(log, /import \{ version \} from '\$app\/environment';/);
+  assert.match(log, /import \{ version \} from '\$app\/env';/);
   assert.match(log, /p_app_version: version,/);
   assert.doesNotMatch(log, /__APP_VERSION__/, 'nothing defines that global');
-  assert.match(readFileSync('svelte.config.js', 'utf8'), /process\.env\.APP_VERSION \? \{ version: \{ name: process\.env\.APP_VERSION \} \}/);
+  assert.match(readFileSync('vite.config.ts', 'utf8'), /process\.env\.APP_VERSION \? \{ name: process\.env\.APP_VERSION \} : \{\}/);
   assert.match(readFileSync('scripts/ship.sh', 'utf8'), /--build-env APP_VERSION="\$SHA"/);
 });
 
@@ -5968,7 +5968,7 @@ check('settings come in six named groups, and the morning briefing is one tap fr
   const menu = layout.slice(layout.indexOf('<Modal open={menuOpen}'), layout.indexOf('</Modal>', layout.indexOf('<Modal open={menuOpen}')));
   const groups = [...menu.matchAll(/<div class="menu-sec">([^<]+)<\/div>/g)].map((m) => m[1]);
   assert.deepEqual(groups, ['Reminders', 'Display', 'Extras', 'Your data', 'About', 'Account']);
-  assert.match(menu, /<div class="menu-sec">Reminders<\/div>\s*<a class="menu-item" href="\{base\}\/alarms"/);
+  assert.match(menu, /<div class="menu-sec">Reminders<\/div>\s*<a class="menu-item" href="\/alarms"/);
   for (const row of ['Theme', 'Text size', 'Weight in', 'Haptics', 'AI coach', 'Period-aware weight', 'Import weigh-ins', 'Export my data', 'Export as spreadsheet', 'Privacy', 'Source code', 'Delete my account'])
     assert.ok(menu.includes(`>${row}<`), `${row} is still there`);
 });
@@ -7070,7 +7070,7 @@ check('the morning and evening notes are counted when they reach the phone and w
   assert.match(readFileSync(`../supabase/migrations/${sql}`, 'utf8'), /'brief_shown', 'brief_tap', 'evening_shown', 'evening_tap'/, 'the server takes them');
   const layout = readFileSync('src/routes/+layout.svelte', 'utf8');
   assert.match(layout, /momentsStatus\(\)\.then\(\(s\) => \{[\s\S]*?if \(today\(s\?\.morning\?\.postedAt\)\) noteEvent\('brief_shown'\);[\s\S]*?if \(today\(s\?\.evening\?\.postedAt\)\) noteEvent\('evening_shown'\);/, 'shown: posted today, read at the next open');
-  assert.match(layout, /followWidgetLinks\(\(to\) => \{ if \(!gone\) goto\(`\$\{base\}\$\{to\}`\); \}, \(key\) => noteEvent\(key === 'morning' \? 'brief_tap' : 'evening_tap'\)\)/, 'tapped: counted as the link opens Today');
+  assert.match(layout, /followWidgetLinks\(\(to\) => \{ if \(!gone\) goto\(to\); \}, \(key\) => noteEvent\(key === 'morning' \? 'brief_tap' : 'evening_tap'\)\)/, 'tapped: counted as the link opens Today');
   const rx = readFileSync('android/app/src/main/java/com/toxicminds/recompos/MomentReceiver.java', 'utf8');
   assert.match(rx, /new Intent\(Intent\.ACTION_VIEW, Uri\.parse\("slimchance:\/\/moment\/" \+ m\.key\), ctx, MainActivity\.class\)/, 'the note opens the app with its link');
 });
@@ -7253,7 +7253,7 @@ check('Today asks one thing on day one', async () => {
 check('old /track and /plan links open Food', async () => {
   const { readFileSync } = await import('node:fs');
   for (const r of ['track', 'plan']) {
-    assert.match(readFileSync(`src/routes/${r}/+page.svelte`, 'utf8'), /goto\(base \+ '\/recipes', \{ replaceState: true \}\)/, `/${r}`);
+    assert.match(readFileSync(`src/routes/${r}/+page.svelte`, 'utf8'), /goto\('\/recipes', \{ replace: true \}\)/, `/${r}`);
   }
 });
 
@@ -7267,11 +7267,8 @@ check('ship stops on any high advisory nobody has read, and an accepted one hold
   for (const [id, a] of Object.entries(acc).filter(([k]) => k.startsWith('GHSA-'))) {
     assert.ok(a.reason?.length > 40 && /^\d{4}-\d{2}-\d{2}$/.test(a.until ?? ''), `${id}: a reason and a date to look again`);
   }
-  if (acc['GHSA-3r8g-jcqq-3p5j']) {
-    assert.doesNotMatch(readFileSync('svelte.config.js', 'utf8'), /remoteFunctions/, 'the SvelteKit DoS is accepted because remote functions are off');
-    const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [e.name]));
-    assert.ok(!walk('src').some((f) => /\.remote\.(ts|js)$/.test(f)), 'no remote function files');
-  }
+  // (SvelteKit's remote-functions DoS, accepted on 18 Nov, is fixed by SvelteKit 3: Pact m47.)
+  assert.ok(!acc['GHSA-3r8g-jcqq-3p5j'], 'SvelteKit 3 fixed it: no longer accepted');
   const { gate } = await import('./audit-gate.mjs');
   const audit = (sev, url) => ({ vulnerabilities: { x: { via: [{ url, severity: sev, name: 'x' }, 'y'] } } });
   assert.deepEqual(gate(audit('high', 'https://github.com/advisories/GHSA-aaaa-bbbb-cccc'), {}, '2026-11-18').map((x) => x.id), ['GHSA-aaaa-bbbb-cccc'], 'a new high stops ship');
@@ -7297,17 +7294,18 @@ check('tar runs only inside Capacitor’s build tool, never in the app: why its 
   assert.ok(Object.values(accepted).filter((a) => a.package === 'tar').every((a) => a.until <= '2026-12-21'), 'tar is accepted for weeks, not for good');
 });
 
-check('GitHub’s package warnings: SvelteKit’s cookie is the fixed one, and SvelteKit’s own stay out of reach until the upgrade', async () => {
+check('GitHub’s package warnings: SvelteKit 3 brings the fixed cookie and fixes its own', async () => {
   // 1 Dec (Pact m42): five open Dependabot alerts. cookie <0.7 (GHSA-pxg6-pf52-xh8x)
-  // came in under SvelteKit 2 and is fixed by an override. The four SvelteKit
-  // ones are fixed only in SvelteKit 3 (Pact m47, 15 Dec), and each needs a
-  // feature this app doesn't use; they were dismissed on GitHub for that
-  // reason, which holds only while these do.
+  // came in under SvelteKit 2 and was fixed by an override; the four SvelteKit
+  // ones were fixed only in SvelteKit 3. 4 Dec (Pact m47): on SvelteKit 3, which
+  // brings cookie 2 itself, so the override is gone and the four are fixed.
   const { readFileSync, readdirSync } = await import('node:fs');
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-  assert.match(pkg.overrides?.cookie ?? '', /^\^?0\.7\.\d+$/, 'package.json overrides cookie to 0.7');
-  const [maj, min] = JSON.parse(readFileSync('node_modules/cookie/package.json', 'utf8')).version.split('.').map(Number);
-  assert.ok(maj > 0 || min >= 7, 'the installed cookie is 0.7 or newer');
+  assert.ok(!pkg.overrides?.cookie, 'no cookie override: it would pin SvelteKit 3 back to an old cookie');
+  const [maj] = JSON.parse(readFileSync('node_modules/cookie/package.json', 'utf8')).version.split('.').map(Number);
+  assert.ok(maj >= 2, 'the installed cookie is 2 or newer (SvelteKit 3’s own)');
+  const kit = JSON.parse(readFileSync('node_modules/@sveltejs/kit/package.json', 'utf8')).version.split('.').map(Number);
+  assert.ok(kit[0] > 3 || (kit[0] === 3 && (kit[1] > 1 || (kit[1] === 1 && kit[2] >= 1))), `SvelteKit ${kit.join('.')} has the four fixes (3.1.1 or newer)`);
   // 1 Dec: npm's audit then stopped ship on cross-spawn <7.1 (GHSA-ghv9-86vm-4v8m,
   // critical, Windows batch files), under Capacitor's CLI. Same fix: an override.
   assert.match(pkg.overrides?.['cross-spawn'] ?? '', /^\^?7\.(1|[2-9])\.\d+$/, 'package.json overrides cross-spawn to 7.1+');
@@ -7315,8 +7313,8 @@ check('GitHub’s package warnings: SvelteKit’s cookie is the fixed one, and S
   assert.ok(cs[0] > 7 || (cs[0] === 7 && cs[1] >= 1), `the installed cross-spawn is 7.1 or newer (${cs.join('.')})`);
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
   const src = walk('src').filter((f) => /\.(svelte|ts|js)$/.test(f));
-  // GHSA-3r8g-jcqq-3p5j, GHSA-6cf5-gc4q-fm3x: remote functions (form, query.batch).
-  assert.doesNotMatch(readFileSync('svelte.config.js', 'utf8'), /remoteFunctions/);
+  // GHSA-3r8g-jcqq-3p5j, GHSA-6cf5-gc4q-fm3x: remote functions (form, query.batch); still off.
+  assert.doesNotMatch(readFileSync('vite.config.ts', 'utf8'), /remoteFunctions/);
   assert.ok(!src.some((f) => /\.remote\.(ts|js)$/.test(f)), 'no remote function files');
   // GHSA-pfhg-q3qv-9q6r: redirects from forms enhanced with use:enhance.
   for (const f of src) assert.doesNotMatch(readFileSync(f, 'utf8'), /use:enhance|\$app\/forms/, `${f} enhances a form`);

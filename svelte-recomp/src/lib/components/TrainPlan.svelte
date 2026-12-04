@@ -1,19 +1,19 @@
 <script lang="ts">
-  import { watchSays } from '$lib/stores/body';
+  import { watchSays } from '#lib/stores/body.ts';
   // The coach arranges the rest of your training week (pact m14, 2026-11-10):
   // your own sessions, walks and rest over the days left. src/lib/trainPlan.ts
   // refuses anything else: never a new exercise or load, never more sessions
   // than are left, spaced out, and an easy day when your body asks for one.
   // Only for people who turned the coach on, like the meal plan (CoachPlan).
-  import { coachOn, coachNotes } from '$lib/stores/brain';
-  import { todayDate } from '$lib/stores/refresh';
-  import { liveBiometrics } from '$lib/stores/live';
-  import { readyToday } from '$lib/health';
-  import { shiftYmd, mondayOf } from '$lib/date';
-  import { supabase } from '$lib/db/client';
-  import { checkTrainPlan, type CheckedTrainPlan, type TrainDay } from '$lib/training';
-  import { trainPlan } from '$lib/stores/trainPlan';
-  import { liveAlarms } from '$lib/stores/live';
+  import { coachOn, coachNotes } from '#lib/stores/brain.ts';
+  import { todayDate } from '#lib/stores/refresh.ts';
+  import { liveBiometrics } from '#lib/stores/live.ts';
+  import { readyToday } from '#lib/health/index.ts';
+  import { shiftYmd, mondayOf } from '#lib/date.ts';
+  import { supabase } from '#lib/db/client.ts';
+  import { checkTrainPlan, type CheckedTrainPlan, type TrainDay } from '#lib/training/index.ts';
+  import { trainPlan } from '#lib/stores/trainPlan.ts';
+  import { liveAlarms } from '#lib/stores/live.ts';
 
   // His report (19 Nov): the coach made a week he couldn't follow, blind to
   // his own week. It now gets, for each day left, the session he planned, his

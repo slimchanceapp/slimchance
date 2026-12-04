@@ -6,13 +6,13 @@
   // in that app when nothing has arrived. "Not now" is remembered.
   // Then, once that's answered, the morning note: Android's notification
   // permission, asked here rather than by a background reminder.
-  import { user } from '$lib/stores/user';
-  import { noteEvent } from '$lib/metrics/events';
-  import { isAndroidApp } from '$lib/platform';
-  import { healthConnect, syncHealthConnect, openHealthConnectSettings, installedWatchApps, openWatchApp } from '$lib/health/healthConnect';
-  import { brandForPackage, setupHelp, type WatchBrand } from '$lib/health/watches';
-  import { notesPermission } from '$lib/moments/nativeAlarms';
-  import { speak } from '$lib/stores/toast';
+  import { user } from '#lib/stores/user.ts';
+  import { noteEvent } from '#lib/metrics/events.ts';
+  import { isAndroidApp } from '#lib/platform.ts';
+  import { healthConnect, syncHealthConnect, openHealthConnectSettings, installedWatchApps, openWatchApp } from '#lib/health/healthConnect.ts';
+  import { brandForPackage, setupHelp, type WatchBrand } from '#lib/health/watches.ts';
+  import { notesPermission } from '#lib/moments/nativeAlarms.ts';
+  import { speak } from '#lib/stores/toast.ts';
 
   const KEY = 'recompos.healthAskLater';
   let later = $state((() => { try { return !!localStorage.getItem(KEY); } catch { return false; } })());

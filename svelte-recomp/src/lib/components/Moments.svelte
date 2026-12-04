@@ -4,13 +4,13 @@
   // src/lib/briefing.ts and src/lib/hold.ts. When they go out: MomentClock.java
   // on Android, Moments.swift on the iPhone.
   import { onMount } from 'svelte';
-  import { briefings, holds, momentSetting, forecast, refreshForecast, saveMoments, type MomentSetting } from '$lib/stores/moments';
-  import { momentsStatus, momentsSupport, showMomentNow, type MomentsState } from '$lib/moments/nativeAlarms';
-  import { isAndroidApp, isIOSApp, isNativeApp } from '$lib/platform';
-  import { holdAfter } from '$lib/moments';
-  import { locationRefused } from '$lib/moments/weather';
-  import { todayDate } from '$lib/stores/refresh';
-  import { updateState } from '$lib/stores/nativeUpdate';
+  import { briefings, holds, momentSetting, forecast, refreshForecast, saveMoments, type MomentSetting } from '#lib/stores/moments.ts';
+  import { momentsStatus, momentsSupport, showMomentNow, type MomentsState } from '#lib/moments/nativeAlarms.ts';
+  import { isAndroidApp, isIOSApp, isNativeApp } from '#lib/platform.ts';
+  import { holdAfter } from '#lib/moments/index.ts';
+  import { locationRefused } from '#lib/moments/weather.ts';
+  import { todayDate } from '#lib/stores/refresh.ts';
+  import { updateState } from '#lib/stores/nativeUpdate.ts';
 
   // The moments live in the phone apps: Android posts each at the first unlock,
   // the iPhone (which tells no app it was unlocked) leaves it on the lock screen.

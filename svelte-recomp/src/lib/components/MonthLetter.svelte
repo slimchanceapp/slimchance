@@ -4,11 +4,11 @@
   // words (journal.ts monthLetter). Remembering is what keeping weight off runs
   // on, and a solo journey has nobody else to do the remembering. It stays
   // in the Progress journal after it's put away.
-  import { liveDailyLogs, liveWeights, liveProfile } from '$lib/stores/live';
-  import { todayDate } from '$lib/stores/refresh';
-  import { lastMonth, monthLetter } from '$lib/moments';
-  import type { MilestoneSetting } from '$lib/body';
-  import { dwt, wt, wtNum, wtShortU } from '$lib/units';
+  import { liveDailyLogs, liveWeights, liveProfile } from '#lib/stores/live.ts';
+  import { todayDate } from '#lib/stores/refresh.ts';
+  import { lastMonth, monthLetter } from '#lib/moments/index.ts';
+  import type { MilestoneSetting } from '#lib/body/index.ts';
+  import { dwt, wt, wtNum, wtShortU } from '#lib/units.ts';
 
   const _daily = liveDailyLogs();
   const _weights = liveWeights();

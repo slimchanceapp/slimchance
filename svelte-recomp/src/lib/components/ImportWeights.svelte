@@ -6,12 +6,12 @@
   // An Apple Health export can be hundreds of megabytes, so it's read in
   // pieces rather than all at once.
   import Modal from './Modal.svelte';
-  import { appleParsed, appleRecords, guessUnit, parseWeightFile, readingsFrom, type ParsedFile, type RawReading } from '$lib/body';
-  import { upsertRecords } from '$lib/stores/sync';
-  import { supabase } from '$lib/db/client';
-  import db from '$lib/db/dexie';
-  import { userId } from '$lib/stores/user';
-  import { weightUnit, wt } from '$lib/units';
+  import { appleParsed, appleRecords, guessUnit, parseWeightFile, readingsFrom, type ParsedFile, type RawReading } from '#lib/body/index.ts';
+  import { upsertRecords } from '#lib/stores/sync.ts';
+  import { supabase } from '#lib/db/client.ts';
+  import db from '#lib/db/dexie.ts';
+  import { userId } from '#lib/stores/user.ts';
+  import { weightUnit, wt } from '#lib/units.ts';
 
   let { open = false, onclose }: { open?: boolean; onclose: () => void } = $props();
 

@@ -19,9 +19,9 @@
 //    on a timer and on every manual refresh.
 
 import { writable, derived, get } from 'svelte/store';
-import { todayYmd } from '$lib/date';
+import { todayYmd } from '#lib/date.ts';
 import { refetchAll } from './sync';
-import { syncHealthConnect } from '$lib/health/healthConnect';
+import { syncHealthConnect } from '#lib/health/healthConnect.ts';
 
 /** Reactive "current time" in ms. Read this in any $derived that uses Date.now(). */
 export const nowTick = writable<number>(Date.now());

@@ -27,7 +27,7 @@ export async function subscribeWebPush(uid: string): Promise<boolean> {
       });
       console.log('[Push] new subscription created:', sub.endpoint);
     }
-    const { supabase } = await import('$lib/db/client');
+    const { supabase } = await import('#lib/db/client.ts');
     const { error } = await supabase.from('push_subscriptions').upsert(
       { user_id: uid, subscription: sub.toJSON(), updated_at: new Date().toISOString() },
       { onConflict: 'user_id' }

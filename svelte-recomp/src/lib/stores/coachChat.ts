@@ -1,13 +1,13 @@
 // Talk to your coach (Pact m49): the chat's side of the conversation, on its
 // own so only the chat page downloads it (the first screen stays as it was).
 import { get } from 'svelte/store';
-import { supabase } from '$lib/db/client';
-import { checkAnswer, checkActions, DAY_NAMES, type AskSource, type ChatWeek, type CoachAction } from '$lib/coach';
-import { body } from '$lib/stores/body';
-import { liveActivitySessions, liveBiometrics, liveDailySteps, liveFoodLogs, liveProfile, liveSessionCompletions, liveWeights, liveWorkoutLogs } from '$lib/stores/live';
-import { historyFacts } from '$lib/coach/history';
-import { toUnit, weightUnit } from '$lib/units';
-import { currentFacts, saveCoach } from '$lib/stores/brain';
+import { supabase } from '#lib/db/client.ts';
+import { checkAnswer, checkActions, DAY_NAMES, type AskSource, type ChatWeek, type CoachAction } from '#lib/coach/index.ts';
+import { body } from '#lib/stores/body.ts';
+import { liveActivitySessions, liveBiometrics, liveDailySteps, liveFoodLogs, liveProfile, liveSessionCompletions, liveWeights, liveWorkoutLogs } from '#lib/stores/live.ts';
+import { historyFacts } from '#lib/coach/history.ts';
+import { toUnit, weightUnit } from '#lib/units.ts';
+import { currentFacts, saveCoach } from '#lib/stores/brain.ts';
 
 const notesOf = (p: any): string | null => (p?.coach && typeof p.coach === 'object' ? p.coach.notes ?? null : null);
 

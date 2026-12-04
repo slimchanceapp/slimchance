@@ -1,9 +1,9 @@
 import { writable, derived, type Writable } from 'svelte/store';
 import { liveQuery } from 'dexie';
-import db from '$lib/db/dexie';
+import db from '#lib/db/dexie.ts';
 import { userId } from './user';
 import { nowTick } from './refresh';
-import { todayYmd } from '$lib/date';
+import { todayYmd } from '#lib/date.ts';
 import { useUnits } from './units';
 
 let currentUid = '';

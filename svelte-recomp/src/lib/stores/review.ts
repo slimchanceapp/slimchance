@@ -3,9 +3,9 @@
 // card for Monday..today, the check-in for the week that just ended.
 import { derived } from 'svelte/store';
 import { liveWeights, liveDailySteps, liveBiometrics, liveWorkoutLogs, liveActivitySessions, liveSessionCompletions } from './live';
-import { trainedDates } from '$lib/training';
+import { trainedDates } from '#lib/training/index.ts';
 import { body } from './body';
-import type { WeeklyReviewInput } from '$lib/weeklyReview';
+import type { WeeklyReviewInput } from '#lib/weeklyReview.ts';
 
 export const reviewInputs = derived(
   [body, liveWeights(), liveDailySteps(), liveBiometrics(), liveWorkoutLogs(), liveActivitySessions(), liveSessionCompletions()],

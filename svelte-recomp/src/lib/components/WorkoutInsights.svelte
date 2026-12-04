@@ -4,13 +4,13 @@
   // floor, which lifts have stalled, how consistent training has been, and
   // whether sleep is moving your gym output. All pure functions (unit-tested);
   // each card hides itself until there's enough data to say something honest.
-  import { liveWorkoutLogs, liveWorkoutSessions, liveActivitySessions, liveBiometrics } from '$lib/stores/live';
-  import { DEFAULT_SESSIONS } from '$lib/training';
-  import { muscleVolume } from '$lib/training';
-  import { liftStalls } from '$lib/training';
-  import { sleepPerformance } from '$lib/health';
-  import { trainingHeatmap } from '$lib/training';
-  import { sessionMuscleLoad } from '$lib/training';
+  import { liveWorkoutLogs, liveWorkoutSessions, liveActivitySessions, liveBiometrics } from '#lib/stores/live.ts';
+  import { DEFAULT_SESSIONS } from '#lib/training/index.ts';
+  import { muscleVolume } from '#lib/training/index.ts';
+  import { liftStalls } from '#lib/training/index.ts';
+  import { sleepPerformance } from '#lib/health/index.ts';
+  import { trainingHeatmap } from '#lib/training/index.ts';
+  import { sessionMuscleLoad } from '#lib/training/index.ts';
 
   const _logs = liveWorkoutLogs();
   const _sessions = liveWorkoutSessions();

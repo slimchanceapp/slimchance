@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { todayYmd } from '$lib/date';
+  import { todayYmd } from '#lib/date.ts';
   // Progress photo log with before/after slider comparison (Noom-style).
   // Photos are stored in Supabase Storage under a private, per-user
   // folder (progress-photos/{uid}/{date}-{angle}.jpg) with RLS scoping
@@ -9,12 +9,12 @@
   // standard file input `capture` attribute (opens the camera directly
   // on mobile) -- no extra camera-permission UI needed beyond what the
   // browser already provides for <input type=file capture>.
-  import { userId, isTrial } from '$lib/stores/user';
-  import { saveAccountOpen } from '$lib/stores/notices';
-  import { supabase } from '$lib/db/client';
-  import { liveProfile } from '$lib/stores/live';
-  import { fileToDownscaledDataUrl } from '$lib/image';
-  import { analyzeBodyPhoto, saveAnalysis, analyzedStoragePaths, healBodyFatTracks } from '$lib/bodyPhoto';
+  import { userId, isTrial } from '#lib/stores/user.ts';
+  import { saveAccountOpen } from '#lib/stores/notices.ts';
+  import { supabase } from '#lib/db/client.ts';
+  import { liveProfile } from '#lib/stores/live.ts';
+  import { fileToDownscaledDataUrl } from '#lib/image.ts';
+  import { analyzeBodyPhoto, saveAnalysis, analyzedStoragePaths, healBodyFatTracks } from '#lib/bodyPhoto.ts';
 
   // When a photo is analysed, the parent (BodyGoals) re-loads its physique
   // snapshots so the "where you're winning / bettering or worse" card updates.

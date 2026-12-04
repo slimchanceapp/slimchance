@@ -4,37 +4,36 @@
   // Everything here is derived from data the app was ALREADY collecting — weigh-ins,
   // logged sets, body-fat measurements, food. None of it needed new input; it just
   // had nowhere to be read together. See $lib/recomp.ts for the reasoning.
-  import { liveWeights, liveWorkoutLogs, liveTracks, liveFoodLogs, liveGoal, liveActivitySessions } from '$lib/stores/live';
-  import { body, stall, fitness, line, todayPulse, beforeAfter } from '$lib/stores/body';
-  import { editing } from '$lib/moments/commitments';
-  import { cleanPlans } from '$lib/moments';
-  import { upsertRecord } from '$lib/stores/sync';
-  import { userId } from '$lib/stores/user';
-  import Commitments from '$lib/components/Commitments.svelte';
-  import WeightInput from '$lib/components/WeightInput.svelte';
-  import { strengthTrend } from '$lib/training';
-  import { recompVerdict, verdictTone, leanMass, fatMass, type BodyFatPoint } from '$lib/recomp';
-  import { liveProfile } from '$lib/stores/live';
-  import { nowTick } from '$lib/stores/refresh';
-  import { shiftYmd } from '$lib/date';
-  import { proteinByTrainingDay } from '$lib/nutrition';
-  import { watchAgreement } from '$lib/health';
-  import MiniChart from '$lib/components/MiniChart.svelte';
-  import { changeWord, dwt, dwtNum, toUnit, unitWord, weightUnit, wt, wtNum, wtShort, wtShortU } from '$lib/units';
-  import WeeklyReview from '$lib/components/WeeklyReview.svelte';
-  import BodyGoals from '$lib/components/BodyGoals.svelte';
-  import ProgressPhotos from '$lib/components/ProgressPhotos.svelte';
-  import PageHero from '$lib/components/PageHero.svelte';
-  import WeekShape from '$lib/components/WeekShape.svelte';
-  import WeekJournal from '$lib/components/WeekJournal.svelte';
-  import WeightLine from '$lib/components/WeightLine.svelte';
-  import DetailRow from '$lib/components/DetailRow.svelte';
-  import AskNumbers from '$lib/components/AskNumbers.svelte';
-  import { coachOn } from '$lib/stores/brain';
-  import SlimTrack from '$lib/components/SlimTrack.svelte';
+  import { liveWeights, liveWorkoutLogs, liveTracks, liveFoodLogs, liveGoal, liveActivitySessions } from '#lib/stores/live.ts';
+  import { body, stall, fitness, line, todayPulse, beforeAfter } from '#lib/stores/body.ts';
+  import { editing } from '#lib/moments/commitments.ts';
+  import { cleanPlans } from '#lib/moments/index.ts';
+  import { upsertRecord } from '#lib/stores/sync.ts';
+  import { userId } from '#lib/stores/user.ts';
+  import Commitments from '#lib/components/Commitments.svelte';
+  import WeightInput from '#lib/components/WeightInput.svelte';
+  import { strengthTrend } from '#lib/training/index.ts';
+  import { recompVerdict, verdictTone, leanMass, fatMass, type BodyFatPoint } from '#lib/recomp.ts';
+  import { liveProfile } from '#lib/stores/live.ts';
+  import { nowTick } from '#lib/stores/refresh.ts';
+  import { shiftYmd } from '#lib/date.ts';
+  import { proteinByTrainingDay } from '#lib/nutrition/index.ts';
+  import { watchAgreement } from '#lib/health/index.ts';
+  import MiniChart from '#lib/components/MiniChart.svelte';
+  import { changeWord, dwt, dwtNum, toUnit, unitWord, weightUnit, wt, wtNum, wtShort, wtShortU } from '#lib/units.ts';
+  import WeeklyReview from '#lib/components/WeeklyReview.svelte';
+  import BodyGoals from '#lib/components/BodyGoals.svelte';
+  import ProgressPhotos from '#lib/components/ProgressPhotos.svelte';
+  import PageHero from '#lib/components/PageHero.svelte';
+  import WeekShape from '#lib/components/WeekShape.svelte';
+  import WeekJournal from '#lib/components/WeekJournal.svelte';
+  import WeightLine from '#lib/components/WeightLine.svelte';
+  import DetailRow from '#lib/components/DetailRow.svelte';
+  import AskNumbers from '#lib/components/AskNumbers.svelte';
+  import { coachOn } from '#lib/stores/brain.ts';
+  import SlimTrack from '#lib/components/SlimTrack.svelte';
   import { onMount, tick } from 'svelte';
   import { afterNavigate } from '$app/navigation';
-  import { base } from '$app/paths';
 
   // Body & Goals lives here now, not on Today. Today answers "what do I do
   // right now"; this screen answers "where is my body going" — and the numbers

@@ -14,9 +14,9 @@
 //   3. writes a body_fat `tracks` row -- which is what makes a photo actually
 //      "do the TDEE analysis" the way a typed measurement does.
 
-import { supabase } from '$lib/db/client';
-import { upsertRecord } from '$lib/stores/sync';
-import { todayYmd } from '$lib/date';
+import { supabase } from '#lib/db/client.ts';
+import { upsertRecord } from '#lib/stores/sync.ts';
+import { todayYmd } from '#lib/date.ts';
 
 export type Region = { key: string; label: string; score: number; note: string };
 

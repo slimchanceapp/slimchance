@@ -7,17 +7,17 @@
 // worth logged), at most three times. Whatever fails, the app's own plain
 // messages stand: no reply is never worse than the app without the coach.
 import { derived, get, writable, type Readable } from 'svelte/store';
-import { supabase } from '$lib/db/client';
+import { supabase } from '#lib/db/client.ts';
 import { body, watchSays } from './body';
 import { liveActivitySessions, liveFoodLogs, liveProfile, liveSchedule, liveSessionCompletions, liveWeights, liveWorkoutLogs } from './live';
 import { upsertRecord } from './sync';
 import { PRIVACY_VERSION, userId } from './user';
-import { buildFacts, checkReply, factsDigest, type BrainReply } from '$lib/coach';
-import { checkAnswer, type AskChecked } from '$lib/coach';
-import { trainedDates } from '$lib/training';
-import { cleanPlans } from '$lib/moments';
-import { frequentFoods } from '$lib/nutrition';
-import { toUnit, weightUnit } from '$lib/units';
+import { buildFacts, checkReply, factsDigest, type BrainReply } from '#lib/coach/index.ts';
+import { checkAnswer, type AskChecked } from '#lib/coach/index.ts';
+import { trainedDates } from '#lib/training/index.ts';
+import { cleanPlans } from '#lib/moments/index.ts';
+import { frequentFoods } from '#lib/nutrition/index.ts';
+import { toUnit, weightUnit } from '#lib/units.ts';
 
 const KEY = 'recompos.brain';
 const AFTER = 15 * 60;

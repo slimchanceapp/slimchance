@@ -13,10 +13,10 @@
  * without a single branch. The only difference is `source`, which exists so the
  * Health Connect sync knows not to delete rows it did not create.
  */
-import { supabase } from '$lib/db/client';
-import db from '$lib/db/dexie';
+import { supabase } from '#lib/db/client.ts';
+import db from '#lib/db/dexie.ts';
 import { EXERCISE_TYPES, QUICK_ACTIVITIES, type ActivitySession } from './exercise';
-import { todayYmd } from '$lib/date';
+import { todayYmd } from '#lib/date.ts';
 
 
 /** Rough kcal/min by activity kind — only used when the user gives no watch data. */

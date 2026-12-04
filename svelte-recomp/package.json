@@ -3,6 +3,10 @@
 	"private": true,
 	"version": "0.0.1",
 	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.ts",
+		"#lib/*": "./src/lib/*"
+	},
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
@@ -14,20 +18,20 @@
 		"figures": "node scripts/figures.mjs",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"ship": "sh scripts/ship.sh",
-		"verify": "node scripts/selfcheck.js && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --threshold error && vite build && node scripts/bundle-check.mjs"
+		"verify": "node scripts/selfcheck.js && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --threshold error && tsc -p src/service-worker/tsconfig.json --noEmit && vite build && node scripts/bundle-check.mjs"
 	},
 	"devDependencies": {
 		"@capacitor/android": "^7.6.8",
 		"@capacitor/cli": "^7.6.9",
-		"@sveltejs/adapter-auto": "^7.0.1",
-		"@sveltejs/adapter-static": "^3.0.10",
-		"@sveltejs/kit": "^2.57.0",
-		"@sveltejs/vite-plugin-svelte": "^7.0.0",
+		"@sveltejs/adapter-auto": "^9.0.0",
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.4.1",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"playwright-core": "^1.55.0",
-		"svelte": "^5.55.2",
-		"svelte-check": "^4.4.6",
+		"svelte": "^5.60.2",
+		"svelte-check": "^4.7.9",
 		"typescript": "^6.0.2",
-		"vite": "^8.0.7"
+		"vite": "^8.4.1"
 	},
 	"dependencies": {
 		"@capacitor/app": "^7.1.2",
@@ -43,7 +47,6 @@
 		"dexie": "^4.4.3"
 	},
 	"overrides": {
-		"cookie": "^0.7.2",
 		"cross-spawn": "^7.1.2"
 	}
 }

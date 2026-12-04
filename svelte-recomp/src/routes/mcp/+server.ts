@@ -1,6 +1,6 @@
 // The MCP endpoint (src/lib/mcp.ts): moves bytes, decides nothing.
-import { handleMcp, clientLabel, toolName } from '$lib/mcp';
-import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY } from '$env/static/public';
+import { handleMcp, clientLabel, toolName } from '#lib/mcp.ts';
+import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY } from '$app/env/public';
 import type { RequestHandler } from './$types';
 
 export const prerender = false;

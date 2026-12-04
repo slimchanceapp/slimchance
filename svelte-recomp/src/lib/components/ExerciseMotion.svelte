@@ -4,10 +4,10 @@
   // only while on screen, holds still for people who turn motion off, and
   // shows nothing for a name it doesn't know rather than a wrong move. Works
   // offline: it is code, not a video.
-  import { animate } from '$lib/figureCanvas';
+  import { animate } from '#lib/figureCanvas.ts';
   // Its own door, not $lib/training: the moves load with the Train page only,
   // never with the first screen.
-  import { moveFor } from '$lib/training/moves';
+  import { moveFor } from '#lib/training/moves.ts';
 
   let { name = '' }: { name?: string } = $props();
   const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;

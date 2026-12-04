@@ -60,7 +60,7 @@ export function notify(
   // low-level code that must not drag the database in, and a static import
   // would also make a circular dependency (errorLog -> db/client -> ...).
   if (level === 'error') {
-    import('$lib/errorLog')
+    import('#lib/errorLog.ts')
       .then((m) => m.recordError(`[${source}] ${entry.message}`, { kind: 'notice' }))
       .catch(() => { /* reporting must never itself break anything */ });
   }

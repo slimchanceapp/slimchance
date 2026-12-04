@@ -12,25 +12,25 @@
   //
   // Nothing is guessed silently: suggestions are shown as suggestions, and
   // everything can be changed later in Body & Goals.
-  import { userId } from '$lib/stores/user';
-  import { upsertRecord } from '$lib/stores/sync';
-  import { liveProfile } from '$lib/stores/live';
-  import db from '$lib/db/dexie';
-  import { todayYmd } from '$lib/date';
-  import { ageFrom, suggestGoalKg, proteinTargetG, ftInToCm, cmToFtIn, type Sex, type ActivityLevel } from '$lib/profile';
-  import { calcTdee, projectGoalWithTdee, projectionSummary } from '$lib/nutrition';
-  import { notify } from '$lib/stores/notices';
-  import { supabase } from '$lib/db/client';
-  import { CUES, cleanPlans, type PlanCue } from '$lib/moments';
-  import { saveWhy, savePlans, saveLine } from '$lib/moments/commitments';
-  import { LINE_MARGIN_KG } from '$lib/body';
-  import { saveMoments } from '$lib/stores/moments';
-  import { isIOSApp, isNativeApp } from '$lib/platform';
-  import { CALENDAR_KEY, canPush, localTz } from '$lib/reminder';
-  import { noteEvent } from '$lib/metrics/events';
+  import { userId } from '#lib/stores/user.ts';
+  import { upsertRecord } from '#lib/stores/sync.ts';
+  import { liveProfile } from '#lib/stores/live.ts';
+  import db from '#lib/db/dexie.ts';
+  import { todayYmd } from '#lib/date.ts';
+  import { ageFrom, suggestGoalKg, proteinTargetG, ftInToCm, cmToFtIn, type Sex, type ActivityLevel } from '#lib/profile.ts';
+  import { calcTdee, projectGoalWithTdee, projectionSummary } from '#lib/nutrition/index.ts';
+  import { notify } from '#lib/stores/notices.ts';
+  import { supabase } from '#lib/db/client.ts';
+  import { CUES, cleanPlans, type PlanCue } from '#lib/moments/index.ts';
+  import { saveWhy, savePlans, saveLine } from '#lib/moments/commitments.ts';
+  import { LINE_MARGIN_KG } from '#lib/body/index.ts';
+  import { saveMoments } from '#lib/stores/moments.ts';
+  import { isIOSApp, isNativeApp } from '#lib/platform.ts';
+  import { CALENDAR_KEY, canPush, localTz } from '#lib/reminder.ts';
+  import { noteEvent } from '#lib/metrics/events.ts';
   import WeightInput from './WeightInput.svelte';
-  import { dwt, roundIn, type Units, wtShortU } from '$lib/units';
-  import { useUnits } from '$lib/stores/units';
+  import { dwt, roundIn, type Units, wtShortU } from '#lib/units.ts';
+  import { useUnits } from '#lib/stores/units.ts';
 
   let { onDone }: { onDone: () => void } = $props();
 
@@ -208,7 +208,7 @@
           // The tap on Start is the gesture browsers want before asking. A
           // reminder is stored only when this browser can actually receive it:
           // setup used to store one either way, and no stranger ever got one.
-          const { subscribeWebPush } = await import('$lib/push');
+          const { subscribeWebPush } = await import('#lib/push.ts');
           if (pushable && (await subscribeWebPush(uid))) {
             // One weigh-in reminder per user, ever (a fixed auto_key), so finishing
             // setup twice can't stack two. At the person's own time, in their zone.

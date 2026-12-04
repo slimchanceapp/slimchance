@@ -3,9 +3,9 @@
   // lands and whether weekends erase the weekday deficit. Never when in the day
   // food lands: entries are made ahead of meals and after them alike. Pure +
   // unit-tested; hides itself until there are a few logged days.
-  import { liveFoodLogs, liveGoal, liveWeights } from '$lib/stores/live';
-  import { proteinTargetG as calcProteinTarget } from '$lib/profile';
-  import { nutritionPatterns } from '$lib/nutrition';
+  import { liveFoodLogs, liveGoal, liveWeights } from '#lib/stores/live.ts';
+  import { proteinTargetG as calcProteinTarget } from '#lib/profile.ts';
+  import { nutritionPatterns } from '#lib/nutrition/index.ts';
 
   const _food = liveFoodLogs();
   const _goal = liveGoal();

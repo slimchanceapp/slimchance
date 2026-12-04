@@ -4,13 +4,13 @@
   // it once: the number, what it means, how far the trend came, and the
   // user's own reason for wanting it. Then the next stop. Not confetti: a
   // moment to read, kept in the stop history for the journal.
-  import { body } from '$lib/stores/body';
-  import { liveProfile } from '$lib/stores/live';
-  import { todayDate } from '$lib/stores/refresh';
-  import { suggestStops, HELD_DAYS, type MilestoneSetting } from '$lib/body';
-  import { saveMilestone, markStopReached } from '$lib/moments/commitments';
-  import { haptic } from '$lib/haptics';
-  import { wt, wtNum, wtShort } from '$lib/units';
+  import { body } from '#lib/stores/body.ts';
+  import { liveProfile } from '#lib/stores/live.ts';
+  import { todayDate } from '#lib/stores/refresh.ts';
+  import { suggestStops, HELD_DAYS, type MilestoneSetting } from '#lib/body/index.ts';
+  import { saveMilestone, markStopReached } from '#lib/moments/commitments.ts';
+  import { haptic } from '#lib/haptics.ts';
+  import { wt, wtNum, wtShort } from '#lib/units.ts';
 
   const _p = liveProfile();
   const setting = $derived((($_p as any)?.milestone ?? null) as MilestoneSetting | null);

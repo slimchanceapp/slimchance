@@ -4,14 +4,14 @@
   // Every subsystem that used to fail into console.warn now reports here (see
   // stores/notices.ts). The badge only appears when something has genuinely
   // gone wrong, so it stays ignorable until it matters.
-  import { notices, unreadCount, clearNotices, markNoticesRead } from '$lib/stores/notices';
-  import { sourceLabel } from '$lib/health/watches';
-  import { safeAreaInfo } from '$lib/safeArea';
-  import { recentErrors, clearErrors } from '$lib/errorLog';
-  import { healthConnect } from '$lib/health/healthConnect';
-  import { syncStatus, syncError } from '$lib/stores/sync';
-  import { lastRefresh, lastRefreshTook } from '$lib/stores/refresh';
-  import Modal from '$lib/components/Modal.svelte';
+  import { notices, unreadCount, clearNotices, markNoticesRead } from '#lib/stores/notices.ts';
+  import { sourceLabel } from '#lib/health/watches.ts';
+  import { safeAreaInfo } from '#lib/safeArea.ts';
+  import { recentErrors, clearErrors } from '#lib/errorLog.ts';
+  import { healthConnect } from '#lib/health/healthConnect.ts';
+  import { syncStatus, syncError } from '#lib/stores/sync.ts';
+  import { lastRefresh, lastRefreshTook } from '#lib/stores/refresh.ts';
+  import Modal from '#lib/components/Modal.svelte';
 
   let open = $state(false);
   const sa = $derived(open ? safeAreaInfo() : null);

@@ -4,17 +4,17 @@
   // AI picks foods and grams from the table; src/lib/mealPlan.ts works out
   // every number and refuses a plan under the floor, over the day or short of
   // protein. Never a hard day to pay back an earlier one.
-  import { body } from '$lib/stores/body';
-  import { todayDate } from '$lib/stores/refresh';
-  import { coachOn, coachNotes } from '$lib/stores/brain';
-  import { liveFoodLogs } from '$lib/stores/live';
-  import { supabase } from '$lib/db/client';
-  import { CUT_FLOOR } from '$lib/nutrition';
-  import { shiftYmd } from '$lib/date';
-  import { planFoods, usualFoods, planDayKcal, checkPlan, todaysMeals, mealAsFoods, type CheckedPlan, type PlanMeal } from '$lib/nutrition';
-  import { saveFoods } from '$lib/nutrition/foodLog';
-  import { userId } from '$lib/stores/user';
-  import { coachPlan } from '$lib/stores/coachPlan';
+  import { body } from '#lib/stores/body.ts';
+  import { todayDate } from '#lib/stores/refresh.ts';
+  import { coachOn, coachNotes } from '#lib/stores/brain.ts';
+  import { liveFoodLogs } from '#lib/stores/live.ts';
+  import { supabase } from '#lib/db/client.ts';
+  import { CUT_FLOOR } from '#lib/nutrition/index.ts';
+  import { shiftYmd } from '#lib/date.ts';
+  import { planFoods, usualFoods, planDayKcal, checkPlan, todaysMeals, mealAsFoods, type CheckedPlan, type PlanMeal } from '#lib/nutrition/index.ts';
+  import { saveFoods } from '#lib/nutrition/foodLog.ts';
+  import { userId } from '#lib/stores/user.ts';
+  import { coachPlan } from '#lib/stores/coachPlan.ts';
 
   const _logs = liveFoodLogs();
   const today = $derived($todayDate as string);

@@ -3,10 +3,10 @@
   // week saved. It used to be onboarding's second screen, and before that the
   // Train tab quietly saved a three-day gym week for everyone, so people who
   // don't lift were handed one. Nothing is saved until they choose.
-  import { upsertRecords } from '$lib/stores/sync';
-  import { PLAN_TEMPLATES, buildSchedule, describeSchedule } from '$lib/training';
-  import { DEFAULT_SESSIONS } from '$lib/training';
-  import db from '$lib/db/dexie';
+  import { upsertRecords } from '#lib/stores/sync.ts';
+  import { PLAN_TEMPLATES, buildSchedule, describeSchedule } from '#lib/training/index.ts';
+  import { DEFAULT_SESSIONS } from '#lib/training/index.ts';
+  import db from '#lib/db/dexie.ts';
 
   let { uid }: { uid: string } = $props();
 

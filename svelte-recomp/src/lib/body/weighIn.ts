@@ -2,13 +2,13 @@
 // come here, so a reading gets the same row, the same Health Connect copy and
 // the same few words back wherever it was typed. (They used to be two paths;
 // only one of them wrote back to Health Connect or noticed a new low.)
-import db from '$lib/db/dexie';
-import { upsertRecord } from '$lib/stores/sync';
-import { speak } from '$lib/stores/toast';
-import { haptic } from '$lib/haptics';
-import { writeBackToHealth } from '$lib/health/writeBack';
+import db from '#lib/db/dexie.ts';
+import { upsertRecord } from '#lib/stores/sync.ts';
+import { speak } from '#lib/stores/toast.ts';
+import { haptic } from '#lib/haptics.ts';
+import { writeBackToHealth } from '#lib/health/writeBack.ts';
 import { weighInMessage, offTrend } from './scale';
-import { dwt, wt } from '$lib/units';
+import { dwt, wt } from '#lib/units.ts';
 
 /** The reading is far off the trend: show the message, and save on a second
  *  tap with `confirmed`. */

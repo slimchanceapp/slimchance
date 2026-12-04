@@ -8,29 +8,28 @@
     // other tabs only collect inputs for. Alarms lost its tab (it's reminders,
     // not a daily destination) and now lives on the top bar, reachable anywhere.
     { id: '/progress', label: 'Progress', icon: 'M3 17l6-6 4 4 8-8M21 7v6h-6' },
-  ];
+  ] as const; // ids are the app's own routes, which SvelteKit 3 types exactly
 </script>
 
 <script lang="ts">
-  import { page } from '$app/stores';
-  import { base } from '$app/paths';
-  import { haptic } from '$lib/haptics';
+  import { page } from '$app/state';
+  import { haptic } from '#lib/haptics.ts';
 
 
-  const currentPath = $derived($page.url.pathname);
+  const currentPath = $derived(page.url.pathname);
 
   // Each tab keeps its own scroll (the tab strip in +layout.svelte), like a
   // native app: tapping another tab finds it where you left it; tapping the tab
   // you're on goes to its top. A light tick either way, a physical detent.
   function toTop(tabId: string) {
-    haptic(currentPath === base + tabId ? 'tap' : 'select');
-    if (currentPath === base + tabId) document.getElementById('pages')?.scrollTo({ top: 0, behavior: 'smooth' });
+    haptic(currentPath === tabId ? 'tap' : 'select');
+    if (currentPath === tabId) document.getElementById('pages')?.scrollTo({ top: 0, behavior: 'smooth' });
   }
 </script>
 
 <nav id="bottom-nav">
   {#each TABS as tab}
-    <a href={base + tab.id} data-tap={'tab-' + tab.label.toLowerCase()} class="nb" class:active={currentPath === base + tab.id} onclick={() => toTop(tab.id)}>
+    <a href={tab.id} data-tap={'tab-' + tab.label.toLowerCase()} class="nb" class:active={currentPath === tab.id} onclick={() => toTop(tab.id)}>
       <svg viewBox="0 0 24 24"><path d={tab.icon}/></svg>
       {tab.label}
     </a>

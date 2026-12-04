@@ -13,7 +13,7 @@
     const t0 = performance.now();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let stop: (() => void) | undefined, gone = false;
-    import('$lib/figureCanvas').then((fc) => {
+    import('#lib/figureCanvas.ts').then((fc) => {
       if (gone || !canvas) return;
       stop = fc.flipCoin(canvas, t0);
       drawn = true;

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { calculatePlates, warmupLadder, DEFAULT_BAR_KG, DEFAULT_PLATES_KG } from '$lib/training';
+  import { calculatePlates, warmupLadder, DEFAULT_BAR_KG, DEFAULT_PLATES_KG } from '#lib/training/index.ts';
 
   let { targetKg = 60 }: { targetKg?: number } = $props();
 

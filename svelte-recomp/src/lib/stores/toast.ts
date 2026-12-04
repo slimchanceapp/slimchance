@@ -13,7 +13,7 @@
 //      change. The app talks when it has something worth saying.
 
 import { writable } from 'svelte/store';
-import { haptic, toneHaptic } from '$lib/haptics';
+import { haptic, toneHaptic } from '#lib/haptics.ts';
 
 export type ToastTone = 'good' | 'ok' | 'warn' | 'bad';
 

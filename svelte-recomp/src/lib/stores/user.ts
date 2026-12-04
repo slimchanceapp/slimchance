@@ -1,8 +1,8 @@
 import { derived, writable } from 'svelte/store';
-import { supabase } from '$lib/db/client';
+import { supabase } from '#lib/db/client.ts';
 import type { User } from '@supabase/supabase-js';
-import { isAutomated } from '$lib/metrics';
-import { isIOSApp } from '$lib/platform';
+import { isAutomated } from '#lib/metrics/index.ts';
+import { isIOSApp } from '#lib/platform.ts';
 
 export const user = writable<User | null>(null);
 export const userId = writable<string>('');
@@ -102,10 +102,10 @@ export async function deleteAccount(): Promise<void> {
     try { msg ??= (await (error as any)?.context?.json())?.error; } catch { /* no body */ }
     throw new Error(msg || 'Could not delete the account. Nothing was lost; try again.');
   }
-  const { scheduleNativeAlarms, scheduleNudges, disarmMoments, setWidget } = await import('$lib/moments/nativeAlarms');
+  const { scheduleNativeAlarms, scheduleNudges, disarmMoments, setWidget } = await import('#lib/moments/nativeAlarms.ts');
   // The widget goes back to its first line: nothing of theirs left on the home screen.
   await Promise.allSettled([scheduleNativeAlarms([]), scheduleNudges([]), disarmMoments(), setWidget({ date: '', title: '', weighed: false, unit: 'kg' })]);
-  const { default: db } = await import('$lib/db/dexie');
+  const { default: db } = await import('#lib/db/dexie.ts');
   db.close();
   await db.delete().catch(() => {});
   try { localStorage.clear(); } catch { /* storage disabled */ }

@@ -4,9 +4,9 @@
   // stop at every tenth. Not coins: coins mean the chance (the coin rule,
   // 2026-11-10). The healthy-weight line is a mark on the path and a number,
   // never a category word.
-  import { body } from '$lib/stores/body';
-  import { slimTrack } from '$lib/body';
-  import { wtShortU } from '$lib/units';
+  import { body } from '#lib/stores/body.ts';
+  import { slimTrack } from '#lib/body/index.ts';
+  import { wtShortU } from '#lib/units.ts';
   const t = $derived(slimTrack({ startKg: $body.firstKg, goalKg: $body.goalKg, currentKg: $body.currentKg, heightCm: $body.profile?.heightCm ?? null }));
   const next = $derived(t?.stops.find((s) => s.next) ?? null);
   const pct = $derived(t ? Math.round(t.at * 100) : 0);

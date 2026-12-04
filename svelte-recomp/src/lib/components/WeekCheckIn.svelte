@@ -6,19 +6,19 @@
   // adjustment never reads as an arbitrary number. Logic + rules live in
   // $lib/weekCheckIn; this component only feeds it live data and stores the
   // answers on daily_logs (see the 20260811120000 migration).
-  import { userId } from '$lib/stores/user';
-  import { upsertRecord } from '$lib/stores/sync';
-  import { liveFoodLogs, liveDailyLogs, liveBiometrics, liveProfile } from '$lib/stores/live';
-  import { reviewInputs } from '$lib/stores/review';
-  import { editing } from '$lib/moments/commitments';
-  import { cleanPlans, planToReview } from '$lib/moments';
-  import { body } from '$lib/stores/body';
-  import { todayDate } from '$lib/stores/refresh';
-  import { haptic } from '$lib/haptics';
+  import { userId } from '#lib/stores/user.ts';
+  import { upsertRecord } from '#lib/stores/sync.ts';
+  import { liveFoodLogs, liveDailyLogs, liveBiometrics, liveProfile } from '#lib/stores/live.ts';
+  import { reviewInputs } from '#lib/stores/review.ts';
+  import { editing } from '#lib/moments/commitments.ts';
+  import { cleanPlans, planToReview } from '#lib/moments/index.ts';
+  import { body } from '#lib/stores/body.ts';
+  import { todayDate } from '#lib/stores/refresh.ts';
+  import { haptic } from '#lib/haptics.ts';
   import {
     checkInQuestions, checkInAdjustment, reviewWeekStart, shouldAskCheckIn,
     type CheckInAnswers, type Effort, type Hunger, type Adherence,
-  } from '$lib/weekCheckIn';
+  } from '#lib/weekCheckIn.ts';
 
   let uid = $state('');
   userId.subscribe((v) => { if (v) uid = v; });

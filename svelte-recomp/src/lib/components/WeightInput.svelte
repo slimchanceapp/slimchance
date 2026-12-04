@@ -2,7 +2,7 @@
   // A body weight, typed in the person's own unit. Binds `kg`: null until what
   // is typed is a weight. Kilograms and pounds take one box (a comma decimal
   // works too); stone takes two, stones and pounds, as UK scales show it.
-  import { fromStLb, parseWt, toStLb, unitWord, weightUnit, wtNum } from '$lib/units';
+  import { fromStLb, parseWt, toStLb, unitWord, weightUnit, wtNum } from '#lib/units.ts';
 
   let { kg = $bindable(null), id = '', hint = null, label = 'Weight', autofocus = false, onenter, onblur, class: cls = '' }: {
     kg?: number | null; id?: string;

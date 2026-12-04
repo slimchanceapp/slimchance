@@ -3,10 +3,10 @@
   // asked about and how it held, and the one line the user wrote. A journal
   // that writes itself a week at a time — private, and only ever in the
   // user's own words.
-  import { liveDailyLogs, liveWeights } from '$lib/stores/live';
-  import { journalWeeks, monthLetter } from '$lib/moments';
-  import { todayDate } from '$lib/stores/refresh';
-  import { changeWord, dwtNum, wtNum } from '$lib/units';
+  import { liveDailyLogs, liveWeights } from '#lib/stores/live.ts';
+  import { journalWeeks, monthLetter } from '#lib/moments/index.ts';
+  import { todayDate } from '#lib/stores/refresh.ts';
+  import { changeWord, dwtNum, wtNum } from '#lib/units.ts';
 
   const _daily = liveDailyLogs();
   const _weights = liveWeights();

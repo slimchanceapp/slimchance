@@ -1,27 +1,26 @@
 <script lang="ts">
-  import { userId } from '$lib/stores/user';
-  import CoachPlan from '$lib/components/CoachPlan.svelte';
-  import { upsertRecord, syncStatus } from '$lib/stores/sync';
-  import { liveFoodLogs, liveCustomRecipes } from '$lib/stores/live';
-  import { goalDirection } from '$lib/body';
-  import { body } from '$lib/stores/body';
-  import Modal from '$lib/components/Modal.svelte';
-  import MiniChart from '$lib/components/MiniChart.svelte';
-  import { swipeActions } from '$lib/actions/swipe';
-  import SwipeViews from '$lib/components/SwipeViews.svelte';
-  import FoodLogger from '$lib/components/FoodLogger.svelte';
+  import { userId } from '#lib/stores/user.ts';
+  import CoachPlan from '#lib/components/CoachPlan.svelte';
+  import { upsertRecord, syncStatus } from '#lib/stores/sync.ts';
+  import { liveFoodLogs, liveCustomRecipes } from '#lib/stores/live.ts';
+  import { goalDirection } from '#lib/body/index.ts';
+  import { body } from '#lib/stores/body.ts';
+  import Modal from '#lib/components/Modal.svelte';
+  import MiniChart from '#lib/components/MiniChart.svelte';
+  import { swipeActions } from '#lib/actions/swipe.ts';
+  import SwipeViews from '#lib/components/SwipeViews.svelte';
+  import FoodLogger from '#lib/components/FoodLogger.svelte';
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
-  import { base } from '$app/paths';
-  import NutritionInsights from '$lib/components/NutritionInsights.svelte';
-  import { cleanName, sourceOf, type NewFood } from '$lib/nutrition';
-  import { saveFoods } from '$lib/nutrition/foodLog';
-  import { evaluateFood } from '$lib/nutrition';
-  import { speak } from '$lib/stores/toast';
-  import { haptic } from '$lib/haptics';
-  import db from '$lib/db/dexie';
-  import { todayDate } from '$lib/stores/refresh';
-  import PageHero from '$lib/components/PageHero.svelte';
+  import NutritionInsights from '#lib/components/NutritionInsights.svelte';
+  import { cleanName, sourceOf, type NewFood } from '#lib/nutrition/index.ts';
+  import { saveFoods } from '#lib/nutrition/foodLog.ts';
+  import { evaluateFood } from '#lib/nutrition/index.ts';
+  import { speak } from '#lib/stores/toast.ts';
+  import { haptic } from '#lib/haptics.ts';
+  import db from '#lib/db/dexie.ts';
+  import { todayDate } from '#lib/stores/refresh.ts';
+  import PageHero from '#lib/components/PageHero.svelte';
 
   // The modal renders both built-in and generated recipes, so it works on a
   // normalised shape rather than the static Recipe type specifically.
@@ -68,7 +67,7 @@
     if (add === 'scan') logger.startScan();
     else logger.askPhoto();
     // goto, not replaceState: the router's shallow-state code would join the first screen (0.4 KB).
-    goto(`${base}/recipes`, { replaceState: true, noScroll: true, keepFocus: true });
+    goto(`/recipes`, { replace: true, reset: false });
   });
 
   // Weight, targets and the learned burn come from stores/body — the same
@@ -303,7 +302,7 @@
     generating = true;
     genMsg = '';
     try {
-      const { supabase } = await import('$lib/db/client');
+      const { supabase } = await import('#lib/db/client.ts');
       const { data, error } = await supabase.functions.invoke('generate-recipe', {
         body: {
           request: ask,
@@ -341,7 +340,7 @@
   async function deleteCustomRecipe(id: string) {
     try {
       await db.table('recipes_custom').delete(id);
-      const { supabase } = await import('$lib/db/client');
+      const { supabase } = await import('#lib/db/client.ts');
       const { error } = await supabase.from('recipes_custom').delete().eq('id', id).eq('user_id', uid);
       if (error) console.error('Recipe delete failed:', error);
     } catch (e) { console.error('Recipe delete failed:', e); }
@@ -369,7 +368,7 @@
   async function removeFood(id: string) {
     await db.table('food_logs').delete(id);
     syncStatus.set('syncing');
-    const { error } = await (await import('$lib/db/client')).supabase
+    const { error } = await (await import('#lib/db/client.ts')).supabase
       .from('food_logs').delete().eq('id', id).eq('user_id', uid);
     if (error) console.error('Food delete failed:', error);
     syncStatus.set('synced');

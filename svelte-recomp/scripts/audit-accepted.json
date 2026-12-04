@@ -1,15 +1,5 @@
 {
   "_about": "High or critical npm advisories we have read and accept, each with why and a date to look again (ENGINEERING.md). scripts/audit-gate.mjs runs at every ship and fails on anything not listed, or listed past its date. selfcheck guards each reason that can be checked.",
-  "GHSA-3r8g-jcqq-3p5j": {
-    "package": "@sveltejs/kit",
-    "reason": "DoS while parsing a remote functions form. Only affects apps with the experimental remote functions flag and form/query/command remote functions; this app has neither (selfcheck). Fixed only in SvelteKit 3.1.1, a major upgrade planned after the launch.",
-    "until": "2026-12-21"
-  },
-  "GHSA-fc5q-39xc-vjpf": {
-    "package": "picomatch",
-    "reason": "ReDoS on crafted glob patterns. No patched version exists. It is used only by build tools (vite, svelte-check, tinyglobby) on our own patterns at build time; nothing in the live app or the server routes passes a visitor's input to a glob.",
-    "until": "2026-12-21"
-  },
   "GHSA-mhqm-9wj8-w7r4": {
     "package": "tar",
     "reason": "Unsafe extraction of a crafted archive. tar is used only by @capacitor/cli, at build time on the laptop and in CI, to unpack templates that ship inside the CLI's own package; the live app, the APK and the server never run it, and nothing extracts an archive from outside (selfcheck). Every fixed version is a tar 8 major under a week old (8.0.2+, from 28 Nov 2026), riskier in the native build tool than this. Look again when Capacitor moves to tar 8, or at the SvelteKit 3 upgrade.",

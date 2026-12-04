@@ -4,14 +4,14 @@
   // of throwing confetti: keeping it, with the budget at maintenance and the
   // ceiling a kilo above. It asks rather than switching by itself, because
   // some people want to go a little lower.
-  import { body, line } from '$lib/stores/body';
-  import { upsertRecord } from '$lib/stores/sync';
-  import { userId } from '$lib/stores/user';
-  import { todayDate } from '$lib/stores/refresh';
-  import { saveLine } from '$lib/moments/commitments';
-  import { LINE_MARGIN_KG } from '$lib/body';
-  import { haptic } from '$lib/haptics';
-  import { wtShortU } from '$lib/units';
+  import { body, line } from '#lib/stores/body.ts';
+  import { upsertRecord } from '#lib/stores/sync.ts';
+  import { userId } from '#lib/stores/user.ts';
+  import { todayDate } from '#lib/stores/refresh.ts';
+  import { saveLine } from '#lib/moments/commitments.ts';
+  import { LINE_MARGIN_KG } from '#lib/body/index.ts';
+  import { haptic } from '#lib/haptics.ts';
+  import { wtShortU } from '#lib/units.ts';
 
   let { onAimLower }: { onAimLower: () => void } = $props();
   let saving = $state(false);

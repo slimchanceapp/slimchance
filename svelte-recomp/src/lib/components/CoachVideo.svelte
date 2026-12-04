@@ -5,7 +5,7 @@
   // playing across tabs; × closes it. YouTube's privacy-enhanced player hears
   // from the phone only after that tap. The drawn figure on each card stays
   // the demo that works offline.
-  import { coachVideo } from '$lib/stores/coachVideo';
+  import { coachVideo } from '#lib/stores/coachVideo.ts';
 
   let box = $state<HTMLDivElement>();
   let x = $state(0), y = $state(0);

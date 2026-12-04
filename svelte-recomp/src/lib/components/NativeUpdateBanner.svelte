@@ -15,8 +15,8 @@
     installNativeUpdate,
     markMigrationStarted,
     APK_URL,
-  } from '$lib/stores/nativeUpdate';
-  import { haptic } from '$lib/haptics';
+  } from '#lib/stores/nativeUpdate.ts';
+  import { haptic } from '#lib/haptics.ts';
 
   let dismissed = $state(false);
 

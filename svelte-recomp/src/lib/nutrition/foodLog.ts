@@ -1,7 +1,7 @@
 // The one way food is saved. The Food page (search, scan, photo, AI, quick add,
 // re-logging) and the morning briefing's "log usual breakfast" button both come
 // here, so a meal is the same rows wherever it was logged.
-import { upsertRecords } from '$lib/stores/sync';
+import { upsertRecords } from '#lib/stores/sync.ts';
 import type { NewFood } from './food';
 
 /** One request for the whole meal: all of it is saved or none, so a failure

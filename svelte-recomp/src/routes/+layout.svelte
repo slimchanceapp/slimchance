@@ -1,62 +1,61 @@
 <script lang="ts">
   import '../app.css';
-  import BottomNav, { TABS } from '$lib/components/BottomNav.svelte';
-  import { swipeTabs } from '$lib/actions/swipeTabs';
-  import { coachVideo } from '$lib/stores/coachVideo';
-  import CoinFlip from '$lib/components/CoinFlip.svelte';
+  import BottomNav, { TABS } from '#lib/components/BottomNav.svelte';
+  import { swipeTabs } from '#lib/actions/swipeTabs.ts';
+  import { coachVideo } from '#lib/stores/coachVideo.ts';
+  import CoinFlip from '#lib/components/CoinFlip.svelte';
   import { navigating, page } from '$app/state';
   import type { Component } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
-  import AuthGate from '$lib/components/AuthGate.svelte';
-  import { syncStatus } from '$lib/stores/sync';
-  import { user, authReady, initAuth, signOut, deleteAccount, isTrial, isRobot } from '$lib/stores/user';
-  import SaveAccount from '$lib/components/SaveAccount.svelte';
-  import { saveAccountOpen, importOpen } from '$lib/stores/notices';
-  import ImportWeights from '$lib/components/ImportWeights.svelte';
-  import { initSync, destroySync, upsertRecord } from '$lib/stores/sync';
-  import { subscribeWebPush } from '$lib/push';
-  import { playAlarmMelody } from '$lib/alarmSound';
-  import { initAppUpdate } from '$lib/stores/appUpdate';
-  import { applySafeAreaFallback } from '$lib/safeArea';
-  import { recordError } from '$lib/errorLog';
-  import UpdateBadge from '$lib/components/UpdateBadge.svelte';
-  import Diagnostics from '$lib/components/Diagnostics.svelte';
-  import CoachToast from '$lib/components/CoachToast.svelte';
-  import NativeUpdateBanner from '$lib/components/NativeUpdateBanner.svelte';
-  import { resetSpoken, speak } from '$lib/stores/toast';
-  import Modal from '$lib/components/Modal.svelte';
-  import { base } from '$app/paths';
-  import { syncHealthConnect, healthConnect, openHealthConnectSettings, installedWatchApps } from '$lib/health/healthConnect';
-  import { brandForPackage } from '$lib/health/watches';
-  import { pullToRefresh } from '$lib/actions/pullToRefresh';
-  import { refreshAll, refreshing, refreshError, lastRefresh, startClock, stopClock, nowTick } from '$lib/stores/refresh';
-  import { noteEvent, noteOrigin, countTaps, noteTap } from '$lib/metrics/events';
-  import { isPlayApp } from '$lib/platform';
-  import Onboarding from '$lib/components/Onboarding.svelte';
-  import { liveProfile, liveProfileLoaded, liveAlarms, liveFoodLogs, liveWeights, liveWorkoutLogs, liveGoal, liveSchedule, liveSessionCompletions, liveActivitySessions } from '$lib/stores/live';
-  import { trainedDates } from '$lib/training';
-  import { shiftYmd } from '$lib/date';
-  import { scheduleNativeAlarms, scheduleNudges, isNativeApp, momentsSupport, armMoments, disarmMoments, setWidget, type AlarmRow } from '$lib/moments/nativeAlarms';
-  import { isAndroidApp } from '$lib/platform';
+  import AuthGate from '#lib/components/AuthGate.svelte';
+  import { syncStatus } from '#lib/stores/sync.ts';
+  import { user, authReady, initAuth, signOut, deleteAccount, isTrial, isRobot } from '#lib/stores/user.ts';
+  import SaveAccount from '#lib/components/SaveAccount.svelte';
+  import { saveAccountOpen, importOpen } from '#lib/stores/notices.ts';
+  import ImportWeights from '#lib/components/ImportWeights.svelte';
+  import { initSync, destroySync, upsertRecord } from '#lib/stores/sync.ts';
+  import { subscribeWebPush } from '#lib/push.ts';
+  import { playAlarmMelody } from '#lib/alarmSound.ts';
+  import { initAppUpdate } from '#lib/stores/appUpdate.ts';
+  import { applySafeAreaFallback } from '#lib/safeArea.ts';
+  import { recordError } from '#lib/errorLog.ts';
+  import UpdateBadge from '#lib/components/UpdateBadge.svelte';
+  import Diagnostics from '#lib/components/Diagnostics.svelte';
+  import CoachToast from '#lib/components/CoachToast.svelte';
+  import NativeUpdateBanner from '#lib/components/NativeUpdateBanner.svelte';
+  import { resetSpoken, speak } from '#lib/stores/toast.ts';
+  import Modal from '#lib/components/Modal.svelte';
+  import { syncHealthConnect, healthConnect, openHealthConnectSettings, installedWatchApps } from '#lib/health/healthConnect.ts';
+  import { brandForPackage } from '#lib/health/watches.ts';
+  import { pullToRefresh } from '#lib/actions/pullToRefresh.ts';
+  import { refreshAll, refreshing, refreshError, lastRefresh, startClock, stopClock, nowTick } from '#lib/stores/refresh.ts';
+  import { noteEvent, noteOrigin, countTaps, noteTap } from '#lib/metrics/events.ts';
+  import { isPlayApp } from '#lib/platform.ts';
+  import Onboarding from '#lib/components/Onboarding.svelte';
+  import { liveProfile, liveProfileLoaded, liveAlarms, liveFoodLogs, liveWeights, liveWorkoutLogs, liveGoal, liveSchedule, liveSessionCompletions, liveActivitySessions } from '#lib/stores/live.ts';
+  import { trainedDates } from '#lib/training/index.ts';
+  import { shiftYmd } from '#lib/date.ts';
+  import { scheduleNativeAlarms, scheduleNudges, isNativeApp, momentsSupport, armMoments, disarmMoments, setWidget, type AlarmRow } from '#lib/moments/nativeAlarms.ts';
+  import { isAndroidApp } from '#lib/platform.ts';
   import { goto, afterNavigate, preloadCode } from '$app/navigation';
   // The tap map: named buttons and screens seen, per day, no one attached.
   $effect(() => (isRobot() ? undefined : countTaps()));
   afterNavigate(() => { if (!isRobot()) noteTap(location.pathname, 'view'); });
-  import { moments, momentSetting, refreshForecast, widgetLines } from '$lib/stores/moments';
-  import { saveMomentInputs, confirmWeight, answerWeight, nativeKg, type MomentContext } from '$lib/moments/momentActions';
-  import { onMomentsInput, momentsStatus } from '$lib/moments/nativeAlarms';
-  import { offTrend } from '$lib/body';
-  import { sportOf } from '$lib/moments';
-  import { coachOn, coachNotes, brainNote, runBrainIfDue, setCoach, forgetCoach } from '$lib/stores/brain';
+  import { moments, momentSetting, refreshForecast, widgetLines } from '#lib/stores/moments.ts';
+  import { saveMomentInputs, confirmWeight, answerWeight, nativeKg, type MomentContext } from '#lib/moments/momentActions.ts';
+  import { onMomentsInput, momentsStatus } from '#lib/moments/nativeAlarms.ts';
+  import { offTrend } from '#lib/body/index.ts';
+  import { sportOf } from '#lib/moments/index.ts';
+  import { coachOn, coachNotes, brainNote, runBrainIfDue, setCoach, forgetCoach } from '#lib/stores/brain.ts';
   import { untrack } from 'svelte';
-  import { situationalNudges, minutesOfDay } from '$lib/moments';
-  import { todayYmd } from '$lib/date';
-  import { isComplete } from '$lib/profile';
-  import { setWatchBrand } from '$lib/health/healthConnect';
-  import { todayPulse } from '$lib/stores/body';
-  import { body } from '$lib/stores/body';
-  import { dwt, wt } from '$lib/units';
-  import { initHaptics, hapticsEnabled, setHapticsEnabled, haptic } from '$lib/haptics';
+  import { situationalNudges, minutesOfDay } from '#lib/moments/index.ts';
+  import { todayYmd } from '#lib/date.ts';
+  import { isComplete } from '#lib/profile.ts';
+  import { setWatchBrand } from '#lib/health/healthConnect.ts';
+  import { todayPulse } from '#lib/stores/body.ts';
+  import { body } from '#lib/stores/body.ts';
+  import { dwt, wt } from '#lib/units.ts';
+  import { initHaptics, hapticsEnabled, setHapticsEnabled, haptic } from '#lib/haptics.ts';
 
   let { children }: { children: import('svelte').Snippet } = $props();
   let crashMsg = $state<string | null>(null);
@@ -129,7 +128,7 @@
     '/workouts': () => import('./workouts/+page.svelte'),
     '/progress': () => import('./progress/+page.svelte'),
   };
-  const tabIdx = $derived(TABS.findIndex((t) => base + t.id === page.url.pathname));
+  const tabIdx = $derived(TABS.findIndex((t) => t.id === page.url.pathname));
   const built = new SvelteSet<string>();
   const tabPages: Record<string, Component> = $state({});
   function build(id: string) {
@@ -151,7 +150,7 @@
   // tab is there the moment the finger lets go, not a beat later.
   $effect(() => {
     if (!$user) return;
-    const load = () => TABS.forEach((t) => preloadCode(base + t.id).catch(() => {}));
+    const load = () => TABS.forEach((t) => preloadCode(t.id).catch(() => {}));
     const idle = (window as any).requestIdleCallback;
     if (idle) idle(load); else setTimeout(load, 1500);
   });
@@ -319,7 +318,7 @@
     exportMsg = '';
     try {
       const [{ buildBundle, toCsv, exportFilename, summariseBundle, EXPORT_TABLES }, { deliverFile, deliveryMessage }, dbMod] =
-        await Promise.all([import('$lib/exportData'), import('$lib/shareFile'), import('$lib/db/dexie')]);
+        await Promise.all([import('#lib/exportData.ts'), import('#lib/shareFile.ts'), import('#lib/db/dexie.ts')]);
       const db = dbMod.default;
 
       const tables: Record<string, unknown[]> = {};
@@ -424,8 +423,8 @@
     if (!$user || !isAndroidApp()) return;
     let off = () => {};
     let gone = false;
-    import('$lib/moments/widgetLinks')
-      .then((m) => m.followWidgetLinks((to) => { if (!gone) goto(`${base}${to}`); }, (key) => noteEvent(key === 'morning' ? 'brief_tap' : 'evening_tap')))
+    import('#lib/moments/widgetLinks.ts')
+      .then((m) => m.followWidgetLinks((to) => { if (!gone) goto(to); }, (key) => noteEvent(key === 'morning' ? 'brief_tap' : 'evening_tap')))
       .then((stop) => { if (gone) stop(); else off = stop; })
       .catch(() => {});
     return () => { gone = true; off(); };
@@ -697,7 +696,7 @@
            and no hint that one is a WEIGHTED INPUT to the other. It now appears
            as the "Recovery" row inside the Pulse breakdown, which is what it
            actually is. Full sleep/heart-rate detail is one tap further in. -->
-      <a class="icn-btn" href="{base}/alarms" title="Alarms & reminders" aria-label="Alarms and reminders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0"/></svg></a>
+      <a class="icn-btn" href="/alarms" title="Alarms & reminders" aria-label="Alarms and reminders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0"/></svg></a>
       <Diagnostics />
       <button class="icn-btn" onclick={() => (menuOpen = true)} title="More" aria-label="More options">⋯</button>
     </div>
@@ -730,7 +729,7 @@
       </button>
     {/if}
     <div class="menu-sec">Reminders</div>
-    <a class="menu-item" href="{base}/alarms" onclick={() => (menuOpen = false)}>
+    <a class="menu-item" href="/alarms" onclick={() => (menuOpen = false)}>
       <span>Notifications</span><span class="menu-val">Morning briefing, evening note</span>
     </a>
     {#if isAndroidApp()}
@@ -848,10 +847,10 @@
 
   <div id="tabs" hidden={tabIdx < 0}
     use:swipeTabs={{
-      tabs: TABS.map((t) => base + t.id),
+      tabs: TABS.map((t) => t.id),
       current: () => location.pathname,
       go: (path) => goto(path),
-      prepare: (path) => { const t = TABS.find((x) => base + x.id === path); if (t) build(t.id); },
+      prepare: (path) => { const t = TABS.find((x) => x.id === path); if (t) build(t.id); },
       onSwipe: () => haptic('select'),
     }}
   >
@@ -908,7 +907,7 @@
   <BottomNav />
   <CoachToast />
   <!-- The coach's video window loads with the first video, not the first screen. -->
-  {#if $coachVideo}{#await import('$lib/components/CoachVideo.svelte') then m}<m.default />{/await}{/if}
+  {#if $coachVideo}{#await import('#lib/components/CoachVideo.svelte') then m}<m.default />{/await}{/if}
   <NativeUpdateBanner />
   {/if}
 </div>

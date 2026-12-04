@@ -3,11 +3,11 @@
   // narrative verdict plus concrete, prioritised adjustments for next week — the
   // kind of thing a good coach would text you on Sunday night. Pure aggregation
   // lives in $lib/weeklyReview; this component only feeds it live data.
-  import { liveProfile } from '$lib/stores/live';
-  import { weeklyReview } from '$lib/weeklyReview';
-  import { reviewInputs } from '$lib/stores/review';
-  import { todayDate } from '$lib/stores/refresh';
-  import { dayLabel } from '$lib/date';
+  import { liveProfile } from '#lib/stores/live.ts';
+  import { weeklyReview } from '#lib/weeklyReview.ts';
+  import { reviewInputs } from '#lib/stores/review.ts';
+  import { todayDate } from '#lib/stores/refresh.ts';
+  import { dayLabel } from '#lib/date.ts';
 
   const _profile = liveProfile();
   const today = $derived($todayDate);
@@ -24,7 +24,7 @@
     sharing = true;
     shareMsg = '';
     try {
-      const { shareWeek } = await import('$lib/weeklyShare');
+      const { shareWeek } = await import('#lib/weeklyShare.ts');
       shareMsg = await shareWeek(review, { name: ($_profile as any)?.display_name ?? null });
     } catch (e: any) {
       shareMsg = 'Share failed: ' + (e?.message || String(e)).slice(0, 100);
