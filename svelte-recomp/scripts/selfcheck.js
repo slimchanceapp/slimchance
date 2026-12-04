@@ -1716,6 +1716,8 @@ check('every exercise the app suggests has the figure doing it, and an unknown n
   assert.deepEqual(missing, [], 'draw these (src/lib/training/moves.ts)');
   assert.equal(moveFor('Underwater basket weaving'), null, 'a name nobody knows shows nothing, not a wrong move');
   assert.equal(moveFor('Lying Leg Curl'), MOVES['leg-curl'], 'a leg curl is its own move, not a biceps curl');
+  // 4 Dec: the drawn body showed the leg curl chest-up on its bench; lying face down is said so.
+  assert.ok(MOVES['leg-curl'].keys.every((k) => k.pose.prone), 'the leg curl lies face down');
   assert.equal(moveFor('Zercher Squat'), MOVES['zercher-squat'], 'the owner’s swap, 3 Dec');
   assert.equal(moveFor('Jumping Jacks'), MOVES['jumping-jack'], 'a recorded jumping jack (Pact m53)');
   assert.equal(moveFor('Star jumps'), MOVES['jumping-jack']);

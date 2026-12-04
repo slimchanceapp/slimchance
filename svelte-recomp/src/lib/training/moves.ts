@@ -472,8 +472,8 @@ export const MOVES: Record<string, Move> = {
   'leg-curl': {
     kit: (j) => ({ back: [pad([44, 152], [158, 152]), post([100, 156], [100, FLOOR])], front: [dot(j.aN, 5, 'kt')] }),
     keys: [
-      { pose: { torso: 180, neck: 186, uN: 236, fN: 2, uF: 238, fF: 4, tN: 0, sN: 0, tF: 0, sF: 1, ftN: -60, ftF: -60, anchor: at(108, 140) }, hold: 0.3, move: 1.0 },
-      { pose: { torso: 180, neck: 186, uN: 236, fN: 2, uF: 238, fF: 4, tN: 0, sN: 100, tF: 0, sF: 98, ftN: 30, ftF: 30, anchor: at(108, 140) }, hold: 0.5, move: 1.8 },
+      { pose: { prone: true, torso: 180, neck: 186, uN: 236, fN: 2, uF: 238, fF: 4, tN: 0, sN: 0, tF: 0, sF: 1, ftN: -60, ftF: -60, anchor: at(108, 140) }, hold: 0.3, move: 1.0 },
+      { pose: { prone: true, torso: 180, neck: 186, uN: 236, fN: 2, uF: 238, fF: 4, tN: 0, sN: 100, tF: 0, sF: 98, ftN: 30, ftF: 30, anchor: at(108, 140) }, hold: 0.5, move: 1.8 },
     ],
   },
   'front-raise': {
