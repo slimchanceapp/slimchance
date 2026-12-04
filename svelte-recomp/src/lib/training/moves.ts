@@ -479,6 +479,28 @@ export const MOVE_VIDEOS: Array<{ move: string; vid: string }> = [
   { move: 'bench-press', vid: 'hWbUlkb5Ms4' },
   { move: 'overhead-press', vid: '4LBVP2Oe7fg' },
   { move: 'bent-row', vid: 'Nqh7q3zDCoQ' },
+  // The library's second batch (Pact m52, 4 Dec): each checked public and
+  // embeddable, from established coaches where one had the move.
+  { move: 'zercher-squat', vid: 'JiAmqNV15xU' },
+  { move: 'back-squat', vid: '7v_V6xiA_AA' },
+  { move: 'front-squat', vid: 'npVgCT7NznU' },
+  { move: 'deadlift', vid: 'p2OPUi4xGrM' },
+  { move: 'good-morning', vid: 'BJ0G0d_iOdo' },
+  { move: 'split-squat', vid: '-4LVK1crLSw' },
+  { move: 'step-up', vid: 'URHdW9js6DM' },
+  { move: 'hip-thrust', vid: 'z8WwUC_UA4w' },
+  { move: 'pull-up', vid: 'aNUSgyWRJYA' },
+  { move: 'dip', vid: 'hsEKg3M45dc' },
+  { move: 'skull-crusher', vid: 'GaK2da6B2zM' },
+  { move: 'kb-swing', vid: 'm-S9H2XVvYg' },
+  { move: 'crunch', vid: 'tnZNcIqhGb0' },
+  { move: 'leg-curl', vid: 'SbSNUXPRkc8' },
+  { move: 'front-raise', vid: 'qmFQTDYwpsg' },
+  { move: 'squat', vid: 'l83R5PblSMA' },
+  { move: 'calf-raise', vid: '0PhsQvV-ZXg' },
+  { move: 'fly', vid: 'ETtXO4FW1EU' },
+  { move: 'lateral-raise', vid: 'XPPfnSEATJA' },
+  { move: 'push-up', vid: 'zF0jbubK_jU' },
 ];
 
 /** The video to show for an exercise: its own, else its move's, else none. */

@@ -249,6 +249,7 @@ no hardcoded personal constants remain in config
 no published file names the AI assistant that helped build the app
 no quick-log sport is silently missing a muscle mapping
 no screen tells a gaining user to cut
+no script reads an app file that is gone
 no separator opens an {#if}: Svelte drops the space before it
 no signing key or key password is in this repo
 no streak alarm: the user’s own plan fires before its moment instead

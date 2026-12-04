@@ -1724,6 +1724,11 @@ check('every exercise the app suggests has the figure doing it, and an unknown n
   assert.equal(coachVideo('Goblet Squat', 'abcdefghijk'), 'abcdefghijk', 'an exercise’s own video first');
   assert.equal(coachVideo('Barbell Romanian Deadlift'), MOVE_VIDEOS.find((v) => v.move === 'rdl').vid, 'else its move’s');
   assert.equal(coachVideo('Underwater basket weaving'), null);
+  // Pact m52 (4 Dec): every drawn move has its coach's video (each checked by
+  // npm run check:videos), one each.
+  const { MOVES: ALL } = await import('../src/lib/training/moves.ts');
+  assert.deepEqual(Object.keys(ALL).filter((id) => !MOVE_VIDEOS.some((v) => v.move === id)), [], 'every move has a coach video');
+  assert.equal(new Set(MOVE_VIDEOS.map((v) => v.move)).size, MOVE_VIDEOS.length, 'one video per move');
   assert.match(readFileSync('src/routes/workouts/+page.svelte', 'utf8'), /href="https:\/\/www\.youtube\.com\/results\?search_query=\{encodeURIComponent\(`\$\{name\} exercise form`\)\}" target="_blank" rel="noopener noreferrer">Find a coach video/);
   assert.equal(moveFor('Lat Pulldown + Lateral Raise (superset)'), MOVES.pulldown, 'the first part of a superset decides');
   assert.equal(moveFor('Leg Extension (superset w/ Calf Raise)'), MOVES['leg-extension']);
@@ -1825,6 +1830,18 @@ check('the figure moves by real physics: balanced over its feet, weights hanging
   const liftThenLower = ['overhead-press', 'db-press', 'bench-press', 'incline-press', 'pulldown', 'seated-row', 'curl', 'bent-row', 'pushdown', 'lateral-raise', 'fly', 'leg-press', 'leg-extension'];
   for (const id of lowerThenLift) assert.ok(MOVES[id].keys[0].move > MOVES[id].keys[1].move, `${id}: lowered slower than lifted`);
   for (const id of liftThenLower) assert.ok(MOVES[id].keys[1].move > MOVES[id].keys[0].move, `${id}: lowered slower than lifted`);
+});
+
+check('no script reads an app file that is gone', async () => {
+  // 4 Dec 2026: npm run check:videos had crashed since the Back Rebuild program
+  // retired (ec553d5): it still imported src/lib/data/backRebuild.ts, so no new
+  // video id could be checked.
+  const { readFileSync, readdirSync, existsSync } = await import('node:fs');
+  for (const f of readdirSync('scripts').filter((f) => f.endsWith('.mjs'))) {
+    for (const [, rel] of readFileSync(`scripts/${f}`, 'utf8').matchAll(/['"`](?:\.\.\/src\/)?(lib\/[\w/.-]+\.ts)['"`]/g)) {
+      assert.ok(existsSync(`src/${rel}`), `scripts/${f} reads src/${rel}, which is gone`);
+    }
+  }
 });
 
 check('the figure is a drawn person that moves only on screen and holds still when motion is off; a coach’s video plays only after a tap, in a window floating over the app', async () => {
